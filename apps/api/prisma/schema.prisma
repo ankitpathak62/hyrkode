@@ -1,0 +1,789 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  SUPPORT_STAFF
+  MODERATOR
+  QUESTION_REVIEWER
+  QUESTION_EDITOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ContentType {
+  OFFICIAL
+  CANDIDATE_REPORTED
+  PRACTICE_ORIGINAL
+  AI_GENERATED
+}
+
+enum VerificationStatus {
+  DRAFT
+  PENDING_REVIEW
+  VERIFIED
+  OUTDATED
+  REJECTED
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum QuestionFormat {
+  MCQ
+  MSQ
+  TRUE_FALSE
+  FILL_BLANK
+  OUTPUT_PREDICTION
+  SQL_QUERY
+  CODING
+  DEBUGGING
+  TECHNICAL_CONCEPT
+  SCENARIO_BASED
+  SYSTEM_DESIGN
+  INTERVIEW
+  APTITUDE
+  LOGICAL_REASONING
+  VERBAL_ABILITY
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  email         String    @unique @db.VarChar(320)
+  username      String    @unique @db.VarChar(50)
+  passwordHash  String?   @map("password_hash")
+  role          UserRole  @default(STUDENT)
+  emailVerified Boolean   @default(false) @map("email_verified")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  profile           UserProfile?
+  sessions          UserSession[]
+  auditLogs         AdminAuditLog[]
+  xpStat            UserXpStat?
+  xpTransactions    XpTransaction[]
+  streak            UserStreak?
+  leaderboardSnaps  LeaderboardSnapshot[]
+  codeSubmissions   CodeSubmission[]
+  wallet            UserWallet?
+  walletTransactions WalletTransaction[]
+  questionRewards   UserQuestionReward[]
+  redemptionRequests RedemptionRequest[]
+  savedJobs         SavedJob[]
+  jobApplications   JobApplication[]
+  jobReports        JobReport[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model UserProfile {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @map("user_id") @db.Uuid
+  fullName          String   @map("full_name") @db.VarChar(120)
+  bio               String?  @db.Text
+  avatarUrl         String?  @map("avatar_url") @db.VarChar(500)
+  college           String?  @db.VarChar(200)
+  country           String?  @db.VarChar(80)
+  graduationYear    Int?     @map("graduation_year")
+  timezone          String   @default("Asia/Kolkata") @db.VarChar(64)
+  isPublic          Boolean  @default(true) @map("is_public")
+  showOnLeaderboard Boolean  @default(true) @map("show_on_leaderboard")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  tokenFamily      String    @map("token_family") @db.Uuid
+  ipAddress        String?   @map("ip_address") @db.VarChar(64)
+  userAgent        String?   @map("user_agent") @db.VarChar(512)
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([tokenFamily])
+  @@map("user_sessions")
+}
+
+model Company {
+  id                 String             @id @default(uuid()) @db.Uuid
+  slug               String             @unique @db.VarChar(100)
+  name               String             @db.VarChar(150)
+  aliases            String[]           @default([])
+  category           String             @db.VarChar(64)
+  industry           String             @default("Technology") @db.VarChar(80)
+  companyType        String             @default("MNC") @map("company_type") @db.VarChar(64)
+  companyTypes       String[]           @default([]) @map("company_types")
+  businessModels     String[]           @default([]) @map("business_models")
+  industries         String[]           @default([])
+  hiringTypes        String[]           @default([]) @map("hiring_types")
+  tagline            String?            @db.VarChar(200)
+  brandColor         String?            @map("brand_color") @db.VarChar(32)
+  logoUrl            String?            @map("logo_url") @db.VarChar(500)
+  websiteUrl         String?            @map("website_url") @db.VarChar(500)
+  websiteDomain      String?            @map("website_domain") @db.VarChar(255)
+  logoSource         String?            @map("logo_source") @db.VarChar(200)
+  logoFormat         String?            @map("logo_format") @db.VarChar(16)
+  logoVerified       Boolean            @default(false) @map("logo_verified")
+  logoFetchError     String?            @map("logo_fetch_error") @db.VarChar(500)
+  hiringRoles        String[]           @default([]) @map("hiring_roles")
+  difficulty         DifficultyLevel    @default(INTERMEDIATE)
+  isPublished        Boolean            @default(true) @map("is_published")
+  popularityScore    Int                @default(100) @map("popularity_score")
+  displayOrder       Int                @default(100) @map("display_order")
+  overview           String             @db.Text
+  selectionProcess   Json?              @map("selection_process")
+  examPatterns       Json?              @map("exam_patterns")
+  roadmapTemplates   Json?              @map("roadmap_templates")
+  sourceUrl          String?            @map("source_url") @db.VarChar(500)
+  contentType        ContentType        @default(PRACTICE_ORIGINAL) @map("content_type")
+  verificationStatus VerificationStatus @default(DRAFT) @map("verification_status")
+  lastVerifiedAt     DateTime?          @map("last_verified_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  mockTests            MockTest[]
+  interviewExperiences InterviewExperience[]
+  questionLinks        QuestionCompany[]
+  jobListings          JobListing[]
+
+  @@index([name])
+  @@index([category])
+  @@index([companyType])
+  @@index([verificationStatus])
+  @@index([isPublished, popularityScore])
+  @@index([displayOrder])
+  @@index([aliases], type: Gin)
+  @@index([companyTypes], type: Gin)
+  @@index([businessModels], type: Gin)
+  @@index([industries], type: Gin)
+  @@index([hiringTypes], type: Gin)
+  @@map("companies")
+}
+
+enum JobStatus {
+  ACTIVE
+  PENDING
+  EXPIRED
+  REJECTED
+}
+
+model JobListing {
+  id               String    @id @default(uuid()) @db.Uuid
+  number           Int       @unique @default(autoincrement())
+  companyId        String    @map("company_id") @db.Uuid
+  title            String    @db.VarChar(120)
+  location         String    @db.VarChar(100)
+  type             String    @db.VarChar(24)
+  mode             String    @db.VarChar(24)
+  minYears         Int       @map("min_years")
+  maxYears         Int       @map("max_years")
+  minLpa           Float?    @map("min_lpa")
+  maxLpa           Float?    @map("max_lpa")
+  skills           String[]
+  description      String
+  responsibilities String[]
+  status           JobStatus @default(PENDING)
+  sample           Boolean   @default(false)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  company          Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  applications     JobApplication[]
+  savedBy          SavedJob[]
+  reports          JobReport[]
+
+  @@index([status, createdAt])
+  @@index([companyId])
+  @@map("job_listings")
+}
+
+model SavedJob {
+  userId    String     @map("user_id") @db.Uuid
+  jobId     String     @map("job_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@map("saved_jobs")
+}
+
+model JobApplication {
+  userId    String     @map("user_id") @db.Uuid
+  jobId     String     @map("job_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       JobListing @relation(fields: [jobId], references: [id], onDelete: Restrict)
+
+  @@id([userId, jobId])
+  @@index([jobId])
+  @@map("job_applications")
+}
+
+model JobReport {
+  userId    String     @map("user_id") @db.Uuid
+  jobId     String     @map("job_id") @db.Uuid
+  reason    String     @db.VarChar(500)
+  createdAt DateTime   @default(now()) @map("created_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@index([jobId])
+  @@map("job_reports")
+}
+
+model JobRole {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique @db.VarChar(100)
+  title        String   @db.VarChar(150)
+  track        String   @db.VarChar(80)
+  overview     String   @db.Text
+  skillTags    String[] @default([]) @map("skill_tags")
+  iconName     String?  @map("icon_name") @db.VarChar(64)
+  accentColor  String?  @map("accent_color") @db.VarChar(32)
+  displayOrder Int      @default(100) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  mockTests MockTest[]
+
+  @@index([track])
+  @@index([displayOrder])
+  @@map("job_roles")
+}
+
+model Topic {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique @db.VarChar(100)
+  name         String   @db.VarChar(120)
+  category     String   @db.VarChar(80)
+  description  String?  @db.Text
+  parentId     String?  @map("parent_id") @db.Uuid
+  icon         String?  @db.VarChar(64)
+  isActive     Boolean  @default(true) @map("is_active")
+  displayOrder Int      @default(100) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  parent        Topic?          @relation("TopicHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children      Topic[]         @relation("TopicHierarchy")
+  questions     Question[]
+  questionLinks QuestionTopic[]
+
+  @@index([category])
+  @@index([parentId])
+  @@index([isActive, displayOrder])
+  @@map("topics")
+}
+
+model QuestionSource {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(150)
+  baseUrl       String   @map("base_url") @db.VarChar(500)
+  licenseType   String   @map("license_type") @db.VarChar(100)
+  attribution   String?  @db.Text
+  isPermitted   Boolean  @default(true) @map("is_permitted")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  questions Question[]
+
+  @@map("question_sources")
+}
+
+model Question {
+  id                 String             @id @default(uuid()) @db.Uuid
+  slug               String             @unique @db.VarChar(140)
+  title              String             @db.VarChar(250)
+  statement          String             @db.Text
+  shortPreview       String?            @map("short_preview") @db.VarChar(300)
+  format             QuestionFormat
+  difficulty         DifficultyLevel
+  categorySlug       String             @default("dsa") @map("category_slug") @db.VarChar(80)
+  topicId            String             @map("topic_id") @db.Uuid
+  sourceId           String?            @map("source_id") @db.Uuid
+  sourceUrl          String?            @map("source_url") @db.VarChar(500)
+  sourceName         String?            @map("source_name") @db.VarChar(150)
+  sourceType         String             @default("ADMIN_CREATED") @map("source_type") @db.VarChar(48)
+  attributionText    String?            @map("attribution_text") @db.Text
+  reviewState        String             @default("VERIFIED") @map("review_state") @db.VarChar(40)
+  adminNotes         String?            @map("admin_notes") @db.Text
+  questionLanguage   String?            @map("question_language") @db.VarChar(48)
+  imageUrl           String?            @map("image_url") @db.VarChar(500)
+  codeSnippet        String?            @map("code_snippet") @db.Text
+  inputFormat        String?            @map("input_format") @db.Text
+  outputFormat       String?            @map("output_format") @db.Text
+  constraintsText    String?            @map("constraints_text") @db.Text
+  functionSignature  String?            @map("function_signature") @db.VarChar(200)
+  timeLimitMs        Int?               @default(2000) @map("time_limit_ms")
+  memoryLimitMb      Int?               @default(256) @map("memory_limit_mb")
+  sqlDialect         String?            @map("sql_dialect") @db.VarChar(32)
+  sqlSchema          String?            @map("sql_schema") @db.Text
+  sqlSampleTables    Json?              @map("sql_sample_tables")
+  tags               String[]           @default([])
+  companySlugs       String[]           @default([]) @map("company_slugs")
+  roleTags           String[]           @default([]) @map("role_tags")
+  hiringYear         Int?               @map("hiring_year")
+  hiringDrive        String?            @map("hiring_drive") @db.VarChar(120)
+  acceptanceRate     Float              @default(75) @map("acceptance_rate")
+  solveCount         Int                @default(0) @map("solve_count")
+  options            Json?
+  correctAnswer      Json?              @map("correct_answer")
+  explanation        String?            @db.Text
+  starterCode        Json?              @map("starter_code")
+  sampleCases        Json?              @map("sample_cases")
+  executionMode      String             @default("STDIN_STDOUT") @map("execution_mode") @db.VarChar(32)
+  harnessConfig      Json?              @map("harness_config")
+  isDailyChallenge   Boolean            @default(false) @map("is_daily_challenge")
+  contentType        ContentType        @default(PRACTICE_ORIGINAL) @map("content_type")
+  verificationStatus VerificationStatus @default(DRAFT) @map("verification_status")
+  normalizedHash     String             @map("normalized_hash") @db.VarChar(64)
+  timeEstimateSec    Int                @default(300) @map("time_estimate_sec")
+  publishedAt        DateTime?          @map("published_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  topic              Topic                @relation(fields: [topicId], references: [id])
+  source             QuestionSource?      @relation(fields: [sourceId], references: [id])
+  companies          QuestionCompany[]
+  topics             QuestionTopic[]
+  bookmarks          QuestionBookmark[]
+  attempts           PracticeAttempt[]
+  codeTestCases      CodeTestCase[]
+  codeSubmissions    CodeSubmission[]
+  walletTransactions WalletTransaction[]
+  questionRewards    UserQuestionReward[]
+
+  @@index([topicId, difficulty, verificationStatus])
+  @@index([categorySlug, verificationStatus])
+  @@index([verificationStatus, format, difficulty])
+  @@index([createdAt])
+  @@index([normalizedHash])
+  @@index([isDailyChallenge])
+  @@map("questions")
+}
+
+model QuestionCompany {
+  questionId String   @map("question_id") @db.Uuid
+  companyId  String   @map("company_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, companyId])
+  @@index([companyId])
+  @@map("question_companies")
+}
+
+model QuestionTopic {
+  questionId String   @map("question_id") @db.Uuid
+  topicId    String   @map("topic_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  topic    Topic    @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@id([questionId, topicId])
+  @@index([topicId])
+  @@map("question_topics")
+}
+
+model QuestionBookmark {
+  id         String   @id @default(uuid()) @db.Uuid
+  learnerKey String   @map("learner_key") @db.VarChar(120)
+  questionId String   @map("question_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerKey, questionId])
+  @@index([learnerKey])
+  @@map("question_bookmarks")
+}
+
+model PracticeAttempt {
+  id             String   @id @default(uuid()) @db.Uuid
+  learnerKey     String   @map("learner_key") @db.VarChar(120)
+  questionId     String   @map("question_id") @db.Uuid
+  selectedAnswer Json?    @map("selected_answer")
+  submittedCode  String?  @map("submitted_code") @db.Text
+  language       String?  @db.VarChar(32)
+  isCorrect      Boolean  @default(false) @map("is_correct")
+  status         String   @default("ATTEMPTED") @db.VarChar(24)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([learnerKey, questionId])
+  @@index([learnerKey, createdAt])
+  @@map("practice_attempts")
+}
+
+model MockTest {
+  id              String          @id @default(uuid()) @db.Uuid
+  slug            String          @unique @db.VarChar(120)
+  title           String          @db.VarChar(180)
+  description     String          @db.Text
+  instructions    String?         @db.Text
+  companyId       String?         @map("company_id") @db.Uuid
+  roleId          String?         @map("role_id") @db.Uuid
+  durationMinutes Int             @map("duration_minutes")
+  totalQuestions  Int             @map("total_questions")
+  totalMarks      Int             @map("total_marks")
+  negativeMarking Float           @default(0) @map("negative_marking")
+  sections        Json?
+  difficulty      DifficultyLevel @default(INTERMEDIATE)
+  isPublished     Boolean         @default(true) @map("is_published")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  company  Company?             @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  role     JobRole?             @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  attempts CompanyTestAttempt[]
+
+  @@index([isPublished])
+  @@map("mock_tests")
+}
+
+model CompanyTestAttempt {
+  id                String    @id @default(uuid()) @db.Uuid
+  learnerKey        String    @map("learner_key") @db.VarChar(120)
+  mockTestId        String    @map("mock_test_id") @db.Uuid
+  status            String    @default("IN_PROGRESS") @db.VarChar(24)
+  startedAt         DateTime  @default(now()) @map("started_at")
+  expiresAt         DateTime  @map("expires_at")
+  submittedAt       DateTime? @map("submitted_at")
+  answers           Json      @default("{}")
+  questionsSnapshot Json      @map("questions_snapshot")
+  score             Float?
+  maxScore          Float?    @map("max_score")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  mockTest MockTest @relation(fields: [mockTestId], references: [id], onDelete: Cascade)
+
+  @@index([learnerKey, mockTestId])
+  @@index([status, expiresAt])
+  @@map("company_test_attempts")
+}
+
+model InterviewExperience {
+  id                   String   @id @default(uuid()) @db.Uuid
+  companyId            String   @map("company_id") @db.Uuid
+  jobRole              String   @map("job_role") @db.VarChar(120)
+  hiringYear           Int      @map("hiring_year")
+  rounds               String[] @default([])
+  summary              String   @db.Text
+  difficultyRating     String   @map("difficulty_rating") @db.VarChar(32)
+  candidateLabel       String   @default("Anonymous Candidate") @map("candidate_label") @db.VarChar(80)
+  isCandidateSubmitted Boolean  @default(true) @map("is_candidate_submitted")
+  isPublished          Boolean  @default(true) @map("is_published")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, hiringYear])
+  @@map("interview_experiences")
+}
+
+model SystemSetting {
+  key         String   @id @db.VarChar(120)
+  value       Json
+  description String?  @db.VarChar(300)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+model AdminAuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  actorLabel  String   @default("admin") @map("actor_label") @db.VarChar(100)
+  action      String   @db.VarChar(120)
+  entityType  String   @map("entity_type") @db.VarChar(80)
+  entityId    String?  @map("entity_id") @db.VarChar(120)
+  metadata    Json?
+  ipAddress   String?  @map("ip_address") @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
+
+model RankTier {
+  level      Int      @id
+  name       String   @db.VarChar(64)
+  minXp      Int      @map("min_xp")
+  badgeColor String   @default("#2563EB") @map("badge_color") @db.VarChar(32)
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("rank_tiers")
+}
+
+model UserXpStat {
+  userId              String    @id @map("user_id") @db.Uuid
+  totalXp             Int       @default(0) @map("total_xp")
+  weeklyXp            Int       @default(0) @map("weekly_xp")
+  monthlyXp           Int       @default(0) @map("monthly_xp")
+  codingXp            Int       @default(0) @map("coding_xp")
+  uniqueSolvedCount   Int       @default(0) @map("unique_solved_count")
+  codingSolvedCount   Int       @default(0) @map("coding_solved_count")
+  acceptedAttempts    Int       @default(0) @map("accepted_attempts")
+  totalValidAttempts  Int       @default(0) @map("total_valid_attempts")
+  accuracy            Float     @default(0)
+  lastAchievementAt   DateTime  @default(now()) @map("last_achievement_at")
+  previousGlobalRank  Int?      @map("previous_global_rank")
+  previousWeeklyRank  Int?      @map("previous_weekly_rank")
+  previousMonthlyRank Int?      @map("previous_monthly_rank")
+  isFlagged           Boolean   @default(false) @map("is_flagged")
+  flagReason          String?   @map("flag_reason") @db.VarChar(300)
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([totalXp(sort: Desc), uniqueSolvedCount(sort: Desc), accuracy(sort: Desc), lastAchievementAt(sort: Asc)])
+  @@index([weeklyXp(sort: Desc), uniqueSolvedCount(sort: Desc)])
+  @@index([monthlyXp(sort: Desc), uniqueSolvedCount(sort: Desc)])
+  @@index([codingXp(sort: Desc), codingSolvedCount(sort: Desc)])
+  @@map("user_xp_stats")
+}
+
+model XpTransaction {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  amount         Int
+  eventType      String   @map("event_type") @db.VarChar(64)
+  referenceId    String   @map("reference_id") @db.VarChar(140)
+  idempotencyKey String   @unique @map("idempotency_key") @db.VarChar(200)
+  companySlugs   String[] @default([]) @map("company_slugs")
+  isCoding       Boolean  @default(false) @map("is_coding")
+  metadata       Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([eventType, createdAt])
+  @@map("xp_transactions")
+}
+
+model UserStreak {
+  userId             String    @id @map("user_id") @db.Uuid
+  currentStreak      Int       @default(0) @map("current_streak")
+  longestStreak      Int       @default(0) @map("longest_streak")
+  lastQualifyingDate String?   @map("last_qualifying_date") @db.VarChar(16)
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_streaks")
+}
+
+model LeaderboardSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  periodType  String   @map("period_type") @db.VarChar(24)
+  periodKey   String   @map("period_key") @db.VarChar(24)
+  rank        Int
+  xp          Int
+  solvedCount Int      @map("solved_count")
+  recordedAt  DateTime @default(now()) @map("recorded_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodKey])
+  @@index([userId, periodType, recordedAt])
+  @@map("leaderboard_snapshots")
+}
+
+model CodeLanguageConfig {
+  key                String   @id @db.VarChar(24)
+  displayName        String   @map("display_name") @db.VarChar(48)
+  displayOrder       Int      @map("display_order")
+  judge0LanguageId   Int      @map("judge0_language_id")
+  compilerVersion    String   @map("compiler_version") @db.VarChar(80)
+  monacoLanguage     String   @map("monaco_language") @db.VarChar(32)
+  fileExtension      String   @map("file_extension") @db.VarChar(16)
+  defaultStarterCode String   @map("default_starter_code") @db.Text
+  cpuTimeLimitSec    Float    @default(2.0) @map("cpu_time_limit_sec")
+  wallTimeLimitSec   Float    @default(5.0) @map("wall_time_limit_sec")
+  memoryLimitKb      Int      @default(262144) @map("memory_limit_kb")
+  maxSourceBytes     Int      @default(65536) @map("max_source_bytes")
+  maxStdinBytes      Int      @default(32768) @map("max_stdin_bytes")
+  isEnabled          Boolean  @default(true) @map("is_enabled")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@index([displayOrder])
+  @@map("code_language_configs")
+}
+
+model CodeTestCase {
+  id             String   @id @default(uuid()) @db.Uuid
+  questionId     String   @map("question_id") @db.Uuid
+  orderIndex     Int      @map("order_index")
+  input          String   @db.Text
+  expectedOutput String   @map("expected_output") @db.Text
+  isSample       Boolean  @default(false) @map("is_sample")
+  isHidden       Boolean  @default(true) @map("is_hidden")
+  weight         Int      @default(1)
+  comparisonMode String   @default("TRIM") @map("comparison_mode") @db.VarChar(32)
+  explanation    String?  @db.VarChar(300)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, orderIndex])
+  @@index([questionId, isSample])
+  @@map("code_test_cases")
+}
+
+model CodeSubmission {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  questionId       String?   @map("question_id") @db.Uuid
+  languageKey      String    @map("language_key") @db.VarChar(24)
+  judge0LanguageId Int       @map("judge0_language_id")
+  executionType    String    @map("execution_type") @db.VarChar(16)
+  sourceCode       String    @map("source_code") @db.Text
+  customInput      String?   @map("custom_input") @db.Text
+  status           String    @default("PROCESSING") @db.VarChar(32)
+  stdout           String?   @db.Text
+  stderr           String?   @db.Text
+  compileOutput    String?   @map("compile_output") @db.Text
+  executionTimeSec Float?    @map("execution_time_sec")
+  memoryKb         Int?      @map("memory_kb")
+  passedCount      Int       @default(0) @map("passed_count")
+  totalCount       Int       @default(0) @map("total_count")
+  testResults      Json?     @map("test_results")
+  judge0Tokens     String[]  @default([]) @map("judge0_tokens")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  completedAt      DateTime? @map("completed_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, questionId, createdAt])
+  @@index([status])
+  @@map("code_submissions")
+}
+
+model UserWallet {
+  userId                 String   @id @map("user_id") @db.Uuid
+  totalEarned            Int      @default(0) @map("total_earned")
+  availableBalance       Int      @default(0) @map("available_balance")
+  redeemedPoints         Int      @default(0) @map("redeemed_points")
+  reservedPoints         Int      @default(0) @map("reserved_points")
+  rewardedQuestionsCount Int      @default(0) @map("rewarded_questions_count")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_wallets")
+}
+
+model WalletTransaction {
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  type                String   @db.VarChar(32)
+  points              Int
+  balanceAfter        Int      @map("balance_after")
+  description         String   @db.VarChar(300)
+  relatedQuestionId   String?  @map("related_question_id") @db.Uuid
+  relatedRedemptionId String?  @map("related_redemption_id") @db.Uuid
+  idempotencyKey      String   @unique @map("idempotency_key") @db.VarChar(200)
+  metadata            Json?
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [relatedQuestionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+  @@index([relatedRedemptionId])
+  @@map("wallet_transactions")
+}
+
+model UserQuestionReward {
+  id            String          @id @default(uuid()) @db.Uuid
+  userId        String          @map("user_id") @db.Uuid
+  questionId    String          @map("question_id") @db.Uuid
+  submissionId  String          @map("submission_id") @db.Uuid
+  pointsAwarded Int             @map("points_awarded")
+  difficulty    DifficultyLevel
+  awardedAt     DateTime        @default(now()) @map("awarded_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, awardedAt])
+  @@map("user_question_rewards")
+}
+
+model RewardCatalog {
+  id                     String   @id @default(uuid()) @db.Uuid
+  slug                   String   @unique @db.VarChar(100)
+  title                  String   @db.VarChar(140)
+  description            String   @db.Text
+  pointsRequired         Int      @map("points_required")
+  rewardType             String   @default("CUSTOM") @map("reward_type") @db.VarChar(32)
+  availability           Int?
+  requiresManualApproval Boolean  @default(true) @map("requires_manual_approval")
+  isActive               Boolean  @default(true) @map("is_active")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  redemptions RedemptionRequest[]
+
+  @@index([isActive, pointsRequired])
+  @@map("reward_catalog")
+}
+
+model RedemptionRequest {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  rewardId          String    @map("reward_id") @db.Uuid
+  pointsReserved    Int       @map("points_reserved")
+  status            String    @default("PENDING") @db.VarChar(24)
+  idempotencyKey    String    @unique @map("idempotency_key") @db.VarChar(200)
+  adminNote         String?   @map("admin_note") @db.VarChar(400)
+  processedByUserId String?   @map("processed_by_user_id") @db.Uuid
+  requestedAt       DateTime  @default(now()) @map("requested_at")
+  processedAt       DateTime? @map("processed_at")
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reward RewardCatalog @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+
+  @@index([userId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("redemption_requests")
+}

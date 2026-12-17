@@ -1,0 +1,1591 @@
+# MASTER PROJECT DEVELOPMENT PROMPT
+# PROJECT: NEXT-GENERATION MNC PLACEMENT PREPARATION & CODING PLATFORM
+
+Act as a Principal Software Architect, Senior Full-Stack Developer, UI/UX Designer, Database Architect, DevSecOps Engineer, Performance Engineer, and AI Product Engineer.
+
+Your responsibility is to PLAN, DESIGN, DEVELOP, TEST, SECURE, and DOCUMENT a complete production-ready placement preparation and coding practice platform.
+
+Do not build a simple demo, landing page, or static website.
+
+Build a complete, scalable, secure, mobile-first, full-stack application inspired by the usability and learning experience of LeetCode, GeeksforGeeks, HackerRank, CodeChef, and InterviewBit.
+
+The platform must be designed to support long-term growth toward 10 million registered users, with infrastructure that can scale based on actual traffic and workload.
+
+IMPORTANT: First analyze the entire project, create a detailed implementation plan, and then execute the development step by step. Never attempt to generate the entire application in one uncontrolled step.
+
+---
+
+# 1. PROJECT VISION
+
+Create a platform where students, freshers, and experienced developers can prepare for:
+
+1. MNC placement examinations.
+2. Technical interviews.
+3. Company-specific coding assessments.
+4. Job-role-specific technical interviews.
+5. Aptitude and reasoning examinations.
+6. Data Science and Data Engineering interviews.
+7. Full Stack, Frontend, and Backend development interviews.
+8. Gaming and Game Development interviews.
+9. AI/ML and other emerging technology roles.
+10. Competitive programming.
+
+The platform should allow users to select a company, select a job role, practice questions, participate in mock tests, solve coding challenges, earn coins, maintain daily streaks, and track their preparation progress.
+
+The experience should be extremely easy to understand, even for beginners.
+
+Product inspiration:
+- LeetCode: Coding practice and problem-solving experience.
+- GeeksforGeeks: Learning resources and interview preparation.
+- HackerRank: Online coding assessments.
+- CodeChef: Contests and competitive programming.
+- Duolingo: Streaks, rewards, and gamification.
+
+Do not copy their designs. Create an original product identity.
+
+---
+
+# 2. TECHNOLOGY STACK (MANDATORY)
+
+Use the following technology stack unless a documented technical reason requires a change.
+
+## Frontend
+
+- Next.js with App Router.
+- React.
+- TypeScript with strict mode.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide Icons.
+- TanStack Query for server state.
+- Zustand for lightweight client state.
+- React Hook Form.
+- Zod for validation.
+- Monaco Editor for coding interface.
+- Recharts for analytics.
+- Framer Motion only where meaningful.
+
+Frontend requirements:
+- Server Components by default.
+- Client Components only where interactivity requires them.
+- Server-side rendering for SEO-important pages.
+- Static generation and caching for public content where appropriate.
+- Responsive layouts.
+- Accessible keyboard navigation.
+- Optimized images and fonts.
+- Lazy loading of heavy components.
+
+## Backend
+
+- Node.js.
+- NestJS.
+- TypeScript.
+- REST API with versioning (/api/v1).
+- OpenAPI / Swagger documentation.
+- Zod or class-validator for request validation.
+- Prisma ORM or Drizzle ORM with PostgreSQL.
+- Redis for caching, rate limiting, and temporary state.
+- Background job processing.
+- Event-driven architecture.
+
+Use a modular monolith initially.
+
+Do not split every module into a microservice unnecessarily.
+
+Design modules so they can later be extracted into independent services.
+
+## AI and Data Processing
+
+- Python.
+- FastAPI.
+- Pydantic.
+- AI provider abstraction layer.
+- Background processing for AI tasks.
+- Embeddings and semantic search where appropriate.
+
+AI services must not block the main API.
+
+## Primary Database
+
+PostgreSQL.
+
+Use it for:
+- Users.
+- Authentication.
+- Companies.
+- Job roles.
+- Questions.
+- Topics.
+- Tests.
+- Test attempts.
+- Coding submissions.
+- User progress.
+- Coins.
+- Streaks.
+- Rewards.
+- Subscriptions.
+- Payments.
+- Administrative records.
+
+Use proper indexing, constraints, transactions, pagination, and query optimization.
+
+## Additional Infrastructure
+
+- Redis: Cache, rate limits, temporary exam state.
+- OpenSearch: Full-text question and learning-resource search.
+- ClickHouse: Large-scale analytics when required.
+- Kafka: Event streaming when workload justifies it.
+- AWS S3: Documents, avatars, and permitted media.
+- Cloudflare: DNS, WAF, and edge protection.
+- AWS CloudFront: Content delivery.
+- Docker: Containerization.
+- AWS: Cloud infrastructure.
+- Kubernetes / AWS EKS: Introduce when actual scaling needs justify it.
+- GitHub Actions: CI/CD.
+- Prometheus + Grafana: Infrastructure monitoring.
+- Sentry: Application error monitoring.
+
+Do not introduce expensive infrastructure before it is needed.
+
+---
+
+# 3. WEBSITE STRUCTURE
+
+Create the following main sections.
+
+## A. Public Website
+
+- Home
+- About Us
+- Companies
+- Career Paths
+- Practice
+- Coding Problems
+- Mock Tests
+- Interview Preparation
+- Learning Resources
+- Contests
+- Leaderboard
+- Pricing
+- Contact
+- Terms and Conditions
+- Privacy Policy
+- Cookie Policy
+
+Public pages must be SEO optimized.
+
+## B. Authentication
+
+Implement:
+
+- Email registration.
+- Email verification.
+- Secure login.
+- Google OAuth.
+- Forgot password.
+- Password reset.
+- Session management.
+- Secure logout.
+- Account deletion.
+- Optional MFA.
+- Login history.
+- Active session management.
+
+Use secure, HTTP-only, Secure, SameSite cookies for browser authentication.
+
+Never store passwords in plain text.
+
+Use Argon2id or an appropriately configured password hashing algorithm.
+
+## C. User Dashboard
+
+Show:
+
+- Welcome message.
+- Daily learning goal.
+- Total questions solved.
+- Coding problems solved.
+- Aptitude questions solved.
+- Mock tests completed.
+- Accuracy percentage.
+- Current streak.
+- Longest streak.
+- Total coins.
+- Current level.
+- XP progress.
+- Recent activity.
+- Weak topics.
+- Recommended questions.
+- Upcoming contests.
+- Daily challenge.
+
+Provide clear visual analytics without overwhelming users.
+
+---
+
+# 4. COMPANY-WISE PREPARATION
+
+Create a dedicated company preparation module.
+
+Include companies such as:
+
+Indian IT and Consulting:
+- TCS
+- Infosys
+- Wipro
+- HCLTech
+- Accenture
+- Cognizant
+- Capgemini
+- Tech Mahindra
+- LTIMindtree
+- Deloitte
+- IBM
+- Oracle
+
+Global Technology Companies:
+- Google
+- Microsoft
+- Amazon
+- Meta
+- Apple
+- Netflix
+- Adobe
+- NVIDIA
+- Salesforce
+- Uber
+- Atlassian
+- Cisco
+
+Company data must be manageable through the Admin Panel.
+
+Every company should have:
+
+1. Company overview.
+2. Job opportunities and roles.
+3. Selection process.
+4. Eligibility criteria.
+5. Assessment structure.
+6. Aptitude preparation.
+7. Logical reasoning.
+8. Verbal ability.
+9. Coding questions.
+10. Technical interview questions.
+11. HR interview questions.
+12. Previous-year and memory-based questions.
+13. Company-specific mock tests.
+14. Preparation roadmap.
+
+IMPORTANT:
+
+Do not present outdated or unverified exam patterns as official.
+
+Every company pattern must have:
+- Source URL.
+- Last verified date.
+- Verification status.
+- Content type.
+- Admin approval status.
+
+Clearly distinguish official information, candidate-reported experiences, and practice material.
+
+---
+
+# 5. ROLE-WISE PREPARATION
+
+Create a separate Career Paths section.
+
+Include the following job roles:
+
+Software Engineering:
+- Software Development Engineer.
+- Frontend Developer.
+- Backend Developer.
+- Full Stack Developer.
+- Mobile App Developer.
+- Game Developer.
+- QA Automation Engineer.
+
+Data and AI:
+- Data Analyst.
+- Data Scientist.
+- Data Engineer.
+- Machine Learning Engineer.
+- AI Engineer.
+- Business Intelligence Developer.
+
+Infrastructure:
+- DevOps Engineer.
+- Cloud Engineer.
+- Cybersecurity Engineer.
+- Site Reliability Engineer.
+
+Other Technical Roles:
+- Embedded Systems Engineer.
+- System Engineer.
+- Database Administrator.
+- Network Engineer.
+
+Each role must have:
+
+- Role overview.
+- Required skills.
+- Learning roadmap.
+- Beginner questions.
+- Intermediate questions.
+- Advanced questions.
+- Interview questions.
+- Coding challenges.
+- Real-world projects.
+- Recommended companies.
+- Role-specific mock tests.
+- Progress tracking.
+
+Example:
+
+Full Stack Developer:
+
+Frontend:
+- HTML
+- CSS
+- JavaScript
+- TypeScript
+- React
+- Next.js
+
+Backend:
+- Node.js
+- Express
+- NestJS
+- REST APIs
+- Authentication
+
+Database:
+- PostgreSQL
+- MongoDB
+- Redis
+- SQL
+
+Other:
+- Git
+- Docker
+- System Design
+- Data Structures
+- Algorithms
+
+Questions must be mapped to multiple relevant skills and topics.
+
+---
+
+# 6. QUESTION BANK AND INTERNET QUESTION SOURCING
+
+THIS IS A CRITICAL MODULE.
+
+The platform should have a continuously growing question bank.
+
+Do not rely only on manually entered questions.
+
+Build a Question Acquisition and Management System that can discover, import, generate, verify, and organize questions from permitted sources.
+
+## A. Approved Question Sources
+
+Use official APIs, licensed datasets, open educational resources, and sources that explicitly permit reuse.
+
+Potential sources:
+
+1. Codeforces API
+   https://codeforces.com/apiHelp
+
+2. AtCoder
+   https://atcoder.jp/
+
+3. Publicly available HackerRank resources
+   https://www.hackerrank.com/
+
+4. Public educational resources from GeeksforGeeks
+   https://www.geeksforgeeks.org/
+
+5. Official company career and interview preparation pages.
+
+6. University open educational resources.
+
+7. Public GitHub repositories with compatible licenses.
+
+8. Project Gutenberg or other public-domain educational material where relevant.
+
+9. Licensed question banks and datasets.
+
+10. Admin-created original questions.
+
+11. AI-generated original questions.
+
+IMPORTANT CONTENT POLICY:
+
+Do not scrape websites indiscriminately.
+
+Do not bypass login restrictions, paywalls, CAPTCHAs, robots restrictions, or API restrictions.
+
+Do not copy proprietary LeetCode, GeeksforGeeks, HackerRank, or company assessment question banks without permission.
+
+For every imported question, store:
+- Original source.
+- Original source URL.
+- License or permission information.
+- Import date.
+- Attribution requirements.
+- Verification status.
+- Content owner.
+- Last reviewed date.
+
+If a source does not permit republication, only store permitted metadata, link to the original source, or create an independently written question inspired by the general skill being tested.
+
+## B. Question Categories
+
+Every question should be classified into:
+
+- Aptitude.
+- Logical Reasoning.
+- Verbal Ability.
+- Programming.
+- DSA.
+- SQL.
+- DBMS.
+- Operating Systems.
+- Computer Networks.
+- OOP.
+- System Design.
+- Frontend.
+- Backend.
+- Full Stack.
+- Data Science.
+- Data Engineering.
+- AI/ML.
+- Game Development.
+- Cloud.
+- DevOps.
+- Cybersecurity.
+- HR and Behavioral.
+
+## C. Automatic Difficulty Classification
+
+Create three difficulty levels:
+
+BEGINNER:
+- Fundamental concepts.
+- Basic syntax.
+- Simple logic.
+- Direct application.
+
+INTERMEDIATE:
+- Multiple concepts.
+- Moderate problem-solving.
+- Common interview scenarios.
+- Optimized solutions.
+
+ADVANCED:
+- Complex algorithms.
+- Optimization.
+- Advanced system design.
+- Real-world engineering scenarios.
+
+Use a difficulty scoring engine based on:
+- Expected solving time.
+- Required concepts.
+- Algorithmic complexity.
+- Number of edge cases.
+- Prerequisite skills.
+- Human reviewer feedback.
+- Historical solve rates.
+
+AI may suggest difficulty, but Admin or trusted reviewer approval should be required before publishing.
+
+## D. Question Deduplication
+
+Implement:
+- Exact duplicate detection.
+- Normalized text comparison.
+- Similarity detection.
+- Semantic similarity checks.
+- Duplicate source detection.
+
+Avoid publishing multiple copies of the same problem.
+
+## E. AI Question Generation
+
+Create an AI Question Generator.
+
+Admin can specify:
+- Company.
+- Job role.
+- Topic.
+- Difficulty.
+- Programming language.
+- Number of questions.
+- Question format.
+
+AI should generate:
+- Original question statement.
+- Constraints.
+- Examples.
+- Hidden test cases.
+- Expected output.
+- Explanation.
+- Hints.
+- Reference solutions.
+- Time complexity.
+- Space complexity.
+- Tags.
+
+All generated coding questions must be tested against reference solutions and test cases before publication.
+
+AI must not falsely claim that an AI-generated question was asked by a specific company.
+
+---
+
+# 7. QUESTION FORMATS
+
+Support:
+
+1. Multiple Choice Questions.
+2. Multiple Select Questions.
+3. True / False.
+4. Fill in the Blanks.
+5. Output Prediction.
+6. SQL Queries.
+7. Coding Problems.
+8. Debugging Questions.
+9. Technical Concept Questions.
+10. Scenario-Based Questions.
+11. System Design Questions.
+12. Interview Questions.
+
+Every question must support:
+
+- Difficulty.
+- Topic.
+- Subtopic.
+- Tags.
+- Explanation.
+- Hints.
+- Time estimate.
+- Marks.
+- Negative marking where applicable.
+- Source attribution.
+- Visibility status.
+
+---
+
+# 8. ONLINE CODING ARENA
+
+Build a professional coding environment inspired by LeetCode.
+
+Use Monaco Editor.
+
+Interface layout:
+
+LEFT PANEL:
+- Problem statement.
+- Description.
+- Examples.
+- Constraints.
+- Hints.
+- Editorial.
+
+RIGHT PANEL:
+- Code editor.
+- Language selection.
+- Run button.
+- Submit button.
+- Reset code.
+- Custom input.
+
+BOTTOM PANEL:
+- Test case results.
+- Console output.
+- Compilation errors.
+- Execution time.
+- Memory usage.
+- Submission history.
+
+Supported languages should be introduced according to compiler availability:
+
+- C
+- C++
+- Java
+- Python
+- JavaScript
+- TypeScript
+- C#
+- Go
+- PHP
+
+## Code Execution Architecture
+
+Use Judge0 or another maintained, secure code execution service.
+
+Code execution must be isolated from the main application.
+
+Execution flow:
+
+1. User submits code.
+2. Backend authenticates user.
+3. Validate language and source size.
+4. Create submission record.
+5. Push execution task to a queue.
+6. Isolated worker receives task.
+7. Compile and execute inside sandbox.
+8. Run hidden and public test cases.
+9. Collect results.
+10. Store submission status.
+11. Return result to user.
+
+Security requirements:
+
+- Strict CPU limits.
+- Memory limits.
+- Execution timeouts.
+- Disk limits.
+- Network access disabled by default.
+- Restricted filesystem.
+- Process limits.
+- No privileged containers.
+- Sandbox isolation.
+- Per-user submission limits.
+- Worker health monitoring.
+
+Never execute arbitrary user code directly on the NestJS API server.
+
+---
+
+# 9. MOCK TEST ENGINE
+
+Build a realistic examination platform.
+
+Features:
+
+- Full-screen test mode.
+- Timer.
+- Question navigation.
+- Section navigation.
+- Save and Next.
+- Mark for Review.
+- Clear Response.
+- Automatic saving.
+- Auto-submit.
+- Negative marking configuration.
+- Random question selection.
+- Question shuffling.
+- Section-wise timing.
+- Result calculation.
+- Detailed analysis.
+
+Test categories:
+
+- TCS NQT Mock Test.
+- Infosys Mock Test.
+- Wipro Mock Test.
+- HCLTech Mock Test.
+- Google Interview Assessment.
+- Microsoft SDE Assessment.
+- Amazon Coding Assessment.
+- Role-specific Mock Tests.
+- Custom Practice Tests.
+
+Admin must be able to configure the test pattern.
+
+The exam engine must be reliable under simultaneous usage.
+
+Use server-authoritative timing.
+
+Never trust client-side timer values or client-side marks.
+
+Use idempotent submission handling to prevent duplicate submissions.
+
+Save test answers periodically and recover interrupted attempts where permitted by test rules.
+
+---
+
+# 10. COINS, XP, LEVELS AND REWARDS
+
+Create a complete gamification system inspired by LeetCode and GeeksforGeeks.
+
+Users should earn coins and XP by learning and practicing.
+
+## A. Coins
+
+Example reward configuration:
+
+- Daily login: 5 coins.
+- Complete daily challenge: 10 coins.
+- Solve beginner problem: 5 coins.
+- Solve intermediate problem: 10 coins.
+- Solve advanced problem: 20 coins.
+- Complete mock test: 15 coins.
+- Complete weekly goal: 30 coins.
+- Participate in an approved contest: participation reward.
+
+All reward values must be configurable from the Admin Panel.
+
+Coins must be awarded only after server-side verification.
+
+Prevent:
+- Repeated rewards for the same activity.
+- Fake submissions.
+- Duplicate requests.
+- Automated reward farming.
+- Multiple account abuse.
+
+Use a transactional coin ledger.
+
+Never allow the frontend to directly modify a user's coin balance.
+
+## B. XP and Levels
+
+Create XP-based progression.
+
+Example levels:
+
+- Beginner.
+- Learner.
+- Explorer.
+- Problem Solver.
+- Specialist.
+- Expert.
+- Master.
+- Grandmaster.
+
+Level progression should depend on verified XP.
+
+## C. Streak System
+
+Features:
+
+- Daily practice streak.
+- Current streak.
+- Longest streak.
+- Streak calendar.
+- Weekly streak goal.
+- Streak rewards.
+- Streak recovery feature if enabled by Admin.
+
+A streak should count only when the user completes a qualifying activity.
+
+Do not award streaks just for opening the website.
+
+Use the user's configured timezone and server-side date validation.
+
+## D. Rewards Store
+
+Create a reward shop.
+
+Possible rewards:
+
+- Profile badges.
+- Custom profile themes.
+- Premium practice days.
+- Streak freeze.
+- Special achievements.
+- Avatar accessories.
+
+Keep rewards configurable.
+
+Coins must have no cash value unless a separately reviewed legal and financial model is introduced.
+
+## E. Leaderboard
+
+Create:
+- Global leaderboard.
+- Weekly leaderboard.
+- Monthly leaderboard.
+- Friends leaderboard.
+- Coding leaderboard.
+- Company-specific leaderboard.
+
+Protect against spam and unfair ranking manipulation.
+
+---
+
+# 11. USER PROFILE AND LEARNING EXPERIENCE
+
+Each user should have:
+
+- Profile picture.
+- Username.
+- Full name.
+- Bio.
+- College.
+- Graduation year.
+- Target companies.
+- Target job roles.
+- Skills.
+- Current level.
+- Coins.
+- XP.
+- Streak.
+- Achievements.
+- Solved questions.
+- Public submission history.
+- Learning statistics.
+
+Allow users to choose public or private profile visibility.
+
+Build a personalized recommendation engine.
+
+Recommend questions based on:
+- User's selected job role.
+- Target company.
+- Skill level.
+- Previous mistakes.
+- Weak topics.
+- Solving history.
+- Learning goals.
+
+---
+
+# 12. ADMIN PANEL
+
+Create a powerful role-based Admin Dashboard.
+
+Admin modules:
+
+1. Dashboard analytics.
+2. User management.
+3. Company management.
+4. Job role management.
+5. Topic management.
+6. Question bank management.
+7. Question import management.
+8. AI question generation.
+9. Question verification.
+10. Duplicate detection.
+11. Mock test creation.
+12. Coding test case management.
+13. Submission monitoring.
+14. Coin configuration.
+15. XP configuration.
+16. Streak configuration.
+17. Reward shop.
+18. Leaderboard moderation.
+19. Subscription management.
+20. Payment management.
+21. Reports and complaints.
+22. Source and licensing management.
+23. Website CMS.
+24. Notifications.
+25. Audit logs.
+26. Security settings.
+
+Use role-based permissions:
+
+- Super Admin.
+- Admin.
+- Question Editor.
+- Question Reviewer.
+- Moderator.
+- Support Staff.
+
+Every sensitive administrative operation must be logged.
+
+Admin must be able to import questions using CSV/Excel templates.
+
+Provide bulk validation and import previews.
+
+---
+
+# 13. MOBILE-FIRST RESPONSIVE DESIGN
+
+THIS IS A MANDATORY REQUIREMENT.
+
+The platform must work smoothly on:
+
+- Small Android phones.
+- Large Android phones.
+- iPhones.
+- Tablets.
+- Laptops.
+- Desktop monitors.
+- Large displays.
+
+Use a mobile-first design approach.
+
+## Mobile UI
+
+On mobile:
+
+- Bottom navigation for primary sections.
+- Collapsible navigation.
+- Touch-friendly buttons.
+- Readable typography.
+- Responsive cards.
+- Proper spacing.
+- Mobile-friendly question layouts.
+- Optimized code editor layout.
+- No horizontal overflow.
+- No broken tables.
+- No overlapping modals.
+
+Coding interface on mobile should use a dedicated editor-first layout with accessible tabs for Problem, Code, and Results.
+
+Do not simply shrink the desktop interface.
+
+## Performance
+
+Mobile experience must remain smooth even on average Android devices and slower networks.
+
+Implement:
+
+- Lazy loading.
+- Code splitting.
+- Route-based loading.
+- Optimized bundles.
+- Image optimization.
+- WebP/AVIF where supported.
+- CDN caching.
+- Debounced search.
+- Pagination.
+- Virtualized long lists.
+- Efficient React rendering.
+- Avoid unnecessary re-renders.
+- Avoid excessive animations.
+- Avoid loading Monaco until required.
+- Avoid loading charts on every page.
+- Proper caching strategies.
+- Network-aware loading states.
+
+Target performance:
+
+- Good Core Web Vitals.
+- LCP around 2.5 seconds or better under suitable test conditions.
+- INP below 200ms.
+- CLS below 0.1.
+- Lighthouse performance target of 90+ where practical.
+
+Measure real performance instead of claiming these scores without testing.
+
+---
+
+# 14. SECURITY REQUIREMENTS
+
+Security is one of the highest priorities.
+
+Follow OWASP Top 10 and applicable OWASP ASVS guidance.
+
+Implement:
+
+## Authentication Security
+
+- Argon2id password hashing.
+- Secure HTTP-only cookies.
+- CSRF protection where applicable.
+- Session rotation.
+- Secure password reset tokens.
+- Email verification.
+- Optional MFA.
+- Login rate limits.
+- Account lockout protections.
+- Session revocation.
+- Suspicious login detection.
+
+## API Security
+
+- Strict input validation.
+- Output sanitization.
+- Authorization checks on every protected resource.
+- Rate limiting.
+- Request size limits.
+- Secure headers.
+- CORS allowlist.
+- API versioning.
+- Protection against IDOR.
+- Protection against mass assignment.
+- SQL injection prevention.
+- XSS protection.
+- SSRF protections.
+- CSRF protections.
+- Secure file upload validation.
+
+## Database Security
+
+- Parameterized queries.
+- Least-privilege database users.
+- Encrypted connections.
+- Encrypted backups.
+- Database access restrictions.
+- Automated backups.
+- Tested recovery procedures.
+- No database credentials in frontend code.
+
+## Infrastructure Security
+
+- Cloudflare WAF.
+- AWS security groups.
+- Private database networking.
+- Secrets Manager.
+- TLS everywhere.
+- Container vulnerability scanning.
+- Dependency scanning.
+- Signed deployments where practical.
+- Centralized security logs.
+- Monitoring and alerting.
+
+## Additional Rules
+
+- Never expose API secrets.
+- Never expose hidden test cases.
+- Never trust client-side marks.
+- Never trust client-side coins.
+- Never trust client-side timers.
+- Never store sensitive data in localStorage unnecessarily.
+- Never allow users to access other users' private submissions.
+- Never run user-submitted code in the main backend.
+- Never hardcode admin credentials.
+- Never disable security checks to make development easier.
+
+Create automated security tests for critical flows.
+
+---
+
+# 15. DATABASE DESIGN
+
+Design a normalized PostgreSQL database.
+
+Create proper relationships, constraints, migrations, and indexes.
+
+Expected core tables:
+
+Authentication:
+- users
+- user_profiles
+- user_sessions
+- oauth_accounts
+- email_verifications
+- password_resets
+
+Content:
+- companies
+- job_roles
+- skills
+- topics
+- questions
+- question_tags
+- question_sources
+- question_versions
+- question_reviews
+- question_test_cases
+
+Assessments:
+- mock_tests
+- mock_test_sections
+- mock_test_questions
+- test_attempts
+- test_answers
+- coding_submissions
+- submission_results
+
+Gamification:
+- coin_accounts
+- coin_transactions
+- xp_transactions
+- user_streaks
+- achievements
+- user_achievements
+- rewards
+- reward_redemptions
+
+Learning:
+- user_progress
+- bookmarks
+- study_plans
+- recommendations
+- learning_activity
+
+Business:
+- subscription_plans
+- user_subscriptions
+- payments
+- invoices
+
+System:
+- notifications
+- reports
+- admin_audit_logs
+- feature_flags
+- system_settings
+
+Add database partitioning or archival strategies for high-volume activity and submission tables when needed.
+
+Do not partition every table unnecessarily.
+
+---
+
+# 16. SEARCH AND DISCOVERY
+
+Implement a powerful global search.
+
+Users should be able to search:
+
+- Company names.
+- Job roles.
+- Questions.
+- Topics.
+- Programming languages.
+- Skills.
+- Interview topics.
+- Learning resources.
+
+Provide filters:
+
+- Difficulty.
+- Company.
+- Role.
+- Topic.
+- Language.
+- Question type.
+- Status.
+- Tags.
+
+Support typo tolerance and relevant search ranking.
+
+Use PostgreSQL search initially if appropriate, then OpenSearch as the search workload grows.
+
+---
+
+# 17. NOTIFICATION SYSTEM
+
+Implement:
+
+- In-app notifications.
+- Email notifications.
+- Contest reminders.
+- Streak reminders.
+- Learning goal reminders.
+- Test result notifications.
+- Achievement notifications.
+- Subscription notifications.
+
+Notifications must be configurable by the user.
+
+Do not send unnecessary promotional messages.
+
+---
+
+# 18. SEO AND CONTENT STRATEGY
+
+Public pages should be discoverable on Google.
+
+Implement:
+
+- Server-side rendering.
+- Dynamic metadata.
+- Canonical URLs.
+- XML sitemap.
+- Robots.txt.
+- Structured data where valid.
+- Open Graph metadata.
+- Semantic HTML.
+- Fast loading.
+- Descriptive URLs.
+- Internal linking.
+
+Example URLs:
+
+/companies/tcs
+/companies/google
+/companies/infosys
+
+/roles/frontend-developer
+/roles/backend-developer
+/roles/data-engineer
+
+/practice/javascript
+/practice/dsa
+/practice/sql
+
+/problems/two-sum
+/problems/array-rotation
+
+Avoid indexing private dashboards, user data, and sensitive assessment pages.
+
+---
+
+# 19. SUBSCRIPTION AND MONETIZATION
+
+Prepare an optional freemium architecture.
+
+FREE:
+- Basic question practice.
+- Limited mock tests.
+- Daily challenge.
+- Basic dashboard.
+- Streaks and coins.
+
+PRO:
+- Extended mock tests.
+- Advanced coding practice.
+- Detailed analytics.
+- Learning roadmaps.
+
+PREMIUM:
+- AI interview practice.
+- Advanced AI code review.
+- Personalized recommendations.
+- Premium assessments.
+
+Use a payment gateway abstraction so providers can be changed.
+
+For India, Razorpay may be integrated after proper account and compliance setup.
+
+Use server-side payment verification and webhook signature verification.
+
+Never activate a subscription based only on a frontend success response.
+
+---
+
+# 20. ARCHITECTURE AND SCALABILITY
+
+Start with a modular monolith.
+
+Suggested backend modules:
+
+- auth
+- users
+- companies
+- career
+- skills
+- questions
+- question-sources
+- assessments
+- exam-engine
+- coding
+- gamification
+- analytics
+- search
+- notifications
+- payments
+- subscriptions
+- admin
+- audit
+
+Use asynchronous workers for:
+
+- Email delivery.
+- AI generation.
+- Question ingestion.
+- Analytics.
+- Report generation.
+- Bulk imports.
+- Code execution coordination.
+
+Scalability strategy:
+
+Stage 1:
+- Managed PostgreSQL.
+- Redis.
+- CDN.
+- Multiple stateless API instances when needed.
+
+Stage 2:
+- Read replicas.
+- Background workers.
+- Dedicated coding workers.
+- Search infrastructure.
+
+Stage 3:
+- Horizontal autoscaling.
+- Database partitioning where justified.
+- Event streaming.
+- Service extraction based on bottlenecks.
+
+Stage 4:
+- Multi-region read architecture.
+- Advanced disaster recovery.
+- Global traffic management.
+- Independently scalable services.
+
+Do not promise 10 million users based on architecture alone.
+
+Use load testing to establish actual supported traffic.
+
+---
+
+# 21. TESTING STRATEGY
+
+Implement:
+
+- Unit tests.
+- Integration tests.
+- API tests.
+- End-to-end tests.
+- Authentication tests.
+- Authorization tests.
+- Payment tests.
+- Coding sandbox tests.
+- Mock exam tests.
+- Mobile responsive tests.
+- Accessibility tests.
+- Security tests.
+- Load tests.
+
+Suggested tools:
+
+- Jest or Vitest.
+- Supertest.
+- Playwright.
+- k6.
+- OWASP ZAP.
+
+Important test cases:
+
+1. Multiple users taking tests simultaneously.
+2. Interrupted internet during an exam.
+3. Duplicate submission requests.
+4. Duplicate coin reward attempts.
+5. Unauthorized admin access.
+6. Malicious code execution.
+7. SQL injection attempts.
+8. Cross-user data access attempts.
+9. High-volume search requests.
+10. Database failure and recovery.
+11. Redis unavailability.
+12. Background worker failures.
+
+Test realistic traffic patterns and peak loads.
+
+---
+
+# 22. PROJECT DEVELOPMENT WORKFLOW
+
+THIS SECTION IS EXTREMELY IMPORTANT.
+
+DO NOT START CODING IMMEDIATELY.
+
+Follow the development workflow strictly.
+
+## PHASE 0: PROJECT AUDIT
+
+First inspect the entire existing repository.
+
+Determine:
+- Existing codebase.
+- Existing framework.
+- Current dependencies.
+- Existing folder structure.
+- Existing database configuration.
+- Existing environment variables.
+- Existing functionality.
+- Existing deployment setup.
+
+Do not overwrite existing working functionality.
+
+If this is a new repository, prepare the proposed folder structure.
+
+## PHASE 1: COMPLETE PROJECT PLANNING
+
+Before coding, create:
+
+1. Product Requirement Document (PRD).
+2. Complete feature list.
+3. Sitemap.
+4. User journeys.
+5. UI/UX design system.
+6. Frontend architecture.
+7. Backend architecture.
+8. Database ER diagram.
+9. API specification.
+10. Authentication flow.
+11. Question acquisition strategy.
+12. Coding execution architecture.
+13. Gamification architecture.
+14. Security architecture.
+15. Deployment architecture.
+16. Testing strategy.
+17. Development milestones.
+18. Estimated dependencies and infrastructure costs.
+
+Present this plan for review.
+
+Do not start full implementation until the plan is complete.
+
+## PHASE 2: FOUNDATION
+
+Implement:
+- Repository structure.
+- Frontend setup.
+- Backend setup.
+- PostgreSQL connection.
+- Redis connection.
+- Environment configuration.
+- Logging.
+- Error handling.
+- API documentation.
+- Basic CI pipeline.
+- Initial database migrations.
+
+Test everything before proceeding.
+
+## PHASE 3: UI DESIGN SYSTEM
+
+Create:
+- Typography.
+- Colors.
+- Spacing.
+- Components.
+- Buttons.
+- Cards.
+- Inputs.
+- Modals.
+- Navigation.
+- Dashboard layout.
+- Responsive navigation.
+
+Create a consistent premium visual identity.
+
+## PHASE 4: AUTHENTICATION
+
+Implement and test all authentication flows.
+
+## PHASE 5: CORE PLATFORM
+
+Implement companies, roles, topics, question bank, search, bookmarks, and learning progress.
+
+## PHASE 6: ASSESSMENT ENGINE
+
+Implement mock tests, question navigation, timer, auto-save, scoring, and result analytics.
+
+## PHASE 7: CODING ARENA
+
+Implement Monaco Editor, code submission, isolated execution, test cases, and results.
+
+## PHASE 8: GAMIFICATION
+
+Implement coins, XP, levels, streaks, achievements, rewards, and leaderboards.
+
+## PHASE 9: ADMIN PANEL
+
+Implement content management, source management, bulk import, user management, moderation, and audit logs.
+
+## PHASE 10: AI FEATURES
+
+Implement AI question generation, code explanations, interview simulation, and recommendations using provider abstractions.
+
+## PHASE 11: SECURITY AND PERFORMANCE
+
+Run security audits, load tests, query optimization, caching improvements, and mobile performance tests.
+
+## PHASE 12: PRODUCTION DEPLOYMENT
+
+Prepare:
+- Production Docker images.
+- CI/CD.
+- Cloud infrastructure.
+- Database backups.
+- Monitoring.
+- Alerting.
+- Rollback strategy.
+- Disaster recovery.
+- Deployment documentation.
+
+---
+
+# 23. EXECUTION RULES FOR THE AI CODING AGENT
+
+Follow these instructions throughout development:
+
+1. Work step by step.
+2. Do not skip planning.
+3. Do not generate the entire application in one response.
+4. Complete one development milestone at a time.
+5. Before implementing a module, explain its purpose and dependencies.
+6. After implementation, run relevant tests.
+7. Fix errors before proceeding.
+8. Do not leave placeholder pages presented as completed features.
+9. Do not use fake functionality.
+10. Do not use hardcoded sample data as production content.
+11. Do not duplicate components unnecessarily.
+12. Do not put business logic inside UI components.
+13. Keep code modular and reusable.
+14. Use strict TypeScript.
+15. Avoid unnecessary code comments.
+16. Keep API contracts documented.
+17. Keep database migrations version-controlled.
+18. Never expose secrets.
+19. Never weaken security to bypass an error.
+20. Never claim a feature works without testing it.
+21. Maintain a DEVELOPMENT_PROGRESS.md file.
+22. Maintain a TECHNICAL_DECISIONS.md file.
+23. Maintain a SECURITY_CHECKLIST.md file.
+24. Maintain a TESTING_REPORT.md file.
+25. Maintain a README.md with setup instructions.
+
+At the end of every milestone, report:
+
+- What was completed.
+- Files created.
+- Files modified.
+- Database changes.
+- APIs implemented.
+- Tests executed.
+- Test results.
+- Known issues.
+- Next milestone.
+
+If a requirement is unclear, ask before making a major architectural decision.
+
+Do not silently replace technologies.
+
+Do not remove existing working functionality without approval.
+
+---
+
+# 24. DEFINITION OF DONE
+
+A feature is complete only when:
+
+- UI is implemented.
+- Mobile UI is tested.
+- API is implemented.
+- Database integration works.
+- Authentication and permissions work.
+- Validation is implemented.
+- Error states are handled.
+- Loading states are handled.
+- Relevant tests pass.
+- Documentation is updated.
+- No critical security issue remains.
+
+The project is not production-ready just because it runs locally.
+
+---
+
+# 25. FIRST TASK: START WITH PLANNING ONLY
+
+Your first response must NOT contain generated application code.
+
+First:
+
+1. Inspect the existing project.
+2. Understand the complete requirements.
+3. Identify missing information.
+4. Create a detailed implementation roadmap.
+5. Design the architecture.
+6. Prepare the database ER diagram.
+7. Define all major modules.
+8. Create the folder structure.
+9. Explain the question sourcing and verification strategy.
+10. Explain the coding execution security model.
+11. Prepare the development milestones.
+12. Identify infrastructure costs and scaling considerations.
+
+Present the complete plan.
+
+Wait for approval before beginning the implementation.
+
+Once approved, execute Phase 1 and continue sequentially.
+
+IMPORTANT FINAL INSTRUCTION:
+
+Build this as a real, maintainable, secure, high-performance, mobile-first educational technology product.
+
+Prioritize correctness, user experience, accessibility, security, performance, and long-term maintainability over writing code quickly.
+
+The final product should feel as intuitive as LeetCode and GeeksforGeeks, while providing a broader company-wise and career-role-wise placement preparation experience.

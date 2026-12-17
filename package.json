@@ -1,0 +1,23 @@
+{
+  "name": "prepforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PrepForge — Next-Generation MNC Placement Preparation & Coding Platform",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter @prepforge/web dev",
+    "dev:api": "pnpm --filter @prepforge/api start:dev",
+    "build": "pnpm --filter @prepforge/shared build && pnpm --filter @prepforge/api build && pnpm --filter @prepforge/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @prepforge/shared test && pnpm --filter @prepforge/api test && pnpm --filter @prepforge/web test",
+    "db:generate": "pnpm --filter @prepforge/api db:generate",
+    "db:migrate": "pnpm --filter @prepforge/api db:migrate",
+    "db:seed": "pnpm --filter @prepforge/api db:seed"
+  }
+}

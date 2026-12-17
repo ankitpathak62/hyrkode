@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120" fill="none">
+  <defs>
+    <linearGradient id="surface" x2="0.2" y2="1">
+      <stop stop-color="#8eafff"/><stop offset=".55" stop-color="#eef6ff"/><stop offset="1" stop-color="#7193f5"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".3">
+      <stop stop-color="#87a0dc"/><stop offset=".45" stop-color="#f5f7ff"/><stop offset="1" stop-color="#94afe2"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="1" y2="1">
+      <stop stop-color="#233b70"/><stop offset="1" stop-color="#070f2f"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".8" y2="1">
+      <stop stop-color="#afe446"/><stop offset="1" stop-color="#1a773b"/>
+    </linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <path d="M9 103H251V120H9z" fill="#455eac"/>
+  <path d="M6 100L116 82 252 97Q258 100 253 109L110 124 6 112Q1 107 6 100" fill="#7799e3"/>
+  <path d="M8 99L116 82 250 96Q258 99 251 102L113 119 8 107Q0 103 8 99" fill="url(#surface)"/>
+  <ellipse cx="128" cy="101" rx="98" ry="8" fill="#29417c" opacity=".55" filter="url(#shadow)"/>
+  <g transform="translate(75 17) skewX(-12) rotate(3)">
+    <rect width="107" height="82" rx="6" fill="#768fd1"/>
+    <rect width="105" height="81" rx="6" fill="url(#metal)"/>
+    <rect x="4" y="4" width="97" height="72" rx="3" fill="url(#screen)"/>
+    <path d="m47 36-6 5 6 5m10-10 6 5-6 5m-7 3 5-16" stroke="#5dd5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="52" cy="2" r=".9" fill="#516398"/>
+    <path d="M4 4H101L15 40H4Z" fill="#fff" opacity=".035"/>
+  </g>
+  <path d="M21 100L125 108 156 99 158 102 129 112Q124 114 119 113L26 105Q18 104 21 100" fill="url(#metal)"/>
+  <path d="M21 100L55 93 157 99 124 109Z" fill="#d9e6ff"/>
+  <path d="M41 99L58 95 146 100 127 105Z" fill="#839aca"/>
+  <path d="M60 101L84 103 78 105 51 103Z" fill="#acbde4"/>
+  <path d="M172 92L199 86 236 89 236 98 208 103 171 99Z" fill="#e48314"/>
+  <path d="M173 93L208 96 208 101 173 97Z" fill="#ffd783"/>
+  <path d="M209 96L234 91V96L209 101Z" fill="#fff3cf"/>
+  <path d="M175 84L205 79 232 82 232 90 205 95 175 92Z" fill="#128b99"/>
+  <path d="M175 84L205 79 232 82 205 88Z" fill="#50d2bf"/>
+  <path d="M206 89L230 84V89L206 93Z" fill="#fff"/>
+  <path d="M183 79L207 76 226 77 226 83 204 87 183 84Z" fill="#4273da"/>
+  <g transform="translate(201 62)">
+    <path d="M0 1Q0-23 8-31M0 0Q0-16-13-23M1-3Q2-13 13-16" stroke="#88ba43" stroke-width="1.7"/>
+    <path d="M3-18Q-4-32 12-39Q14-26 3-18M0-14Q-15-16-16-31Q-4-30 0-14M3-9Q6-25 20-21Q18-13 3-9M0-4Q-11-4-19-17Q-5-18 0-4M1 0Q6-10 18-8Q13-2 1 0" fill="url(#leaf)"/>
+    <path d="M-12 0H12L9 17Q0 23-9 17Z" fill="url(#metal)"/>
+    <ellipse rx="12" ry="3" fill="#e8efff"/><ellipse rx="9" ry="1.8" fill="#405477"/>
+  </g>
+</svg>

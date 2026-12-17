@@ -1,0 +1,297 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  SUPPORTED_CODE_LANGUAGE_ORDER,
+  type CodeLanguageConfigDto,
+} from '@prepforge/shared';
+import { Providers } from '@/components/providers';
+import { CodingWorkspace } from './coding-workspace';
+
+const pushMock = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/practice/two-sum-indices',
+  useRouter: () => ({ push: pushMock, replace: vi.fn(), prefetch: vi.fn() }),
+}));
+
+let mockAuthUser: {
+  id: string;
+  email: string;
+  username: string;
+  fullName: string;
+  role: string;
+  createdAt: string;
+} | null = null;
+
+const SAMPLE_LANGUAGES: CodeLanguageConfigDto[] =
+  SUPPORTED_CODE_LANGUAGE_ORDER.map((key, idx) => ({
+    key,
+    displayName:
+      key === 'cpp'
+        ? 'C++'
+        : key === 'csharp'
+          ? 'C#'
+          : key === 'javascript'
+            ? 'JavaScript'
+            : key === 'typescript'
+              ? 'TypeScript'
+              : key === 'php'
+                ? 'PHP'
+                : key.charAt(0).toUpperCase() + key.slice(1),
+    displayOrder: idx + 1,
+    compilerVersion:
+      key === 'python'
+        ? '3.14.0'
+        : key === 'javascript'
+          ? 'Node.js 22.08.0'
+          : '1.0',
+    monacoLanguage: key === 'cpp' ? 'cpp' : key === 'csharp' ? 'csharp' : key,
+    fileExtension: key,
+    defaultStarterCode: `// default ${key}`,
+    isEnabled: true,
+    availabilityMessage: null,
+    limits: {
+      cpuTimeLimitSec: 2,
+      wallTimeLimitSec: 5,
+      memoryLimitKb: 262144,
+      maxSourceBytes: 65536,
+      maxStdinBytes: 32768,
+    },
+  }));
+
+const apiFetchMock = vi.fn().mockImplementation((path: string) => {
+  if (path === '/auth/me') {
+    if (!mockAuthUser) return Promise.reject(new Error('Unauthorized'));
+    return Promise.resolve({ data: mockAuthUser });
+  }
+  if (path === '/code/languages') {
+    return Promise.resolve({ data: SAMPLE_LANGUAGES });
+  }
+  if (path.startsWith('/code/submissions/history')) {
+    return Promise.resolve({ data: [] });
+  }
+  if (path === '/code/run') {
+    return Promise.resolve({
+      data: {
+        id: 'sub-run-1',
+        questionSlug: 'two-sum-indices',
+        questionTitle: 'Two Sum',
+        language: 'python',
+        languageName: 'Python',
+        compilerVersion: '3.14.0',
+        executionType: 'RUN',
+        status: 'ACCEPTED',
+        stdout: '[0,1]\n',
+        stderr: null,
+        compileOutput: null,
+        executionTimeSec: 0.04,
+        memoryKb: 14000,
+        passedCount: 1,
+        totalCount: 1,
+        testResults: [
+          {
+            index: 1,
+            isSample: true,
+            isHidden: false,
+            passed: true,
+            status: 'ACCEPTED',
+            executionTimeSec: 0.04,
+            memoryKb: 14000,
+            input: '4\n2 7 11 15\n9',
+            expectedOutput: '[0,1]',
+            actualOutput: '[0,1]',
+            stderr: null,
+          },
+        ],
+        createdAt: '2026-12-01T00:00:00.000Z',
+        completedAt: '2026-12-01T00:00:01.000Z',
+      },
+    });
+  }
+  return Promise.resolve({ data: {} });
+});
+
+vi.mock('@/lib/api-client', () => ({
+  apiFetch: (...args: unknown[]) => apiFetchMock(...args),
+}));
+
+describe('CodingWorkspace (10 Languages + Guest Execution Gate)', () => {
+  beforeEach(() => {
+    mockAuthUser = null;
+    pushMock.mockReset();
+    apiFetchMock.mockClear();
+    sessionStorage.clear();
+  });
+
+  it('lists all 10 languages in exact order and preserves code across language switches', async () => {
+    render(
+      <Providers>
+        <CodingWorkspace slug="two-sum-indices" />
+      </Providers>,
+    );
+
+    const selectorBtn = await screen.findByRole('button', {
+      name: /Select programming language/i,
+    });
+    fireEvent.click(selectorBtn);
+
+    const options = screen.getAllByRole('option');
+    expect(options).toHaveLength(10);
+    expect(options.map((el) => el.textContent)).toEqual([
+      expect.stringContaining('C'),
+      expect.stringContaining('C++'),
+      expect.stringContaining('Java'),
+      expect.stringContaining('Python'),
+      expect.stringContaining('JavaScript'),
+      expect.stringContaining('TypeScript'),
+      expect.stringContaining('C#'),
+      expect.stringContaining('Go'),
+      expect.stringContaining('PHP'),
+      expect.stringContaining('Rust'),
+    ]);
+
+    // Select Rust, type code, switch to Python, switch back to Rust -> code preserved
+    fireEvent.click(options[9]!);
+    const editor = screen.getByLabelText('Solution code editor') as HTMLTextAreaElement;
+    expect(editor.getAttribute('data-monaco-language')).toBe('rust');
+    fireEvent.change(editor, { target: { value: 'fn main() { println!("saved"); }' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Select programming language/i }));
+    fireEvent.click(screen.getAllByRole('option')[3]!);
+    expect((screen.getByLabelText('Solution code editor') as HTMLTextAreaElement).getAttribute('data-monaco-language')).toBe('python');
+
+    fireEvent.click(screen.getByRole('button', { name: /Select programming language/i }));
+    fireEvent.click(screen.getAllByRole('option')[9]!);
+    expect((screen.getByLabelText('Solution code editor') as HTMLTextAreaElement).value).toBe(
+      'fn main() { println!("saved"); }',
+    );
+  });
+
+  it('blocks guest Run Code with LoginRequiredModal, sends zero backend execution calls, and restores draft after login', async () => {
+    render(
+      <Providers>
+        <CodingWorkspace slug="two-sum-indices" />
+      </Providers>,
+    );
+
+    await screen.findAllByText('3.14.0');
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Log in to run and submit your code/i),
+      ).toBeInTheDocument();
+    });
+    const editor = screen.getByLabelText(
+      'Solution code editor',
+    ) as HTMLTextAreaElement;
+    fireEvent.change(editor, { target: { value: 'print("guest draft code")' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Code/i }));
+
+    expect(await screen.findByText('Login Required')).toBeInTheDocument();
+    expect(
+      screen.getByText(/100% Free — No payment, subscription, or credit card required/i),
+    ).toBeInTheDocument();
+
+    // No network call to /code/run or /code/submit
+    expect(
+      apiFetchMock.mock.calls.some(
+        ([p]) => p === '/code/run' || p === '/code/submit',
+      ),
+    ).toBe(false);
+
+    // Draft saved in sessionStorage
+    const savedRaw = sessionStorage.getItem('pf_guest_draft');
+    expect(savedRaw).toContain('guest draft code');
+
+    // Simulate user returning authenticated: draft restores cleanly without auto-executing
+    mockAuthUser = {
+      id: 'u-1',
+      email: 'ankit@example.com',
+      username: 'ankit',
+      fullName: 'Ankit',
+      role: 'STUDENT',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    };
+
+    render(
+      <Providers>
+        <CodingWorkspace slug="two-sum-indices" />
+      </Providers>,
+    );
+
+    await waitFor(() => {
+      const editors = screen.getAllByLabelText(
+        'Solution code editor',
+      ) as HTMLTextAreaElement[];
+      expect(editors[1]?.value).toBe('print("guest draft code")');
+    });
+    expect(
+      apiFetchMock.mock.calls.some(([p]) => p === '/code/run'),
+    ).toBe(false);
+  });
+
+  it('executes code for authenticated user and renders 5 output tabs', async () => {
+    mockAuthUser = {
+      id: 'u-1',
+      email: 'ankit@example.com',
+      username: 'ankit',
+      fullName: 'Ankit',
+      role: 'STUDENT',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    };
+
+    render(
+      <Providers>
+        <CodingWorkspace slug="two-sum-indices" />
+      </Providers>,
+    );
+
+    await screen.findAllByText('3.14.0');
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Run Code/i })).not.toBeDisabled();
+    });
+    expect(screen.getByRole('tab', { name: 'Test Results' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Output' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Custom Input' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Compilation' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Submission History' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Code/i }));
+
+    await waitFor(() => {
+      expect(apiFetchMock).toHaveBeenCalledWith(
+        '/code/run',
+        expect.objectContaining({ method: 'POST' }),
+      );
+      expect(screen.getByText(/Test Cases Passed: 1 \/ 1/i)).toBeInTheDocument();
+    });
+  });
+
+  it('opens LoginRequiredModal when guest clicks Submit Solution directly without editing starter code', async () => {
+    render(
+      <Providers>
+        <CodingWorkspace
+          slug="two-sum-indices"
+          question={
+            {
+              id: 'q-1',
+              slug: 'two-sum-indices',
+              title: 'Two Sum',
+              starterCode: { python: '// default python' },
+            } as never
+          }
+        />
+      </Providers>,
+    );
+
+    await screen.findAllByText('3.14.0');
+    const submitBtn = screen.getByRole('button', { name: /Submit Solution/i });
+    await waitFor(() => expect(submitBtn).not.toBeDisabled());
+    fireEvent.click(submitBtn);
+
+    expect(await screen.findByText('Login Required')).toBeInTheDocument();
+    expect(
+      apiFetchMock.mock.calls.some(([p]) => p === '/code/submit'),
+    ).toBe(false);
+  });
+});
