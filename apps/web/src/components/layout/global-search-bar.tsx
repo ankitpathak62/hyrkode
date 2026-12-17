@@ -129,7 +129,7 @@ export function GlobalSearchBar({ className }: { className?: string }) {
           aria-controls="global-search-listbox"
           role="combobox"
           autoComplete="off"
-          className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--muted)]/50 pl-9 pr-14 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primary)] focus:bg-[var(--card)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/20"
+          className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] pl-9 pr-14 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-hover)] focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/20"
         />
 
         {value ? (
@@ -141,12 +141,12 @@ export function GlobalSearchBar({ className }: { className?: string }) {
               setDebounced('');
               inputRef.current?.focus();
             }}
-            className="absolute right-2 inline-flex h-6 w-6 items-center justify-center rounded text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            className="absolute right-2 inline-flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         ) : (
-          <kbd className="pointer-events-none absolute right-2 hidden rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)] sm:inline-block">
+          <kbd className="pointer-events-none absolute right-2 hidden rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)] sm:inline-block">
             Ctrl+K
           </kbd>
         )}
@@ -156,14 +156,14 @@ export function GlobalSearchBar({ className }: { className?: string }) {
         <div
           id="global-search-listbox"
           role="listbox"
-          className="absolute left-0 right-0 top-11 z-50 max-h-80 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-lg"
+          className="absolute left-0 right-0 top-11 z-50 max-h-80 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
         >
           {searchQuery.isLoading ? (
-            <p className="px-3 py-4 text-center text-xs text-[var(--muted-foreground)]">
+            <p className="px-3 py-4 text-center text-xs text-[var(--text-secondary)]">
               Searching…
             </p>
           ) : results.length === 0 ? (
-            <p className="px-3 py-4 text-center text-xs text-[var(--muted-foreground)]">
+            <p className="px-3 py-4 text-center text-xs text-[var(--text-secondary)]">
               No results found for &ldquo;{debounced}&rdquo;.
             </p>
           ) : (
@@ -177,10 +177,10 @@ export function GlobalSearchBar({ className }: { className?: string }) {
                   aria-selected={idx === activeIndex}
                   onClick={() => handleSelect(item)}
                   className={cn(
-                    'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs transition cursor-pointer',
+                    'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 cursor-pointer',
                     idx === activeIndex
-                      ? 'bg-[var(--secondary)] text-[var(--primary)]'
-                      : 'hover:bg-[var(--muted)]',
+                      ? 'bg-[var(--surface-elevated)] text-[var(--primary)]'
+                      : 'hover:bg-[var(--surface-hover)]',
                   )}
                 >
                   {item.type === 'company' ? (

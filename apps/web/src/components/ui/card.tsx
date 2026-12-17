@@ -3,9 +3,10 @@ import { cn } from '@/lib/utils';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div data-ui="card"
+    <div
+      data-ui="card"
       className={cn(
-        'rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] shadow-sm',
+        'rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)]',
         className,
       )}
       {...props}
@@ -25,8 +26,9 @@ export function CardTitle({
   ...props
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 data-ui="card-title"
-      className={cn('text-base font-semibold leading-tight tracking-tight', className)}
+    <h3
+      data-ui="card-title"
+      className={cn('text-base font-semibold leading-tight tracking-tight text-[var(--text-primary)]', className)}
       {...props}
     />
   );
@@ -38,7 +40,7 @@ export function CardDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn('text-sm text-[var(--muted-foreground)]', className)}
+      className={cn('text-sm text-[var(--text-secondary)]', className)}
       {...props}
     />
   );

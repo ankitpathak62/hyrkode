@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Bell,
-  Code2,
   Coins,
   HelpCircle,
   LogOut,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AuthGuard } from '@/components/auth/auth-guard';
+import { BrandLogo } from '@/components/brand/brand-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -58,18 +58,8 @@ export function AppShell({
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-[var(--border)] px-4">
-          <Link href="/" className="flex items-center gap-2.5 font-bold">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
-              <Code2 className="h-4 w-4" aria-hidden="true" />
-            </span>
-            {!sidebarCollapsed ? (
-              <div className="leading-none">
-                <span className="block text-base font-bold">Hyrkode</span>
-                <span className="mt-0.5 block text-[10px] font-medium text-[var(--muted-foreground)]">
-                  100% Free Placement Prep
-                </span>
-              </div>
-            ) : null}
+          <Link href="/" className="flex items-center">
+            <BrandLogo size="md" iconOnly={sidebarCollapsed} showTagline={!sidebarCollapsed} />
           </Link>
           <button
             type="button"
@@ -112,12 +102,12 @@ export function AppShell({
 
         {!sidebarCollapsed ? (
           <div className="space-y-3 border-t border-[var(--border)] p-3">
-            <div className="rounded-xl border border-blue-200/70 bg-blue-50/70 p-3.5 dark:border-blue-900/50 dark:bg-blue-950/30">
-              <div className="flex items-center gap-2 text-xs font-bold text-[var(--primary)]">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--primary)]">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>100% Free Platform</span>
               </div>
-              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Learn, practice, and prepare without paying anything.
               </p>
             </div>
@@ -179,7 +169,7 @@ export function AppShell({
               <Link
                 href="/wallet"
                 aria-label="Reward Wallet Balance"
-                className="hidden items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/50 dark:text-amber-300 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] sm:inline-flex"
               >
                 <Coins className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
                 <span>{wallet ? `${wallet.availableBalance.toLocaleString()} Pts` : '0 Pts'}</span>

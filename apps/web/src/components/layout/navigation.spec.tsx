@@ -162,10 +162,11 @@ describe('Navbar, Search, Auth Guard, Theme Toggle & Footer', () => {
     const btn = screen.getByRole('button', { name: /Switch to dark theme/i });
     fireEvent.click(btn);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(window.localStorage.getItem('pf-theme')).toBe('dark');
   });
 
-  it('renders clean free footer without pricing or premium links', () => {
+  it('renders clean free footer with Jobs link and without pricing or premium links', () => {
     render(<SiteFooter />);
     expect(
       screen.getByText(
@@ -177,6 +178,10 @@ describe('Navbar, Search, Auth Guard, Theme Toggle & Footer', () => {
     expect(screen.getByRole('link', { name: 'Coding Arena' })).toHaveAttribute(
       'href',
       '/coding',
+    );
+    expect(screen.getByRole('link', { name: 'Jobs' })).toHaveAttribute(
+      'href',
+      '/jobs',
     );
     const sidebarLabels: string[] = DASHBOARD_SIDEBAR_ITEMS.map((item) => item.label);
     const sidebarHrefs: string[] = DASHBOARD_SIDEBAR_ITEMS.map((item) => item.href);

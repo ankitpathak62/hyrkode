@@ -18,14 +18,14 @@
 }
 .dark .job-ui {
   color-scheme: dark;
-  --ink: #f2f6ff;
-  --text: #d7e0fa;
-  --subtle: #a1b0cc;
-  --line: #29364f;
-  --primary-job: #80a9ff;
-  --pale: #192848;
-  --positive: #62df93;
-  --canvas: #0c1323;
+  --ink: #f5f5f5;
+  --text: #d4d4d4;
+  --subtle: #8c8c8c;
+  --line: #262626;
+  --primary-job: #3b82f6;
+  --pale: #141414;
+  --positive: #22c55e;
+  --canvas: #000000;
 }
 .job-ui :is(h1,h2,h3,h4) { font-family: inherit; font-weight: 780; letter-spacing: -.04em; line-height: 1.25; }
 .job-ui :is(button,summary,select,input[type="checkbox"]) { cursor: pointer; }

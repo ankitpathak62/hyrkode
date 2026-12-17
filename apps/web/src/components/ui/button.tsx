@@ -3,25 +3,25 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
   {
     variants: {
       variant: {
         primary:
-          'bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] shadow-sm',
+          'bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]',
         secondary:
-          'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90',
+          'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--surface-hover)]',
         outline:
-          'border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]',
+          'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]',
         ghost:
-          'text-[var(--foreground)] hover:bg-[var(--muted)]',
+          'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]',
         destructive:
           'bg-[var(--danger)] text-white hover:opacity-90',
       },
       size: {
         sm: 'h-9 px-3 text-xs',
         md: 'min-h-[44px] sm:min-h-10 px-4 py-2 text-sm',
-        lg: 'min-h-[48px] px-6 py-2.5 text-base',
+        lg: 'min-h-[46px] px-5 py-2.5 text-sm sm:text-base',
         icon: 'h-10 w-10',
       },
     },

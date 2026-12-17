@@ -17,16 +17,19 @@ export function ApiStatusBadge() {
     return (
       <Badge variant="outline">
         <Activity className="h-3 w-3 animate-pulse" aria-hidden="true" />
-        <span>Checking backend…</span>
+        <span>Checking status…</span>
       </Badge>
     );
   }
 
   if (isError || !data) {
     return (
-      <Badge variant="danger">
+      <Badge
+        variant="danger"
+        title="Backend service is not currently reachable"
+      >
         <Activity className="h-3 w-3" aria-hidden="true" />
-        <span>API unreachable</span>
+        <span>Service offline</span>
       </Badge>
     );
   }
@@ -36,13 +39,18 @@ export function ApiStatusBadge() {
     data.dependencies.postgres === 'up' &&
     data.dependencies.redis === 'up';
 
+  const devDetails =
+    process.env.NODE_ENV === 'development'
+      ? `API ${data.status} · DB ${data.dependencies.postgres} · Cache ${data.dependencies.redis}`
+      : undefined;
+
   return (
-    <Badge variant={isHealthy ? 'success' : 'warning'}>
+    <Badge
+      variant={isHealthy ? 'success' : 'warning'}
+      title={devDetails}
+    >
       <Activity className="h-3 w-3" aria-hidden="true" />
-      <span>
-        API {data.status.toUpperCase()} · PG {data.dependencies.postgres} · Redis{' '}
-        {data.dependencies.redis}
-      </span>
+      <span>{isHealthy ? 'Platform live' : 'Partial availability'}</span>
     </Badge>
   );
 }

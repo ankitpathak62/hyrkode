@@ -9,7 +9,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        'animate-pulse rounded-lg bg-[var(--muted)]',
+        'animate-pulse rounded-lg bg-[var(--surface-elevated)]',
         className,
       )}
       {...props}

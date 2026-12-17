@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from '@/components/brand/brand-logo';
 
 const PLATFORM_LINKS = [
   { href: '/', label: 'Home' },
@@ -6,6 +7,7 @@ const PLATFORM_LINKS = [
   { href: '/practice', label: 'Practice' },
   { href: '/mock-tests', label: 'Mock Tests' },
   { href: '/coding', label: 'Coding Arena' },
+  { href: '/jobs', label: 'Jobs' },
   { href: '/leaderboard', label: 'Leaderboard' },
 ] as const;
 
@@ -18,30 +20,35 @@ const COMPANY_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--card)] pb-20 md:pb-8">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="border-t border-[var(--border)] bg-[var(--footer-background)] pb-20 md:pb-0">
+      <div className="page-container py-8 sm:py-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          <div className="space-y-2 md:col-span-6">
-            <p className="text-base font-bold">Hyrkode</p>
-            <p className="max-w-md text-xs leading-relaxed text-[var(--muted-foreground)]">
+          <div className="space-y-3 md:col-span-5">
+            <Link
+              href="/"
+              className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <BrandLogo size="sm" />
+            </Link>
+            <p className="max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
               Hyrkode is a completely free placement preparation platform built to help
-              students learn, practice and prepare for their dream careers.
+              students and developers learn, practice, and prepare for technical interviews.
             </p>
             <p className="text-xs font-semibold text-[var(--primary)]">
               100% Free. Learn, Practice and Prepare Without Paying Anything.
             </p>
           </div>
 
-          <div className="md:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
+          <div className="md:col-span-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
               Platform
             </h2>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
               {PLATFORM_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    className="inline-flex min-h-[28px] items-center text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] rounded"
                   >
                     {link.label}
                   </Link>
@@ -51,7 +58,7 @@ export function SiteFooter() {
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
               Company
             </h2>
             <ul className="mt-3 space-y-2">
@@ -59,7 +66,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    className="inline-flex min-h-[28px] items-center text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] rounded"
                   >
                     {link.label}
                   </Link>
@@ -67,6 +74,11 @@ export function SiteFooter() {
               ))}
             </ul>
           </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-2 border-t border-[var(--border)] pt-5 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Hyrkode. All rights reserved.</p>
+          <p>Coding Practice · Mock Assessments · Job Discovery</p>
         </div>
       </div>
     </footer>
