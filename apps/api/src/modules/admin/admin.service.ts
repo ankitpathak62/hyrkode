@@ -1,3 +1,4 @@
+import { parseCsvRecords } from '@prepforge/shared';
 import {
   BadRequestException,
   ConflictException,
@@ -56,70 +57,6 @@ function normalizeHash(title: string, statement: string): string {
     .toLowerCase()
     .replace(/\s+/g, ' ');
   return createHash('sha256').update(canonical).digest('hex');
-}
-
-function parseCsvRecords(csvText: string): Array<Record<string, string>> {
-  const rows: string[][] = [];
-  let currentRow: string[] = [];
-  let currentField = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < csvText.length; i++) {
-    const ch = csvText[i]!;
-    const next = csvText[i + 1];
-
-    if (inQuotes) {
-      if (ch === '"' && next === '"') {
-        currentField += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        currentField += ch;
-      }
-      continue;
-    }
-
-    if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ',') {
-      currentRow.push(currentField);
-      currentField = '';
-    } else if (ch === '\r' && next === '\n') {
-      currentRow.push(currentField);
-      rows.push(currentRow);
-      currentRow = [];
-      currentField = '';
-      i++;
-    } else if (ch === '\n' || ch === '\r') {
-      currentRow.push(currentField);
-      rows.push(currentRow);
-      currentRow = [];
-      currentField = '';
-    } else {
-      currentField += ch;
-    }
-  }
-
-  if (currentField.length > 0 || currentRow.length > 0) {
-    currentRow.push(currentField);
-    rows.push(currentRow);
-  }
-
-  const nonEmptyRows = rows.filter((r) => r.some((cell) => cell.trim().length > 0));
-  if (nonEmptyRows.length < 2) return [];
-
-  const headers = nonEmptyRows[0]!.map((h) => h.trim());
-  const out: Array<Record<string, string>> = [];
-  for (let i = 1; i < nonEmptyRows.length; i++) {
-    const record: Record<string, string> = {};
-    const values = nonEmptyRows[i]!;
-    headers.forEach((h, idx) => {
-      if (h) record[h] = (values[idx] ?? '').trim();
-    });
-    out.push(record);
-  }
-  return out;
 }
 
 @Injectable()

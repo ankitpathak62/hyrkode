@@ -205,7 +205,8 @@ model JobListing {
   skills           String[]
   description      String
   responsibilities String[]
-  status           JobStatus @default(PENDING)
+  status           JobStatus @default(ACTIVE)
+  indeedUrl        String?   @unique @map("indeed_url") @db.VarChar(128)
   sample           Boolean   @default(false)
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")

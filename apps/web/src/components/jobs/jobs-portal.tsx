@@ -90,7 +90,7 @@ export function JobsPortal() {
   const selection = current?.id;
   const sample = rows.some(row => row.sample);
   const shareUrl = selection && typeof window !== 'undefined' ? window.location.origin + jobUrl(selection) : '';
-  const mixedData = sample && rows.some(row => !row.sample);
+
   const select = (job: string) => change({ job });
   const close = () => { setDialog(null); setReason(''); action.reset(); };
   const action = useMutation({
@@ -138,7 +138,8 @@ export function JobsPortal() {
     <section className="jp-banner">
       <div className="jp-intro">
         <h1>Find Your Next <span>Job</span> or <span>Internship</span></h1>
-        <p>{sample ? 'Explore sample jobs and internships, or search live openings on Indeed.' :
+        <p>{rows.some(job => job.indeedUrl) ? 'Filter openings here and complete your application directly on Indeed.' :
+          sample ? 'Explore sample jobs and internships, or search live openings on Indeed.' :
           'Discover opportunities, prepare for interviews and find your next role.'}</p>
       </div>
       <div className="jp-stat"><SquareTerminal /><div><b>{query.data ? rows.length : '–'}</b>Tech Jobs</div></div>
@@ -170,6 +171,7 @@ export function JobsPortal() {
             !results.length ? <ListMessage>
               <strong>{params.has('saved') ? 'No saved jobs here' : 'No matching jobs'}</strong>
               <p>{params.has('saved') ? 'Bookmark a job to keep it here.' : 'Try another title, location or filter.'}</p>
+              <a className="job-btn primary" href={indeedSearch(q, where)} target="_blank" rel="noopener noreferrer">Find Jobs on Indeed <ArrowUpRight /></a>
               <button className="job-btn" onClick={reset}>View all jobs</button>
             </ListMessage> : visible.map(job => (
               <article key={job.id} className={'job-panel jp-card' + (current?.id === job.id ? ' selected' : '')}>
@@ -178,7 +180,7 @@ export function JobsPortal() {
                   <h3><button className="jp-pick" aria-pressed={current?.id === job.id} onClick={() => select(job.id)}>{job.title}</button>{' '}
                     <a href={jobUrl(job.id)} aria-label={'Open ' + job.title + ' in new tab'} target="_blank" rel="noopener noreferrer"><ExternalLink /></a>
                   </h3>
-                  <p>{job.company.name}{job.sample && (job.company.slug === 'indeed' || mixedData) && <small>Sample</small>}</p>
+                  <p>{job.company.name}{job.indeedUrl && <small className="jp-source">Indeed</small>}{job.sample && <small>Sample</small>}</p>
                   <Meta job={job} />
                   <Tags values={job.skills.slice(0, 4)} />
                 </div>
@@ -210,7 +212,7 @@ export function JobsPortal() {
       <p>Use your PrepForge account to apply or report a job.</p>
       <Link className="job-btn primary" href={'/login?next=' + encodeURIComponent(jobUrl(current.id))}>Log in</Link>
     </Dialog>}
-    {(dialog === 'apply' || dialog === 'report') && current &&
+    {(dialog === 'apply' || dialog === 'report') && current && (dialog !== 'apply' || !current.indeedUrl) &&
       <Dialog title={dialog === 'report' ? 'Report job' : 'Apply for ' + current.title} close={close}>
         {dialog === 'apply' ? <p>Submit your PrepForge username and email to PrepForge administrators for this role at {current.company.name}?</p> :
           <textarea maxLength={500} placeholder="Describe the problem with this listing" aria-label="Reason" value={reason} onChange={e => setReason(e.target.value)} />}

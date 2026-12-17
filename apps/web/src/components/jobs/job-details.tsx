@@ -1,6 +1,6 @@
 'use client';
 
-import type { JobDetails, JobSummary } from '@prepforge/shared';
+import { indeedListingUrl, type JobDetails, type JobSummary } from '@prepforge/shared';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight, Bookmark, BriefcaseBusiness, ClipboardCheck, Code2, ExternalLink,
@@ -56,6 +56,7 @@ export function DetailPanel({ job, rows, saved, applied, reported, select, save,
     queryFn: ({ signal }) => apiFetch<{ data: JobDetails }>('/jobs/' + job.id, { signal }),
   });
   const details = query.data?.data;
+  const indeed = indeedListingUrl(job.indeedUrl);
   const similar = rows.filter(row => row.id !== job.id)
     .map(row => ({ row, score: row.skills.filter(s => job.skills.includes(s)).length + Number(row.location === job.location) }))
     .filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
@@ -66,7 +67,7 @@ export function DetailPanel({ job, rows, saved, applied, reported, select, save,
       <Logo company={job.company} />
       <div className="jp-identity">
         <h2>{job.title} <a href={jobUrl(job.id)} target="_blank" rel="noopener noreferrer" aria-label="Open job in new tab"><ExternalLink /></a></h2>
-        <p>{job.company.name}{job.sample && <small className="job-sample"> · Sample job</small>}</p>
+        <p>{job.company.name}{indeed && <small className="jp-source">Indeed</small>}{job.sample && <small className="job-sample"> · Sample job</small>}</p>
       </div>
       <SaveButton job={job} saved={saved} save={save} />
       <button className="job-icon" aria-label="Share job" onClick={share}><Share2 /></button>
@@ -103,7 +104,9 @@ export function DetailPanel({ job, rows, saved, applied, reported, select, save,
     </div>
     <div className="jp-detail-actions">
       <button className="job-btn" onClick={() => setTab(2)}><Code2 />Prepare for this Job</button>
-      {job.sample ? <a className="job-btn primary" href={indeedSearch(job.title, job.location)} target="_blank" rel="noopener noreferrer">
+      {indeed ? <a className="job-btn primary" href={indeed} target="_blank" rel="noopener noreferrer">
+        <ExternalLink />Apply on Indeed <ArrowUpRight /></a> :
+        job.sample || job.indeedUrl ? <a className="job-btn primary" href={indeedSearch(job.title, job.location)} target="_blank" rel="noopener noreferrer">
         <ExternalLink />Find on Indeed <ArrowUpRight /></a> :
         <button className="job-btn primary" disabled={applied || !details} onClick={apply}><BriefcaseBusiness />{applied ? 'Applied' : 'Apply Now'}</button>}
     </div>

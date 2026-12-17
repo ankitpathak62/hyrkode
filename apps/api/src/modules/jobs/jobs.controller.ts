@@ -3,7 +3,7 @@ import {
   Param, ParseUUIDPipe, Patch, Post, Put, Req, UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { JOB_STATUSES, ListingInputSchema } from '@prepforge/shared';
+import { PUBLISH_STATUSES, IndeedImportSchema, ListingInputSchema } from '@prepforge/shared';
 import { z } from 'zod';
 import { AdminAccessGuard, type AdminAuthenticatedRequest } from '../../common/guards/admin-access.guard';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
@@ -109,6 +109,11 @@ export class AdminJobsController {
     return { data: await this.jobs.write(this.actor(req), validate(ListingInputSchema, body)) };
   }
 
+  @Post('import/indeed')
+  async importIndeed(@Req() req: AdminAuthenticatedRequest, @Body() body: unknown) {
+    return { data: await this.jobs.importIndeed(this.actor(req), validate(IndeedImportSchema, body)) };
+  }
+
   @Put(':id')
   async edit(@Req() req: AdminAuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
     return { data: await this.jobs.write(this.actor(req), validate(ListingInputSchema, body), id) };
@@ -117,7 +122,7 @@ export class AdminJobsController {
   @Patch('status')
   async moderate(@Req() req: AdminAuthenticatedRequest, @Body() body: unknown) {
     const { ids, status } = validate(z.object({
-      ids: z.array(z.string().uuid()).min(1).max(100), status: z.enum(JOB_STATUSES),
+      ids: z.array(z.string().uuid()).min(1).max(100), status: z.enum(PUBLISH_STATUSES),
     }).strict(), body);
     return { data: await this.jobs.moderate(this.actor(req), ids, status) };
   }

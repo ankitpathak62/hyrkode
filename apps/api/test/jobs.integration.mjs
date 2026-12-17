@@ -6,13 +6,14 @@ import { randomUUID } from 'node:crypto';
 assert.equal(process.env.NODE_ENV, 'development');
 assert.equal(process.env.ADMIN_AUTH_ENABLED, 'false');
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL).hostname));
-const base = 'http://localhost:4000/api/v1';
+const base = 'http://127.0.0.1:' + (process.env.API_PORT ?? '4000') + '/api/v1';
 const prisma = new PrismaClient();
 const suffix = randomUUID().replaceAll('-', '');
 const username = 'jobtest_' + suffix;
 const email = username + '@example.invalid';
 const title = 'Local integration test ' + suffix;
 let id;
+const indeedUrl = 'https://in.indeed.com/viewjob?jk=' + suffix.slice(0, 16);
 let cookie = '';
 
 async function send(endpoint, method = 'GET', body, expected = 200) {
@@ -48,6 +49,16 @@ try {
   await send('/auth/register', 'POST', {
     fullName: 'Job Integration', username, email, password: randomUUID(),
   }, 201);
+  const external = { ...input, title: title + ' Indeed', status: 'ACTIVE', indeedUrl };
+  await send('/admin/jobs/import/indeed', 'POST', [external, { ...external, indeedUrl: 'https://example.com/' }], 400);
+  const result = await send('/admin/jobs/import/indeed', 'POST', [external, { ...external, indeedUrl: indeedUrl + '&from=share' }], 201);
+  assert.deepEqual(result, { imported: 1, skipped: 1 });
+  const imported = (await send('/jobs')).find(job => job.indeedUrl === indeedUrl);
+  assert.ok(imported && !imported.sample);
+  await send('/jobs/' + imported.id + '/apply', 'POST', { consent: true }, 400);
+  await send('/admin/jobs/' + imported.id, 'PUT', { ...external, indeedUrl: null }, 400);
+  assert.equal(await prisma.jobApplication.count({ where: { jobId: imported.id } }), 0);
+  console.log('Passed direct links, duplicate handling, import validation and internal submission rejection.');
   await send(path + '/save', 'PUT', { saved: true });
   await send(path + '/apply', 'POST', { consent: false }, 400);
   await send(path + '/apply', 'POST', { consent: true }, 201);
@@ -67,6 +78,7 @@ try {
 } finally {
   // Remove only the unique local fixtures from this run. Preserve the audit trail.
   await prisma.user.deleteMany({ where: { username, email } });
+  await prisma.jobListing.deleteMany({ where: { title: title + ' Indeed', indeedUrl } });
   if (id) await prisma.jobListing.deleteMany({ where: { title, id } });
   await prisma.$disconnect();
 }

@@ -1,6 +1,6 @@
-import { JOB_STATUSES, JOB_TYPES, WORK_MODES, type JobSummary } from '@prepforge/shared';
+import { PUBLISH_STATUSES, JOB_TYPES, WORK_MODES, type JobSummary } from '@prepforge/shared';
 
-export const statusNames = { ACTIVE: 'Active', PENDING: 'Pending', EXPIRED: 'Expired', REJECTED: 'Rejected' };
+export const statusNames = { ACTIVE: 'Active', PENDING: 'Draft', EXPIRED: 'Expired', REJECTED: 'Archived' };
 export const jobCode = (job: JobSummary) => '#JOB-' + String(job.number).padStart(5, '0');
 export const salary = (job: JobSummary) => job.minLpa === null ? null :
   '₹' + job.minLpa + (job.maxLpa !== job.minLpa ? ' – ' + job.maxLpa : '') + ' LPA';
@@ -35,13 +35,15 @@ export function filterGroups(rows: JobSummary[], admin = false): Group[] {
       option('5+ years', job => job.maxYears >= 5),
     ] },
   ];
+  groups.unshift({ key: 'source', label: 'Job Source', all: 'All Sources', open: true, options: [
+    option('Indeed', job => !!job.indeedUrl),
+    option('PrepForge', job => !job.indeedUrl && !job.sample),
+    ...(rows.some(job => job.sample) ? [option('Sample', job => job.sample)] : []),
+  ] });
   if (admin) {
     groups.unshift(
-      { key: 'source', label: 'Job Source', all: 'All Sources', open: true, options: [
-        option('Internal (Your Platform)', () => true), option('Indeed (External)', () => false),
-      ] },
       { key: 'status', label: 'Status', all: 'All Status', open: true,
-        options: JOB_STATUSES.map(status => option(statusNames[status], job => job.status === status)) },
+        options: PUBLISH_STATUSES.map(status => option(statusNames[status], job => job.status === status)) },
     );
   } else {
     groups.push({ key: 'salary', label: 'Salary', options: [5, 10, 15, 20, 25].map(min =>
@@ -73,13 +75,15 @@ export function filterJobs<T extends JobSummary>(rows: T[], groups: Group[], par
   }).filter(group => group.length);
 
   const results = rows.filter(job => {
-    const text = [job.title, job.company.name, job.type, ...job.skills, jobCode(job),
+    const text = [job.title, job.company.name, job.type, job.indeedUrl ? 'indeed' : '', ...job.skills, jobCode(job),
       job.minYears === 0 ? 'fresher' : '', job.type === 'Internship' ? 'internship' : ''].join(' ').toLowerCase();
     return terms.every(term => text.includes(term)) &&
       (job.location + ' ' + job.mode).toLowerCase().includes(where) &&
       filters.every(group => group.some(item => item.match(job)));
   });
 
+  // Keep live openings ahead of local development fixtures.
+  results.sort((a, b) => Number(a.sample) - Number(b.sample));
   switch (params.get('sort')) {
     case 'salary': return results.sort((a, b) => (b.maxLpa ?? 0) - (a.maxLpa ?? 0));
     case 'recent': return results.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));

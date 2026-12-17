@@ -1,6 +1,6 @@
 'use client';
 
-import { JOB_STATUSES, type AdminJob, type ListingStatus } from '@prepforge/shared';
+import { PUBLISH_STATUSES, type AdminJob, type ListingStatus } from '@prepforge/shared';
 import {
   ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download,
   Ellipsis, Eye, MapPin, Pencil, RefreshCw, Search,
@@ -12,9 +12,9 @@ import type { EditorMode } from './job-editor';
 
 export function exportJobs(rows: AdminJob[]) {
   const records = [
-    ['Job ID', 'Title', 'Company', 'Type', 'Location', 'Applications', 'Status', 'Posted', 'Sample'],
+    ['Job ID', 'Title', 'Company', 'Type', 'Location', 'Applications', 'Status', 'Posted', 'Sample', 'Indeed URL'],
     ...rows.map(job => [jobCode(job), job.title, job.company.name, job.type, job.location,
-      String(job.applications), job.status, job.createdAt, String(job.sample)]),
+      String(job.applications), statusNames[job.status], job.createdAt, String(job.sample), job.indeedUrl ?? '']),
   ];
   const escape = (value: string) => {
     const text = /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
@@ -61,8 +61,8 @@ export function JobTable({ rows, state, loading, error, fetching, refresh, edit,
       <button className="job-btn" onClick={refresh} disabled={fetching} aria-label="Refresh jobs"><RefreshCw className={fetching ? 'animate-spin' : ''} /></button>
     </div>
     {loading || error ? <ListMessage loading={loading} error={error} retry={refresh} /> :
-      !rows.length ? <ListMessage><strong>{external ? 'Indeed import is unavailable' : 'No jobs found'}</strong>
-        <p>{external ? 'Only internal jobs are managed here. Indeed is available for external searches.' : 'Try resetting the filters or changing your search.'}</p>
+      !rows.length ? <ListMessage><strong>{external ? 'No matching Indeed jobs' : 'No jobs found'}</strong>
+        <p>{external ? 'Check your filters, add a direct link or import a CSV or JSON file.' : 'Try resetting the filters or changing your search.'}</p>
         <button className="job-btn" onClick={state.reset}>View all jobs</button>
       </ListMessage> :
       <>
@@ -80,10 +80,10 @@ export function JobTable({ rows, state, loading, error, fetching, refresh, edit,
               {job.title}<small>{jobCode(job)}{job.sample && ' · Sample'}</small>
             </button></td>
             <td><div className="jm-company"><Logo company={job.company} />{job.company.slug !== 'indeed' && job.company.name}</div></td>
-            <td><span className="jm-source">Internal</span></td>
+            <td><span className={'jm-source' + (job.indeedUrl ? ' jm-external' : '')}>{job.indeedUrl ? 'Indeed' : job.sample ? 'Sample' : 'Internal'}</span></td>
             <td>{job.type}</td>
             <td><div className="jm-location" title={job.location}><MapPin size={15} />{job.location.replace('Uttar Pradesh', 'UP').replace('Karnataka', 'KA').replace('Telangana', 'TG')}</div></td>
-            <td><button className="jm-count" aria-label={'Review applications for ' + job.title} onClick={() => open(job.id, 'review')}>{job.applications.toLocaleString()}</button></td>
+            <td>{job.indeedUrl && !job.applications ? <span title="Candidates apply on Indeed">External</span> : <button className="jm-count" aria-label={'Review applications for ' + job.title} onClick={() => open(job.id, 'review')}>{job.applications.toLocaleString()}</button>}</td>
             <td><span className={'jm-status ' + job.status}>{statusNames[job.status]}</span></td>
             <td>{posted(job)}</td>
             <td><div className="jm-actions">
@@ -111,9 +111,9 @@ export function JobTable({ rows, state, loading, error, fetching, refresh, edit,
       {menu === 'bulk' && !selected.length ? <p>Select one or more jobs on this page to update their status together.</p> :
         <div className="jm-stack">
           {menu !== 'bulk' && <button className="job-btn" onClick={() => { open(menu.id, 'review'); setMenu(null); }}>Applications &amp; reports</button>}
-          {JOB_STATUSES.map(status => <button key={status} className="job-btn" disabled={menu !== 'bulk' && menu.status === status}
+          {PUBLISH_STATUSES.map(status => <button key={status} className="job-btn" disabled={menu !== 'bulk' && menu.status === status}
             onClick={() => { moderate(menu === 'bulk' ? selected.map(r => r.id) : [menu.id], status); setMenu(null); }}>
-            {status === 'ACTIVE' ? 'Approve and publish' : 'Mark as ' + statusNames[status]}
+            {status === 'ACTIVE' ? 'Publish job' : 'Mark as ' + statusNames[status]}
           </button>)}
         </div>}
     </Dialog>}

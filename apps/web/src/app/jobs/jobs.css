@@ -247,3 +247,7 @@
   .jp-has-job .jp-detail { overflow-y: auto; }
   .jp-detail-body { flex: none; }
 }
+.jp .jp-source, .jp .jp-info .jp-source {
+  display: inline-flex; margin-left: 9px; font-size: 12px; font-weight: 650;
+  color: #153dbe; background: #e5edff; padding: 2px 8px; border-radius: 6px;
+}

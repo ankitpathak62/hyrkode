@@ -7,7 +7,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const company = { id: true, name: true, slug: true, logoUrl: true } as const;
 const summary = {
-  id: true, number: true, companyId: true, title: true, location: true, mode: true,
+  id: true, number: true, companyId: true, title: true, location: true, mode: true, indeedUrl: true,
   type: true, status: true, createdAt: true, minYears: true, maxYears: true,
   minLpa: true, maxLpa: true, skills: true, sample: true, company: { select: company },
 } as const;
@@ -80,7 +80,7 @@ export class JobsService {
   async apply(userId: string, jobId: string) {
     return this.db.$transaction(async tx => {
       const job = await tx.jobListing.findFirst({
-        where: { id: jobId, ...this.visible(false), sample: false },
+        where: { id: jobId, ...this.visible(false), sample: false, indeedUrl: null },
         select: { id: true },
       });
       if (!job) throw new BadRequestException('This job is not accepting applications.');
@@ -131,8 +131,13 @@ export class JobsService {
         where: { id: input.companyId, isPublished: true }, select: { id: true },
       });
       if (!org) throw new BadRequestException('Select a published company.');
-      if (id && !(await tx.jobListing.findFirst({ where: { id, ...this.visible(true) } }))) {
-        throw new NotFoundException('Job not found.');
+      if (id) {
+        const existing = await tx.jobListing.findFirst({ where: { id, ...this.visible(true) } });
+        if (!existing) throw new NotFoundException('Job not found.');
+        if (existing.sample && input.indeedUrl) throw new BadRequestException('Create a separate job for this Indeed link.');
+        if (existing.indeedUrl && !input.indeedUrl) {
+          throw new BadRequestException('An Indeed listing must keep its direct link.');
+        }
       }
       const job = id
         ? await tx.jobListing.update({ where: { id }, data: input })
@@ -141,6 +146,26 @@ export class JobsService {
         data: this.audit(actor, job.id, id ? 'JOB_EDIT' : 'JOB_CREATE', job.status),
       });
       return { id: job.id };
+    }).catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('This Indeed job is already listed.');
+      }
+      throw error;
+    });
+  }
+
+  async importIndeed(actor: string | null, rows: ListingInput[]) {
+    return this.db.$transaction(async tx => {
+      const ids = [...new Set(rows.map(job => job.companyId))];
+      const found = await tx.company.count({ where: { id: { in: ids }, isPublished: true } });
+      if (found !== ids.length) throw new BadRequestException('Every job needs a published company.');
+      const created = await tx.jobListing.createManyAndReturn({
+        data: rows, select: { id: true }, skipDuplicates: true,
+      });
+      if (created.length) await tx.adminAuditLog.createMany({
+        data: created.map(job => this.audit(actor, job.id, 'JOB_IMPORT_INDEED', 'ACTIVE')),
+      });
+      return { imported: created.length, skipped: rows.length - created.length };
     });
   }
 

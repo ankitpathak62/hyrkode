@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  JOB_STATUSES, JOB_TYPES, ListingInputSchema, WORK_MODES,
+  indeedListingUrl, PUBLISH_STATUSES, JOB_TYPES, ListingInputSchema, WORK_MODES,
   type JobDetails, type ListingCompany, type JobReview, type ListingInput,
 } from '@prepforge/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -32,6 +32,7 @@ export function JobEditor({ mode, close, done, open }: {
     refetchOnWindowFocus: false,
     queryFn: ({ signal }) => apiFetch<{ data: JobReview }>('/admin/jobs/' + id + '/review', { signal }),
   });
+  const [source, setSource] = useState<'indeed' | 'internal' | null>(null);
   const [error, setError] = useState('');
   const save = useMutation({
     mutationFn: (data: ListingInput) => apiFetch(id ? '/admin/jobs/' + id : '/admin/jobs', {
@@ -40,6 +41,8 @@ export function JobEditor({ mode, close, done, open }: {
     onSuccess: () => done(id ? 'Job updated.' : 'Job created.'),
   });
   const job = details.data?.data;
+  const external = source ? source === 'indeed' : !id || !!job?.indeedUrl;
+  const link = indeedListingUrl(job?.indeedUrl);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,6 +71,17 @@ export function JobEditor({ mode, close, done, open }: {
       editing ? (!companies.data ? <ListMessage loading={companies.isPending} error={companies.isError} retry={() => companies.refetch()} /> :
         <form className="jm-form" onSubmit={submit}>
           {job?.sample && <p className="jm-span">Local sample listing. Edits will keep this job in preview mode.</p>}
+          {!job?.sample && !job?.indeedUrl && <label className="jm-span">Application destination
+            <select value={external ? 'indeed' : 'internal'} onChange={e => setSource(e.target.value === 'indeed' ? 'indeed' : 'internal')}>
+              <option value="indeed">Indeed · Direct link</option>
+              <option value="internal">PrepForge · Internal applications</option>
+            </select>
+          </label>}
+          {external && <label className="jm-span">Indeed job URL
+            <input name="indeedUrl" type="url" required maxLength={4096} defaultValue={job?.indeedUrl ?? ''}
+              placeholder="https://in.indeed.com/viewjob?jk=…" />
+            <small>Candidates apply on Indeed. PrepForge receives no application details.</small>
+          </label>}
           <label>Job title<input required name="title" minLength={2} maxLength={120} defaultValue={job?.title} /></label>
           <label>Company<select required name="companyId" defaultValue={job?.companyId ?? ''}>
             <option disabled value="">Select company</option>
@@ -76,8 +90,10 @@ export function JobEditor({ mode, close, done, open }: {
           <label>Location<input required name="location" minLength={2} maxLength={100} defaultValue={job?.location} /></label>
           <label>Work mode<select name="mode" defaultValue={job?.mode}>{WORK_MODES.map(mode => <option key={mode}>{mode}</option>)}</select></label>
           <label>Job type<select name="type" defaultValue={job?.type}>{JOB_TYPES.map(type => <option key={type}>{type}</option>)}</select></label>
-          <label>Status<select name="status" defaultValue={job?.status ?? 'PENDING'}>
-            {JOB_STATUSES.map(status => <option key={status} value={status}>{statusNames[status]}</option>)}
+          <label>Status<select name="status" key={String(external)} defaultValue={external && job?.status !== 'EXPIRED' ? 'ACTIVE' : job?.status ?? 'ACTIVE'}>
+            {!external && job && (job.status === 'PENDING' || job.status === 'REJECTED') &&
+              <option value={job.status}>{statusNames[job.status]}</option>}
+            {PUBLISH_STATUSES.map(status => <option key={status} value={status}>{statusNames[status]}</option>)}
           </select></label>
           <label>Minimum years<input required type="number" min="0" max="60" name="minYears" defaultValue={job?.minYears ?? 0} /></label>
           <label>Maximum years<input required type="number" min="0" max="60" name="maxYears" defaultValue={job?.maxYears ?? 2} /></label>
@@ -97,12 +113,14 @@ export function JobEditor({ mode, close, done, open }: {
             <Meta job={job} />
             <strong>{salary(job)}</strong>
             <RoleDescription job={job} />
+            {link && <a href={link} className="pf-action" target="_blank" rel="noopener noreferrer">Open listing on Indeed ↗</a>}
             <div className="job-row">
               <button className="job-btn" onClick={() => open({ type: 'review', id: job.id })}>Applications &amp; reports</button>
               <button className="job-btn primary" onClick={() => open({ type: 'edit', id: job.id })}>Edit job</button>
             </div>
           </> : !review.data ? <ListMessage loading={review.isPending} error={review.isError} retry={() => review.refetch()} /> : <>
-            <h3>Applications ({review.data.data.applications.length})</h3>
+            {link && <p>Applications go directly to Indeed.</p>}
+            {(!link || !!review.data.data.applications.length) && <h3>Applications ({review.data.data.applications.length})</h3>}
             {review.data.data.applications.map(item => <div key={item.email}>
               {item.username} · {item.email} · {new Date(item.createdAt).toLocaleDateString()}
             </div>)}
