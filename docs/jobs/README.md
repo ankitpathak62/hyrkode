@@ -1,4 +1,4 @@
-# PrepForge Jobs
+# Hyrkode Jobs
 
 ## Screens
 
@@ -16,7 +16,7 @@ The existing project uses Next.js App Router, NestJS, Prisma and PostgreSQL. Kee
 Use the existing root environment file. The Nest service reads it automatically. The Prisma CLI needs DATABASE_URL in its environment. From the repository root, with that variable set to your development database, run the following commands.
 
 ```sh
-pnpm --filter @prepforge/shared build
+pnpm --filter @hyrkode/shared build
 pnpm db:generate
 pnpm db:migrate
 ```
@@ -32,7 +32,7 @@ Run `pnpm dev:api` and `pnpm dev:web` in separate terminals. No new secrets or d
 - Open Jobs in the main navigation. Search by title, skill, company, location or work mode. Filter selections and the selected job are stored in the URL. Guests can bookmark on the current device. Signed-in users have separate database bookmarks.
 - Use the Company and Preparation tabs to open existing learning pages. The Similar Jobs tab matches skills and location. Share copies a link to the listing.
 - Create an internal listing under Admin → Jobs. Choose Pending for review or Active to publish. Use the eye icon to preview, then open Applications & reports. Row actions and bulk changes require confirmation. CSV export includes selected rows or all matching rows if none are selected.
-- Signed-in applicants confirm before sharing their PrepForge username and email with administrators. This records an internal application. No email is sent to a company.
+- Signed-in applicants confirm before sharing their Hyrkode username and email with administrators. This records an internal application. No email is sent to a company.
 - Indeed search opens the India jobs page with an encoded query and location. Import shows its unavailable status. Direct Indeed feeds, application submission and synchronization are not connected. No partner credentials are used.
 
 ## API and access

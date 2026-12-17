@@ -24,7 +24,7 @@ import {
   type RoadmapStep,
   type SelectionProcessStep,
   type UpsertCompanyInput,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { CompanyLogoService } from './company-logo.service';

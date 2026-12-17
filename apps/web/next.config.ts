@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  transpilePackages: ['@prepforge/shared'],
+  transpilePackages: ['@hyrkode/shared'],
   images: {
     formats: ['image/avif', 'image/webp'],
   },

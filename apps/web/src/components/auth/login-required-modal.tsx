@@ -27,7 +27,7 @@ export function LoginRequiredModal({
       open={open}
       onClose={onClose}
       title="Login Required"
-      description="Create your free PrepForge account or log in to run and submit coding solutions."
+      description="Create your free Hyrkode account or log in to run and submit coding solutions."
     >
       <div className="space-y-4">
         <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">

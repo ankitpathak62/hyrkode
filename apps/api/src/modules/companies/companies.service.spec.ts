@@ -1,5 +1,5 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { DifficultyLevel } from '@prepforge/shared';
+import { DifficultyLevel } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AdminRoleGuard } from '../../common/guards/admin-role.guard';
 import { CANONICAL_160_COMPANIES } from '../../../prisma/data/companies-160';

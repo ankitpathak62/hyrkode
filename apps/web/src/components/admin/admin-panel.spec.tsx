@@ -75,7 +75,7 @@ vi.mock('@/lib/api-client', () => ({
   apiFetch: (...args: unknown[]) => apiFetchMock(...args),
 }));
 
-describe('PrepForge Admin Panel UI', () => {
+describe('Hyrkode Admin Panel UI', () => {
   it('renders /admin dashboard directly in dev mode with real stats & dev banner', async () => {
     render(
       <Providers>

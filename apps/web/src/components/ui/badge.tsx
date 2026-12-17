@@ -26,6 +26,6 @@ export interface BadgeProps
 
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return (
-    <span className={cn(badgeVariants({ variant }), className)} {...props} />
+    <span data-badge={variant ?? 'default'} className={cn(badgeVariants({ variant }), className)} {...props} />
   );
 }

@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { QuestionPreview } from '@prepforge/shared';
+import type { QuestionPreview } from '@hyrkode/shared';
 import { QuestionsService } from './questions.service';
 
 @ApiTags('questions')

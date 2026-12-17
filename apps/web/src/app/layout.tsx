@@ -8,16 +8,16 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'PrepForge — MNC Placement & Coding Preparation Platform',
-    template: '%s | PrepForge',
+    default: 'Hyrkode — MNC Placement & Coding Preparation Platform',
+    template: '%s | Hyrkode',
   },
   description:
     'Mobile-first placement preparation platform with company-specific roadmaps, role-based career tracks, isolated coding arena, and timed mock assessments.',
   metadataBase: new URL(process.env.WEB_URL ?? 'http://localhost:3000'),
   openGraph: {
     type: 'website',
-    siteName: 'PrepForge',
-    title: 'PrepForge — MNC Placement & Coding Preparation Platform',
+    siteName: 'Hyrkode',
+    title: 'Hyrkode — MNC Placement & Coding Preparation Platform',
     description:
       'Prepare for Indian IT and global technology placements with structured roadmaps, coding challenges, and realistic mock exams.',
   },

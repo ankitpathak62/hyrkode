@@ -1,4 +1,4 @@
-import { ListingInputSchema, parseCsvRecords, type ListingCompany } from '@prepforge/shared';
+import { ListingInputSchema, parseCsvRecords, type ListingCompany } from '@hyrkode/shared';
 
 export const fields = ['company', 'title', 'indeedUrl', 'location', 'type', 'mode', 'minYears', 'maxYears',
   'minLpa', 'maxLpa', 'skills', 'description', 'responsibilities'];

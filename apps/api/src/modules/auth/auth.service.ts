@@ -4,7 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AuthUserDto, LoginInput, RegisterInput, UserRole } from '@prepforge/shared';
+import type { AuthUserDto, LoginInput, RegisterInput, UserRole } from '@hyrkode/shared';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import * as jwt from 'jsonwebtoken';

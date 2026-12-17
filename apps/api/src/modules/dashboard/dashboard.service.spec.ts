@@ -1,4 +1,4 @@
-import { ContentType, DifficultyLevel, QuestionFormat, VerificationStatus } from '@prepforge/shared';
+import { ContentType, DifficultyLevel, QuestionFormat, VerificationStatus } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { CareerService } from '../career/career.service';
 import { QuestionsService } from '../questions/questions.service';

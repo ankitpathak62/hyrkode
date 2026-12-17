@@ -1,6 +1,6 @@
 'use client';
 
-import { indeedListingUrl, type JobDetails, type JobSummary } from '@prepforge/shared';
+import { indeedListingUrl, type JobDetails, type JobSummary } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight, Bookmark, BriefcaseBusiness, ClipboardCheck, Code2, ExternalLink,

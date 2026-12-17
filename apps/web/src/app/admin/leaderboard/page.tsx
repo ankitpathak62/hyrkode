@@ -1,6 +1,6 @@
 'use client';
 
-import type { RankTierDto, XpRewardRulesDto } from '@prepforge/shared';
+import type { RankTierDto, XpRewardRulesDto } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';

@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { CompanyTestAttemptDto, TestAttemptQuestion } from '@prepforge/shared';
+import type { CompanyTestAttemptDto, TestAttemptQuestion } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 @Injectable()

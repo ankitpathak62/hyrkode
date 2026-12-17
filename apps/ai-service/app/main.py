@@ -6,7 +6,7 @@ from app.config import settings
 from app.providers.base import get_ai_provider
 
 app = FastAPI(
-    title="PrepForge AI Service",
+    title="Hyrkode AI Service",
     version=settings.service_version,
     description="Non-blocking Python FastAPI AI & Semantic Search Worker Service",
 )

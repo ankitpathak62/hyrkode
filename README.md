@@ -1,6 +1,6 @@
-# PrepForge — Next-Generation MNC Placement Preparation & Coding Platform
+# Hyrkode — Next-Generation MNC Placement Preparation & Coding Platform
 
-PrepForge is a mobile-first, full-stack placement preparation, coding practice, and mock assessment platform built as a modular monorepo.
+Hyrkode is a mobile-first, full-stack placement preparation, coding practice, and mock assessment platform built as a modular monorepo.
 
 ## Architecture Overview
 

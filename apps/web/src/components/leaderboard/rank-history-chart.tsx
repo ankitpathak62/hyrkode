@@ -3,7 +3,7 @@
 import type {
   LeaderboardHistoryPointDto,
   LeaderboardHistoryRange,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {

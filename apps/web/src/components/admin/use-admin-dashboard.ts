@@ -1,4 +1,4 @@
-import type { AdminDashboardDto } from '@prepforge/shared';
+import type { AdminDashboardDto } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 

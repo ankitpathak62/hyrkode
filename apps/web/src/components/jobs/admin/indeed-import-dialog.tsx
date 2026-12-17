@@ -1,6 +1,6 @@
 'use client';
 
-import type { ListingCompany, ListingInput } from '@prepforge/shared';
+import type { ListingCompany, ListingInput } from '@hyrkode/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, FileUp } from 'lucide-react';
 import { useState } from 'react';

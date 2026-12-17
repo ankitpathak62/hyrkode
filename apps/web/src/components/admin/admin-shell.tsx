@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { AdminSearch, type AdminDestination } from './admin-search';
 import { useAdminDashboard } from './use-admin-dashboard';
 import './admin-shell.css';
+import './admin-pages.css';
 
 type AdminGroup = {
   title: string;
@@ -64,7 +65,7 @@ const destinations = ADMIN_NAV_GROUPS.flatMap(group => group.items);
 function SidebarLinks({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const status = useSearchParams().get('status');
-  const current = pathname === '/admin/questions' && status && status !== 'all'
+  const current = pathname?.endsWith('/edit') ? '/admin/questions' : pathname === '/admin/questions' && status && status !== 'all'
     ? pathname + '?status=' + status : pathname;
 
   return (
@@ -85,10 +86,11 @@ function SidebarLinks({ onNavigate }: { onNavigate: () => void }) {
 }
 
 function Sidebar({ close }: { close?: () => void }) {
+  const jobs = usePathname() === '/admin/jobs';
   return <>
     <div className="pf-brand-row">
-      <Link href="/admin" className="pf-brand" aria-label="PrepForge Admin" onClick={close}>
-        <span><Code2 size={21} /></span><strong>PrepForge</strong><small>Admin</small>
+      <Link href="/admin" className="pf-brand" aria-label="Hyrkode Admin" onClick={close}>
+        <span><Code2 size={21} /></span><strong>Hyrkode</strong><small>Admin</small>
       </Link>
       {close && <button className="pf-icon-btn" aria-label="Close navigation menu" onClick={close}><X size={20} /></button>}
     </div>
@@ -96,7 +98,7 @@ function Sidebar({ close }: { close?: () => void }) {
       <SidebarLinks onNavigate={() => close?.()} />
     </Suspense>
     <footer>
-      <Link href="/companies" aria-label="Student View" title="Student View">
+      <Link href={jobs ? '/jobs' : '/companies'} aria-label="Student View" title="Student View">
         <ArrowLeft size={17} /><span>Student View</span><ArrowUpRight size={16} />
       </Link>
     </footer>
@@ -110,7 +112,7 @@ export function AdminShell({ title, subtitle, actions, children }: {
   const menu = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const local = useAdminDashboard().data?.data.config.devBypassActive;
-  const showAdd = path !== '/admin/questions/new' && path !== '/admin/questions';
+  const showAdd = path === '/admin';
 
   return (
     <div className={cn('pf-admin', collapsed && 'is-compact')}>
@@ -163,7 +165,7 @@ export function AdminShell({ title, subtitle, actions, children }: {
               </Link>}
             </div>
           </div>
-          {children}
+          {path === '/admin' || path === '/admin/jobs' ? children : <div className="pf-content">{children}</div>}
         </main>
       </div>
     </div>

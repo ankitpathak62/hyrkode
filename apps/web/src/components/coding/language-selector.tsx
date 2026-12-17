@@ -1,6 +1,6 @@
 'use client';
 
-import type { CodeLanguageConfigDto, CodeLanguageKey } from '@prepforge/shared';
+import type { CodeLanguageConfigDto, CodeLanguageKey } from '@hyrkode/shared';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';

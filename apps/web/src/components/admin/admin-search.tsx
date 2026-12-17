@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminQuestionListItemDto } from '@prepforge/shared';
+import type { AdminQuestionListItemDto } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, FileText, Search, X, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';

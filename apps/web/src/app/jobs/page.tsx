@@ -7,7 +7,7 @@ import './jobs.css';
 
 export const metadata: Metadata = {
   title: 'Jobs & Internships',
-  description: 'Explore tech jobs, compare required skills and prepare for interviews with PrepForge.',
+  description: 'Explore tech jobs, compare required skills and prepare for interviews with Hyrkode.',
 };
 
 export default function JobsPage() {

@@ -1,6 +1,6 @@
 'use client';
 
-import type { CompanyTestAttemptDto } from '@prepforge/shared';
+import type { CompanyTestAttemptDto } from '@hyrkode/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import {

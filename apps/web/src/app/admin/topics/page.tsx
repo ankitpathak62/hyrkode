@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminTopicItemDto } from '@prepforge/shared';
+import type { AdminTopicItemDto } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Edit3, FolderTree, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';

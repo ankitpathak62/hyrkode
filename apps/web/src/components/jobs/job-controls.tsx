@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronDown, ListFilter, X } from 'lucide-react';
-import type { JobSummary, ListingCompany } from '@prepforge/shared';
+import type { JobSummary, ListingCompany } from '@hyrkode/shared';
 import { CompanyBadge } from '@/components/companies/company-badge';
 import type { Group } from './job-search';
 
@@ -102,7 +102,7 @@ export function ListMessage({ loading, error, retry, children }: {
   if (loading) return <div className="job-loader" role="status" aria-label="Loading jobs"><i /><i /><i /></div>;
   return <div className="job-message" role="status">{error ? <>
     <strong>Couldn’t load jobs</strong>
-    <p>Check your connection and access to the PrepForge API.</p>
+    <p>Check your connection and access to the Hyrkode API.</p>
     <button className="job-btn" onClick={retry}>Try again</button>
   </> : children}</div>;
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { QuestionPreview } from '@prepforge/shared';
+import type { QuestionPreview } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 @Injectable()

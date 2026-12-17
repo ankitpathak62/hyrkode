@@ -1,6 +1,6 @@
 'use client';
 
-import type { JobActivity, JobSummary } from '@prepforge/shared';
+import type { JobActivity, JobSummary } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowUpRight, Bookmark, Building2, ChevronDown, CircleX, ExternalLink, ListFilter,
@@ -103,7 +103,7 @@ export function JobsPortal() {
       await client.invalidateQueries({ queryKey: ['jobs-me'] });
       if (kind !== 'save') {
         close();
-        setNotice(kind === 'apply' ? 'Application submitted to PrepForge.' : 'Reported for review.');
+        setNotice(kind === 'apply' ? 'Application submitted to Hyrkode.' : 'Reported for review.');
       }
     },
     onError: (err, { kind }) => { if (kind === 'save') setNotice(err.message); },
@@ -209,12 +209,12 @@ export function JobsPortal() {
     {dialog === 'filters' && <Dialog title="Filters" close={close}><Filters {...filterProps} done={close} /></Dialog>}
     {dialog === 'share' && <Dialog title="Share this job" close={close}><input className="job-field" aria-label="Job link" readOnly value={shareUrl} onFocus={e => e.target.select()} /></Dialog>}
     {dialog === 'login' && current && <Dialog title="Log in to continue" close={close}>
-      <p>Use your PrepForge account to apply or report a job.</p>
+      <p>Use your Hyrkode account to apply or report a job.</p>
       <Link className="job-btn primary" href={'/login?next=' + encodeURIComponent(jobUrl(current.id))}>Log in</Link>
     </Dialog>}
     {(dialog === 'apply' || dialog === 'report') && current && (dialog !== 'apply' || !current.indeedUrl) &&
       <Dialog title={dialog === 'report' ? 'Report job' : 'Apply for ' + current.title} close={close}>
-        {dialog === 'apply' ? <p>Submit your PrepForge username and email to PrepForge administrators for this role at {current.company.name}?</p> :
+        {dialog === 'apply' ? <p>Submit your Hyrkode username and email to Hyrkode administrators for this role at {current.company.name}?</p> :
           <textarea maxLength={500} placeholder="Describe the problem with this listing" aria-label="Reason" value={reason} onChange={e => setReason(e.target.value)} />}
         {action.error && <p className="job-error" role="alert">{action.error.message}</p>}
         <button disabled={action.isPending || (dialog === 'report' && reason.trim().length < 5)} className="job-btn primary"

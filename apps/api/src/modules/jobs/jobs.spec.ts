@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
-import { ListingInputSchema } from '@prepforge/shared';
+import { ListingInputSchema } from '@hyrkode/shared';
 import type { AdminAuthenticatedRequest } from '../../common/guards/admin-access.guard';
 import type { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AdminJobsController } from './jobs.controller';

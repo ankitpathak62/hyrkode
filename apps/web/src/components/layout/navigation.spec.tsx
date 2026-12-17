@@ -169,7 +169,7 @@ describe('Navbar, Search, Auth Guard, Theme Toggle & Footer', () => {
     render(<SiteFooter />);
     expect(
       screen.getByText(
-        /PrepForge is a completely free placement preparation platform/i,
+        /Hyrkode is a completely free placement preparation platform/i,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Pricing/i)).not.toBeInTheDocument();

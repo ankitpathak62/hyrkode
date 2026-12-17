@@ -1,4 +1,4 @@
-import { DifficultyLevel, QuestionFormat } from '@prepforge/shared';
+import { DifficultyLevel, QuestionFormat } from '@hyrkode/shared';
 import {
   BookOpen,
   Brain,

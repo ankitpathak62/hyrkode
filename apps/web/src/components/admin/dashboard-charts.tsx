@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminDashboardDto } from '@prepforge/shared';
+import type { AdminDashboardDto } from '@hyrkode/shared';
 import { ArrowRight, Building2, CheckCheck, Clock3, FilePenLine, Files, FolderTree, CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';

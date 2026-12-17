@@ -5,7 +5,7 @@ import type {
   RewardCatalogItemDto,
   WalletRewardRulesDto,
   WalletTransactionDto,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Coins, ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';

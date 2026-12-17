@@ -3,7 +3,7 @@
 import {
   indeedListingUrl, PUBLISH_STATUSES, JOB_TYPES, ListingInputSchema, WORK_MODES,
   type JobDetails, type ListingCompany, type JobReview, type ListingInput,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { apiFetch } from '@/lib/api-client';
@@ -74,13 +74,13 @@ export function JobEditor({ mode, close, done, open }: {
           {!job?.sample && !job?.indeedUrl && <label className="jm-span">Application destination
             <select value={external ? 'indeed' : 'internal'} onChange={e => setSource(e.target.value === 'indeed' ? 'indeed' : 'internal')}>
               <option value="indeed">Indeed · Direct link</option>
-              <option value="internal">PrepForge · Internal applications</option>
+              <option value="internal">Hyrkode · Internal applications</option>
             </select>
           </label>}
           {external && <label className="jm-span">Indeed job URL
             <input name="indeedUrl" type="url" required maxLength={4096} defaultValue={job?.indeedUrl ?? ''}
               placeholder="https://in.indeed.com/viewjob?jk=…" />
-            <small>Candidates apply on Indeed. PrepForge receives no application details.</small>
+            <small>Candidates apply on Indeed. Hyrkode receives no application details.</small>
           </label>}
           <label>Job title<input required name="title" minLength={2} maxLength={120} defaultValue={job?.title} /></label>
           <label>Company<select required name="companyId" defaultValue={job?.companyId ?? ''}>

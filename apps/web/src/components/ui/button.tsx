@@ -45,6 +45,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
+      data-button={variant ?? 'primary'}
       type={type}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}

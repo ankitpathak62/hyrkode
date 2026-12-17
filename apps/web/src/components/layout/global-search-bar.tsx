@@ -1,6 +1,6 @@
 'use client';
 
-import type { GlobalSearchResponse, GlobalSearchResultItem } from '@prepforge/shared';
+import type { GlobalSearchResponse, GlobalSearchResultItem } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import {

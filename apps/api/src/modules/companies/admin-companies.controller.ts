@@ -16,7 +16,7 @@ import {
   UploadCompanyLogoSchema,
   UpsertCompanySchema,
   VerifyCompanyLogoSchema,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { AdminAccessGuard } from '../../common/guards/admin-access.guard';
 import { CompaniesService } from './companies.service';
 import { CompanyLogoService } from './company-logo.service';

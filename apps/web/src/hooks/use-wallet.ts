@@ -1,6 +1,6 @@
 'use client';
 
-import type { UserWalletSummaryDto } from '@prepforge/shared';
+import type { UserWalletSummaryDto } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { apiFetch } from '@/lib/api-client';

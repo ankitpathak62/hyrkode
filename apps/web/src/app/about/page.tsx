@@ -9,7 +9,7 @@ export default function AboutPage() {
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-2xl">About PrepForge</CardTitle>
+              <CardTitle className="text-2xl">About Hyrkode</CardTitle>
               <Badge variant="success">100% Free Platform</Badge>
             </div>
           </CardHeader>
@@ -18,7 +18,7 @@ export default function AboutPage() {
               100% Free. Learn, Practice and Prepare Without Paying Anything.
             </p>
             <p>
-              PrepForge is a completely free placement preparation platform built to help
+              Hyrkode is a completely free placement preparation platform built to help
               students, freshers, and developers prepare for Indian IT services, consulting
               firms, and global technology companies without paywalls or subscriptions.
             </p>

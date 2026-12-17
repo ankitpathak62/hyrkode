@@ -3,7 +3,7 @@ import {
   Param, ParseUUIDPipe, Patch, Post, Put, Req, UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { PUBLISH_STATUSES, IndeedImportSchema, ListingInputSchema } from '@prepforge/shared';
+import { PUBLISH_STATUSES, IndeedImportSchema, ListingInputSchema } from '@hyrkode/shared';
 import { z } from 'zod';
 import { AdminAccessGuard, type AdminAuthenticatedRequest } from '../../common/guards/admin-access.guard';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';

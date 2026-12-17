@@ -1,6 +1,6 @@
 'use client';
 
-import type { PracticeProgressSummary } from '@prepforge/shared';
+import type { PracticeProgressSummary } from '@hyrkode/shared';
 import Link from 'next/link';
 import {
   CheckCircle2,

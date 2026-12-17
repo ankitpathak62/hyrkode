@@ -5,7 +5,7 @@ import { WalletClient } from '@/components/wallet/wallet-client';
 export const metadata: Metadata = {
   title: 'Reward Wallet',
   description:
-    'View your permanent PrepForge reward points, immutable transaction history, and redeem rewards.',
+    'View your permanent Hyrkode reward points, immutable transaction history, and redeem rewards.',
 };
 
 export default function WalletPage() {

@@ -1,6 +1,6 @@
 'use client';
 
-import type { AuthUserDto } from '@prepforge/shared';
+import type { AuthUserDto } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api-client';

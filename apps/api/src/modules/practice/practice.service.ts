@@ -12,7 +12,7 @@ import {
   type ProblemExecutionMode,
   type SubmitPracticeAttemptInput,
   type SubmitPracticeAttemptResult,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { XpLedgerService } from '../leaderboard/xp-ledger.service';
 

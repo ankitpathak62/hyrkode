@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { CodeLanguageKey } from '@prepforge/shared';
+import type { CodeLanguageKey } from '@hyrkode/shared';
 
 function cleanJavaSolution(code: string): string {
   return code.replace(/\bpublic\s+class\s+Solution\b/g, 'class Solution');

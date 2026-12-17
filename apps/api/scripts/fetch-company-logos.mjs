@@ -1,5 +1,5 @@
 /**
- * Fetches genuine, official company logos for every company in the PrepForge database,
+ * Fetches genuine, official company logos for every company in the Hyrkode database,
  * validates & sanitizes assets, saves them to apps/web/public/logos/companies/,
  * and updates company logo metadata in PostgreSQL.
  */
@@ -14,7 +14,7 @@ const REPO_ROOT = path.resolve(__dirname, '../../..');
 const LOGOS_DIR = path.join(REPO_ROOT, 'apps', 'web', 'public', 'logos', 'companies');
 
 const USER_AGENT =
-  'PrepForgeLogoSync/1.0 (https://prepforge.local; placement-prep-assets)';
+  'HyrkodeLogoSync/1.0 (https://hyrkode.local; placement-prep-assets)';
 
 /**
  * Curated official brand domain + verified Wikimedia Commons File titles / official website URLs

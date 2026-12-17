@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { HealthCheckResponse } from '@prepforge/shared';
+import type { HealthCheckResponse } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 
@@ -35,7 +35,7 @@ export class HealthController {
 
     return {
       status,
-      service: 'prepforge-api',
+      service: 'hyrkode-api',
       version: '0.1.0',
       timestamp: new Date().toISOString(),
       dependencies: {

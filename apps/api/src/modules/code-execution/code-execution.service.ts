@@ -18,7 +18,7 @@ import type {
   DifficultyLevel,
   RunCodeInput,
   SubmitCodeInput,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { XpLedgerService } from '../leaderboard/xp-ledger.service';

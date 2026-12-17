@@ -2,7 +2,7 @@ import {
   BadRequestException, ConflictException, Injectable, NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { ListingInput, ListingStatus } from '@prepforge/shared';
+import type { ListingInput, ListingStatus } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const company = { id: true, name: true, slug: true, logoUrl: true } as const;

@@ -1,6 +1,6 @@
 'use client';
 
-import type { DifficultyLevel } from '@prepforge/shared';
+import type { DifficultyLevel } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Award, ClipboardCheck, Clock } from 'lucide-react';

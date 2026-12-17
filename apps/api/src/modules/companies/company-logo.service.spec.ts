@@ -69,7 +69,7 @@ describe('CompanyLogoService', () => {
   });
 
   it('uploads sanitized SVG logo locally, updates database metadata, and rejects MIME spoofing', async () => {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'prepforge-logos-'));
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hyrkode-logos-'));
     const mockPrisma = {
       company: {
         findUnique: jest.fn().mockResolvedValue({

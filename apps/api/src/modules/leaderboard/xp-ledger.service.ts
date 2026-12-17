@@ -3,7 +3,7 @@ import {
   DifficultyLevel,
   type RankTierDto,
   type XpRewardRulesDto,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 

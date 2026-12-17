@@ -34,7 +34,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]">
       <div className={cn("mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8",
         jobs ? 'jobs-header max-w-[1980px]' : fullAccount ? 'max-w-[1550px]' : 'max-w-7xl')}>
-        {/* 1. PrepForge Logo + 2-7. Primary Links */}
+        {/* 1. Hyrkode Logo + 2-7. Primary Links */}
         <div className="flex items-center gap-5">
           <Link
             href="/"
@@ -43,7 +43,7 @@ export function SiteHeader() {
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
               <Code2 className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span>PrepForge</span>
+            <span>Hyrkode</span>
           </Link>
 
           <nav aria-label="Primary navigation" className={cn("hidden items-center gap-1", fullAccount ? 'min-[1480px]:flex' : 'min-[1230px]:flex')}>

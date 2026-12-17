@@ -19,7 +19,7 @@ import type {
   WalletRewardRulesDto,
   WalletTransactionDto,
   WalletTransactionType,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 

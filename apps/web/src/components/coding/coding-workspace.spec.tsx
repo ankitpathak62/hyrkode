@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   SUPPORTED_CODE_LANGUAGE_ORDER,
   type CodeLanguageConfigDto,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { Providers } from '@/components/providers';
 import { CodingWorkspace } from './coding-workspace';
 

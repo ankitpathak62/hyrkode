@@ -22,9 +22,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="space-y-2 md:col-span-6">
-            <p className="text-base font-bold">PrepForge</p>
+            <p className="text-base font-bold">Hyrkode</p>
             <p className="max-w-md text-xs leading-relaxed text-[var(--muted-foreground)]">
-              PrepForge is a completely free placement preparation platform built to help
+              Hyrkode is a completely free placement preparation platform built to help
               students learn, practice and prepare for their dream careers.
             </p>
             <p className="text-xs font-semibold text-[var(--primary)]">

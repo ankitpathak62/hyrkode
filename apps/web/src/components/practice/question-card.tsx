@@ -1,6 +1,6 @@
 'use client';
 
-import type { PracticeQuestionItem } from '@prepforge/shared';
+import type { PracticeQuestionItem } from '@hyrkode/shared';
 import Link from 'next/link';
 import {
   Bookmark,

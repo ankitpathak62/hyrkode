@@ -1,4 +1,4 @@
-import { DifficultyLevel } from '@prepforge/shared';
+import { DifficultyLevel } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { LeaderboardService } from './leaderboard.service';

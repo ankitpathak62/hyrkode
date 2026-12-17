@@ -1,4 +1,4 @@
-import { parseCsvRecords } from '@prepforge/shared';
+import { parseCsvRecords } from '@hyrkode/shared';
 import {
   BadRequestException,
   ConflictException,
@@ -20,7 +20,7 @@ import {
   type AdminUpsertTopicInput,
   type BulkImportResponseDto,
   type BulkImportValidationRow,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 export interface AdminActorContext {

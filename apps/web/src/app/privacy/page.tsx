@@ -11,7 +11,7 @@ export default function PrivacyPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-[var(--muted-foreground)]">
             <p>
-              PrepForge uses secure HTTPs-only cookies for session authentication, hashes
+              Hyrkode uses secure HTTPs-only cookies for session authentication, hashes
               passwords with Argon2id, and allows learners to control public vs private
               profile visibility.
             </p>

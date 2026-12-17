@@ -8,8 +8,8 @@ export const DEFAULT_WALLET_REWARDS_CONFIG = {
 
 export const INITIAL_REWARD_CATALOG = [
   {
-    slug: 'prepforge-dsa-starter-badge',
-    title: 'PrepForge Verified Coder Pack',
+    slug: 'hyrkode-dsa-starter-badge',
+    title: 'Hyrkode Verified Coder Pack',
     description:
       'Unlock the Verified Problem Solver digital recognition certificate and profile badge.',
     pointsRequired: 100,
@@ -41,10 +41,10 @@ export const INITIAL_REWARD_CATALOG = [
     isActive: true,
   },
   {
-    slug: 'prepforge-scholar-merch-kit',
-    title: 'PrepForge Achiever Sticker & Swag Kit',
+    slug: 'hyrkode-scholar-merch-kit',
+    title: 'Hyrkode Achiever Sticker & Swag Kit',
     description:
-      'Exclusive PrepForge sticker & desk kit shipped after admin verification.',
+      'Exclusive Hyrkode sticker & desk kit shipped after admin verification.',
     pointsRequired: 1000,
     rewardType: 'MERCH',
     availability: 25,

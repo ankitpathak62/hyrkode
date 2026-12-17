@@ -13,7 +13,7 @@ import {
   type AdminQuestionDetailDto,
   type AdminTopicItemDto,
   type CompanyCardItem,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -1396,7 +1396,7 @@ export function QuestionEditor({
               id="q-src-name"
               value={sourceName}
               onChange={(e) => setSourceName(e.target.value)}
-              placeholder="PrepForge Editorial Team / OER"
+              placeholder="Hyrkode Editorial Team / OER"
             />
           </div>
 

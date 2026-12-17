@@ -1,4 +1,4 @@
-import { DifficultyLevel, QuestionFormat } from '@prepforge/shared';
+import { DifficultyLevel, QuestionFormat } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { PracticeService } from './practice.service';
 

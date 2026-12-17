@@ -14,7 +14,7 @@ import {
   AdminFlagUserSchema,
   UpdateRankTiersSchema,
   UpdateXpRewardRulesSchema,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { AdminAccessGuard } from '../../common/guards/admin-access.guard';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import type { AuthenticatedRequest } from '../auth/auth.guard';

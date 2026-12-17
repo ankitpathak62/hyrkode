@@ -13,7 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AdminUpsertQuestionSchema, AdminUpsertTopicSchema } from '@prepforge/shared';
+import { AdminUpsertQuestionSchema, AdminUpsertTopicSchema } from '@hyrkode/shared';
 import { z } from 'zod';
 import {
   AdminAccessGuard,

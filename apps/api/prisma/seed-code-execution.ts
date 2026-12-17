@@ -18,7 +18,7 @@ export const SEEDED_CODE_LANGUAGES = [
     defaultStarterCode: `#include <stdio.h>
 
 int main() {
-    printf("Hello, PrepForge!");
+    printf("Hello, Hyrkode!");
     return 0;
 }`,
   },
@@ -40,7 +40,7 @@ int main() {
 using namespace std;
 
 int main() {
-    cout << "Hello, PrepForge!";
+    cout << "Hello, Hyrkode!";
     return 0;
 }`,
   },
@@ -60,7 +60,7 @@ int main() {
     isEnabled: true,
     defaultStarterCode: `public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello, PrepForge!");
+        System.out.println("Hello, Hyrkode!");
     }
 }`,
   },
@@ -79,7 +79,7 @@ int main() {
     maxStdinBytes: 32768,
     isEnabled: true,
     defaultStarterCode: `def main():
-    print("Hello, PrepForge!")
+    print("Hello, Hyrkode!")
 
 if __name__ == "__main__":
     main()`,
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     maxStdinBytes: 32768,
     isEnabled: true,
     defaultStarterCode: `function main() {
-    console.log("Hello, PrepForge!");
+    console.log("Hello, Hyrkode!");
 }
 
 main();`,
@@ -119,7 +119,7 @@ main();`,
     maxStdinBytes: 32768,
     isEnabled: true,
     defaultStarterCode: `function main(): void {
-    console.log("Hello, PrepForge!");
+    console.log("Hello, Hyrkode!");
 }
 
 main();`,
@@ -142,7 +142,7 @@ main();`,
 
 class Program {
     static void Main() {
-        Console.WriteLine("Hello, PrepForge!");
+        Console.WriteLine("Hello, Hyrkode!");
     }
 }`,
   },
@@ -165,7 +165,7 @@ class Program {
 import "fmt"
 
 func main() {
-    fmt.Println("Hello, PrepForge!")
+    fmt.Println("Hello, Hyrkode!")
 }`,
   },
   {
@@ -183,7 +183,7 @@ func main() {
     maxStdinBytes: 32768,
     isEnabled: true,
     defaultStarterCode: `<?php
-echo "Hello, PrepForge!";
+echo "Hello, Hyrkode!";
 ?>`,
   },
   {
@@ -201,7 +201,7 @@ echo "Hello, PrepForge!";
     maxStdinBytes: 32768,
     isEnabled: true,
     defaultStarterCode: `fn main() {
-    println!("Hello, PrepForge!");
+    println!("Hello, Hyrkode!");
 }`,
   },
 ] as const;
@@ -262,7 +262,7 @@ export const PROBLEM_CODE_SEEDS: ProblemCodeSeed[] = [
     testCases: [
       { orderIndex: 1, input: 'hello', expectedOutput: 'olleh', isSample: true, isHidden: false },
       { orderIndex: 2, input: 'Hannah', expectedOutput: 'hannaH', isSample: true, isHidden: false },
-      { orderIndex: 3, input: 'PrepForge', expectedOutput: 'egroFperP', isSample: false, isHidden: true },
+      { orderIndex: 3, input: 'Hyrkode', expectedOutput: 'edokryH', isSample: false, isHidden: true },
       { orderIndex: 4, input: 'a', expectedOutput: 'a', isSample: false, isHidden: true },
       { orderIndex: 5, input: 'ab', expectedOutput: 'ba', isSample: false, isHidden: true },
     ],

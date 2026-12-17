@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { RedeemRewardSchema } from '@prepforge/shared';
+import { RedeemRewardSchema } from '@hyrkode/shared';
 import type { AuthenticatedRequest } from '../auth/auth.guard';
 import { CodeExecutionAuthGuard } from '../auth/code-execution-auth.guard';
 import { WalletService } from './wallet.service';

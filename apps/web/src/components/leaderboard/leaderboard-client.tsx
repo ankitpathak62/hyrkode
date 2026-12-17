@@ -7,7 +7,7 @@ import type {
   LeaderboardScope,
   RankTierDto,
   XpRewardRulesDto,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -261,7 +261,7 @@ export function LeaderboardClient() {
               </select>
             </div>
             <p className="text-[11px] text-[var(--muted-foreground)]">
-              Based on PrepForge company-tagged practice activity — not official company rankings.
+              Based on Hyrkode company-tagged practice activity — not official company rankings.
             </p>
           </Card>
         ) : null}

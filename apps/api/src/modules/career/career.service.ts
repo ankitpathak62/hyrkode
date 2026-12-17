@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { JobRoleSummary } from '@prepforge/shared';
+import type { JobRoleSummary } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 @Injectable()

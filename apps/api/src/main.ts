@@ -50,7 +50,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(new RequestLoggingInterceptor());
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('PrepForge API')
+    .setTitle('Hyrkode API')
     .setDescription('MNC Placement Preparation & Coding Platform REST API (/api/v1)')
     .setVersion('1.0.0')
     .addCookieAuth('pf_access_token')
@@ -66,7 +66,7 @@ async function bootstrap() {
   } else {
     await app.listen(port);
   }
-  logger.log(`PrepForge API listening on http://localhost:${port}/api/v1`);
+  logger.log(`Hyrkode API listening on http://localhost:${port}/api/v1`);
   logger.log(`Swagger docs available at http://localhost:${port}/api/docs`);
 }
 

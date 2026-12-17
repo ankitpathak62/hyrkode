@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminQuestionDetailDto } from '@prepforge/shared';
+import type { AdminQuestionDetailDto } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';

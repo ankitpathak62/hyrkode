@@ -8,7 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { LeaderboardHistoryRangeSchema } from '@prepforge/shared';
+import { LeaderboardHistoryRangeSchema } from '@hyrkode/shared';
 import type { Request } from 'express';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
 import { AuthService } from '../auth/auth.service';

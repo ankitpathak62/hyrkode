@@ -7,7 +7,7 @@ import { AppShell } from '@/components/layout/app-shell';
 export const metadata: Metadata = {
   title: 'Coding Playground',
   description:
-    'Compile and execute C, C++, Java, Python, JavaScript, TypeScript, C#, Go, PHP, and Rust in PrepForge.',
+    'Compile and execute C, C++, Java, Python, JavaScript, TypeScript, C#, Go, PHP, and Rust in Hyrkode.',
 };
 
 export default function CodingPlaygroundPage() {

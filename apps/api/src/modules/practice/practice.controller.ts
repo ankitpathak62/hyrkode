@@ -19,7 +19,7 @@ import {
   type PracticeProgressSummary,
   type PracticeQuestionDetail,
   type SubmitPracticeAttemptResult,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import type { AuthenticatedRequest } from '../auth/auth.guard';
 import { CodeExecutionAuthGuard } from '../auth/code-execution-auth.guard';
 import { PracticeService } from './practice.service';

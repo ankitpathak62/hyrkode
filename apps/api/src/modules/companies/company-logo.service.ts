@@ -13,12 +13,12 @@ import type {
   FetchCompanyLogoInput,
   UploadCompanyLogoInput,
   VerifyCompanyLogoInput,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2 MB
 const USER_AGENT =
-  'PrepForgeLogoSync/1.0 (https://prepforge.local; placement-prep-assets)';
+  'HyrkodeLogoSync/1.0 (https://hyrkode.local; placement-prep-assets)';
 
 function isPrivateOrReservedIp(ip: string): boolean {
   if (net.isIPv4(ip)) {

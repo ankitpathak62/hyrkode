@@ -18,7 +18,7 @@ import {
   type CodeLanguageConfigDto,
   type CodeSubmissionDto,
   type CodeSubmissionHistoryItem,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import type { AuthenticatedRequest } from '../auth/auth.guard';
 import { CodeExecutionAuthGuard } from '../auth/code-execution-auth.guard';
 import { CodeExecutionService } from './code-execution.service';

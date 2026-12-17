@@ -11,7 +11,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { CompanySortSchema } from '@prepforge/shared';
+import { CompanySortSchema } from '@hyrkode/shared';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';

@@ -1,6 +1,6 @@
 'use client';
 
-import type { AuthUserDto } from '@prepforge/shared';
+import type { AuthUserDto } from '@hyrkode/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -53,7 +53,7 @@ export function LoginForm() {
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-2xl">Login to PrepForge</CardTitle>
+        <CardTitle className="text-2xl">Login to Hyrkode</CardTitle>
         <CardDescription>
           100% Free. Learn, Practice and Prepare Without Paying Anything.
         </CardDescription>
@@ -98,7 +98,7 @@ export function LoginForm() {
           </Button>
 
           <p className="text-center text-xs text-[var(--muted-foreground)]">
-            New to PrepForge?{' '}
+            New to Hyrkode?{' '}
             <Link
               href={`/register?next=${encodeURIComponent(nextPath)}`}
               className="font-semibold text-[var(--primary)] hover:underline"

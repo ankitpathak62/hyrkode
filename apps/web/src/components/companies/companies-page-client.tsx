@@ -6,7 +6,7 @@ import {
   type CompanyFilterMetadataResponse,
   type CompanySearchSuggestion,
   type CompanySort,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

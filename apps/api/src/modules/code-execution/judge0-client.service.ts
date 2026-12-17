@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { CodeExecutionStatus } from '@prepforge/shared';
+import type { CodeExecutionStatus } from '@hyrkode/shared';
 
 export interface Judge0LanguageItem {
   id: number;

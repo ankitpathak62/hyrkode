@@ -64,7 +64,7 @@ export function AppShell({
             </span>
             {!sidebarCollapsed ? (
               <div className="leading-none">
-                <span className="block text-base font-bold">PrepForge</span>
+                <span className="block text-base font-bold">Hyrkode</span>
                 <span className="mt-0.5 block text-[10px] font-medium text-[var(--muted-foreground)]">
                   100% Free Placement Prep
                 </span>

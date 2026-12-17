@@ -1,4 +1,4 @@
-import type { JobSummary } from '@prepforge/shared';
+import type { JobSummary } from '@hyrkode/shared';
 import { describe, expect, it } from 'vitest';
 import { filterGroups, filterJobs, indeedSearch, salary } from './job-search';
 

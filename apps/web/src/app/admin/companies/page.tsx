@@ -9,7 +9,7 @@ import {
   INDUSTRY_OPTIONS,
   VerificationStatus,
   type AdminCompanyLogoItem,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,

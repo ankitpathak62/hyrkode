@@ -1,6 +1,6 @@
 'use client';
 
-import type { HealthCheckResponse } from '@prepforge/shared';
+import type { HealthCheckResponse } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';

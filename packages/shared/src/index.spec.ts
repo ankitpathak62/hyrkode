@@ -6,11 +6,11 @@ import {
   UserRole,
 } from './index';
 
-describe('@prepforge/shared contracts', () => {
+describe('@hyrkode/shared contracts', () => {
   it('validates health check response shape', () => {
     const parsed = HealthCheckResponseSchema.parse({
       status: 'ok',
-      service: 'prepforge-api',
+      service: 'hyrkode-api',
       version: '0.1.0',
       timestamp: new Date().toISOString(),
       dependencies: {

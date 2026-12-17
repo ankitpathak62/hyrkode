@@ -1,4 +1,4 @@
-import { PUBLISH_STATUSES, JOB_TYPES, WORK_MODES, type JobSummary } from '@prepforge/shared';
+import { PUBLISH_STATUSES, JOB_TYPES, WORK_MODES, type JobSummary } from '@hyrkode/shared';
 
 export const statusNames = { ACTIVE: 'Active', PENDING: 'Draft', EXPIRED: 'Expired', REJECTED: 'Archived' };
 export const jobCode = (job: JobSummary) => '#JOB-' + String(job.number).padStart(5, '0');
@@ -37,7 +37,7 @@ export function filterGroups(rows: JobSummary[], admin = false): Group[] {
   ];
   groups.unshift({ key: 'source', label: 'Job Source', all: 'All Sources', open: true, options: [
     option('Indeed', job => !!job.indeedUrl),
-    option('PrepForge', job => !job.indeedUrl && !job.sample),
+    option('Hyrkode', job => !job.indeedUrl && !job.sample),
     ...(rows.some(job => job.sample) ? [option('Sample', job => job.sample)] : []),
   ] });
   if (admin) {

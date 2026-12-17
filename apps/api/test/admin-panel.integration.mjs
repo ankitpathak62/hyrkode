@@ -92,7 +92,7 @@ async function run() {
         tags: ['matrix', 'e2e-check'],
         verificationStatus: 'PENDING_REVIEW',
         contentType: 'OFFICIAL',
-        sourceName: 'PrepForge Editorial Team',
+        sourceName: 'Hyrkode Editorial Team',
         sourceType: 'ADMIN_CREATED',
         attributionText: 'Created in automated Admin E2E verification.',
         explanation: 'Use a single pass hash map to verify pairs in O(N) time.',

@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { JobRoleSummary } from '@prepforge/shared';
+import type { JobRoleSummary } from '@hyrkode/shared';
 import { CareerService } from './career.service';
 
 @ApiTags('roles')

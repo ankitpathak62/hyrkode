@@ -8,7 +8,7 @@ const BASE = process.env.API_URL || 'http://localhost:4000/api/v1';
 
 const HELLO_AND_STDIN = {
   c: {
-    hello: '#include <stdio.h>\nint main(){ printf("Hello, PrepForge!"); return 0; }',
+    hello: '#include <stdio.h>\nint main(){ printf("Hello, Hyrkode!"); return 0; }',
     echo: '#include <stdio.h>\nint main(){ int a,b; if(scanf("%d %d",&a,&b)==2) printf("%d",a+b); return 0; }',
     twoSum: 'int* twoSum(int* nums, int numsSize, int target, int* returnSize) { *returnSize = 2; int* res = (int*)malloc(8); for (int i=0;i<numsSize;i++) for (int j=i+1;j<numsSize;j++) if (nums[i]+nums[j]==target){ res[0]=i; res[1]=j; return res; } return res; }',
     compileErr: 'int main() { broken_syntax_here return 0; }',
@@ -17,7 +17,7 @@ const HELLO_AND_STDIN = {
     mle: '#include <stdlib.h>\n#include <string.h>\nint main(){ size_t n=400UL*1024*1024; char* p=malloc(n); if(p) memset(p,1,n); return 0; }',
   },
   cpp: {
-    hello: '#include <iostream>\nusing namespace std;\nint main(){ cout << "Hello, PrepForge!"; return 0; }',
+    hello: '#include <iostream>\nusing namespace std;\nint main(){ cout << "Hello, Hyrkode!"; return 0; }',
     echo: '#include <iostream>\nusing namespace std;\nint main(){ int a,b; if(cin >> a >> b) cout << (a+b); return 0; }',
     twoSum: 'class Solution { public: vector<int> twoSum(vector<int>& nums, int target) { unordered_map<int,int> m; for(int i=0;i<(int)nums.size();i++){ int d=target-nums[i]; if(m.count(d)) return {m[d], i}; m[nums[i]]=i; } return {}; } };',
     compileErr: 'int main() { missing_semicolon }',
@@ -26,7 +26,7 @@ const HELLO_AND_STDIN = {
     mle: '#include <vector>\nint main(){ std::vector<char> v(400*1024*1024, 1); return v[0]; }',
   },
   java: {
-    hello: 'public class Main { public static void main(String[] a){ System.out.print("Hello, PrepForge!"); } }',
+    hello: 'public class Main { public static void main(String[] a){ System.out.print("Hello, Hyrkode!"); } }',
     echo: 'import java.util.*; public class Main { public static void main(String[] a){ Scanner s=new Scanner(System.in); System.out.print(s.nextInt()+s.nextInt()); } }',
     twoSum: 'class Solution { public int[] twoSum(int[] nums, int target) { Map<Integer,Integer> m=new HashMap<>(); for(int i=0;i<nums.length;i++){ int d=target-nums[i]; if(m.containsKey(d)) return new int[]{m.get(d), i}; m.put(nums[i], i); } return new int[0]; } }',
     compileErr: 'public class Main { broken }',
@@ -35,7 +35,7 @@ const HELLO_AND_STDIN = {
     mle: 'public class Main { public static void main(String[] a){ byte[] b = new byte[450 * 1024 * 1024]; System.out.println(b.length); } }',
   },
   python: {
-    hello: 'print("Hello, PrepForge!", end="")',
+    hello: 'print("Hello, Hyrkode!", end="")',
     echo: 'import sys\na,b = map(int, sys.stdin.read().split())\nprint(a+b, end="")',
     twoSum: 'class Solution:\n    def twoSum(self, nums: list[int], target: int) -> list[int]:\n        seen = {}\n        for i, n in enumerate(nums):\n            if target - n in seen:\n                return [seen[target - n], i]\n            seen[n] = i\n        return []',
     compileErr: 'def broken(:\n    pass',
@@ -44,7 +44,7 @@ const HELLO_AND_STDIN = {
     mle: 'x = bytearray(350 * 1024 * 1024)',
   },
   javascript: {
-    hello: 'process.stdout.write("Hello, PrepForge!");',
+    hello: 'process.stdout.write("Hello, Hyrkode!");',
     echo: 'const [a,b] = require("fs").readFileSync(0,"utf8").trim().split(/\\s+/).map(Number); process.stdout.write(String(a+b));',
     twoSum: 'function twoSum(nums, target) { const m = new Map(); for (let i = 0; i < nums.length; i++) { const d = target - nums[i]; if (m.has(d)) return [m.get(d), i]; m.set(nums[i], i); } return []; }',
     compileErr: 'function ( {',
@@ -53,7 +53,7 @@ const HELLO_AND_STDIN = {
     mle: 'const a = Buffer.alloc(350 * 1024 * 1024, 1); console.log(a.length);',
   },
   typescript: {
-    hello: 'const msg: string = "Hello, PrepForge!"; console.log(msg);',
+    hello: 'const msg: string = "Hello, Hyrkode!"; console.log(msg);',
     echo: 'declare function require(n:string):any;\nconst parts: number[] = require("fs").readFileSync(0,"utf8").trim().split(/\\s+/).map(Number);\nconsole.log(parts[0]! + parts[1]!);',
     twoSum: 'function twoSum(nums: number[], target: number): number[] { const m = new Map<number, number>(); for (let i = 0; i < nums.length; i++) { const d = target - nums[i]!; if (m.has(d)) return [m.get(d)!, i]; m.set(nums[i]!, i); } return []; }',
     compileErr: 'const x: number = "not a number";',
@@ -62,7 +62,7 @@ const HELLO_AND_STDIN = {
     mle: 'const a: Uint8Array = new Uint8Array(450 * 1024 * 1024); a.fill(1); console.log(a.length);',
   },
   csharp: {
-    hello: 'using System; class Program { static void Main() { Console.Write("Hello, PrepForge!"); } }',
+    hello: 'using System; class Program { static void Main() { Console.Write("Hello, Hyrkode!"); } }',
     echo: 'using System; class Program { static void Main() { var t = Console.In.ReadToEnd().Trim().Split(); Console.Write(int.Parse(t[0]) + int.Parse(t[1])); } }',
     twoSum: 'public class Solution { public int[] TwoSum(int[] nums, int target) { var m = new Dictionary<int, int>(); for (int i = 0; i < nums.Length; i++) { int d = target - nums[i]; if (m.ContainsKey(d)) return new int[] { m[d], i }; m[nums[i]] = i; } return new int[0]; } }',
     compileErr: 'using System; class Program { static void Main() { broken } }',
@@ -71,7 +71,7 @@ const HELLO_AND_STDIN = {
     mle: 'using System; class Program { static void Main() { byte[] b = new byte[450 * 1024 * 1024]; for (int i = 0; i < b.Length; i += 4096) b[i] = 1; Console.WriteLine(b[0]); } }',
   },
   go: {
-    hello: 'package main\nimport "fmt"\nfunc main(){ fmt.Print("Hello, PrepForge!") }',
+    hello: 'package main\nimport "fmt"\nfunc main(){ fmt.Print("Hello, Hyrkode!") }',
     echo: 'package main\nimport "fmt"\nfunc main(){ var a,b int; fmt.Scan(&a,&b); fmt.Print(a+b) }',
     twoSum: 'func twoSum(nums []int, target int) []int { m := map[int]int{}; for i, n := range nums { if j, ok := m[target-n]; ok { return []int{j, i} }; m[n] = i }; return []int{} }',
     compileErr: 'package main\nfunc main(){ undefined_sym }',
@@ -80,7 +80,7 @@ const HELLO_AND_STDIN = {
     mle: 'package main\nimport "fmt"\nfunc main(){ b := make([]byte, 450*1024*1024); for i := 0; i < len(b); i += 4096 { b[i] = 1 }; fmt.Println(b[0]) }',
   },
   php: {
-    hello: '<?php echo "Hello, PrepForge!"; ?>',
+    hello: '<?php echo "Hello, Hyrkode!"; ?>',
     echo: '<?php $t = preg_split("/\\s+/", trim(stream_get_contents(STDIN))); echo intval($t[0]) + intval($t[1]); ?>',
     twoSum: 'class Solution { function twoSum($nums, $target) { $m = []; foreach ($nums as $i => $n) { $d = $target - $n; if (array_key_exists($d, $m)) return [$m[$d], $i]; $m[$n] = $i; } return []; } }',
     compileErr: '<?php function broken( { ?>',
@@ -89,7 +89,7 @@ const HELLO_AND_STDIN = {
     mle: '<?php $s = str_repeat("a", 350 * 1024 * 1024); echo strlen($s); ?>',
   },
   rust: {
-    hello: 'fn main(){ print!("Hello, PrepForge!"); }',
+    hello: 'fn main(){ print!("Hello, Hyrkode!"); }',
     echo: 'use std::io::Read; fn main(){ let mut s=String::new(); std::io::stdin().read_to_string(&mut s).unwrap(); let v:Vec<i64>=s.split_whitespace().map(|x|x.parse().unwrap()).collect(); print!("{}", v[0]+v[1]); }',
     twoSum: 'use std::collections::HashMap;\nimpl Solution {\n    pub fn two_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {\n        let mut m = HashMap::new();\n        for (i, &n) in nums.iter().enumerate() {\n            if let Some(&j) = m.get(&(target - n)) { return vec![j as i32, i as i32]; }\n            m.insert(n, i);\n        }\n        vec![]\n    }\n}',
     compileErr: 'fn main(){ let x: i32 = "bad"; }',
@@ -151,7 +151,7 @@ async function run() {
   assert.equal(guestWallet.json.code, 'AUTHENTICATION_REQUIRED');
 
   console.log('2. Registering/logging in test runner user...');
-  const email = `runner_${Date.now()}@prepforge.local`;
+  const email = `runner_${Date.now()}@hyrkode.local`;
   const username = `runner_${Date.now()}`.slice(0, 20);
   const reg = await jsonReq('/auth/register', {
     method: 'POST',
@@ -198,7 +198,7 @@ async function run() {
     });
     assert.equal(rHello.status, 201, `${lang} hello HTTP failed`);
     assert.equal(rHello.json.data.status, 'ACCEPTED', `${lang} hello status: ${rHello.json.data.status}`);
-    assert.ok((rHello.json.data.stdout || '').includes('Hello, PrepForge!'), `${lang} stdout: ${rHello.json.data.stdout}`);
+    assert.ok((rHello.json.data.stdout || '').includes('Hello, Hyrkode!'), `${lang} stdout: ${rHello.json.data.stdout}`);
 
     // B) Stdin / Stdout
     const rStdin = await jsonReq('/code/run?wait=true', {

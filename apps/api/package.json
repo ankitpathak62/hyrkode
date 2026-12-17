@@ -1,5 +1,5 @@
 {
-  "name": "@prepforge/api",
+  "name": "@hyrkode/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -25,7 +25,7 @@
     "@nestjs/core": "^11.0.10",
     "@nestjs/platform-express": "^11.0.10",
     "@nestjs/swagger": "^11.0.6",
-    "@prepforge/shared": "workspace:*",
+    "@hyrkode/shared": "workspace:*",
     "@prisma/client": "^6.4.1",
     "argon2": "^0.45.2",
     "class-transformer": "^0.5.1",
@@ -75,7 +75,7 @@
     "coverageDirectory": "./coverage",
     "testEnvironment": "node",
     "moduleNameMapper": {
-      "^@prepforge/shared$": "<rootDir>/../../packages/shared/src/index.ts"
+      "^@hyrkode/shared$": "<rootDir>/../../packages/shared/src/index.ts"
     }
   }
 }

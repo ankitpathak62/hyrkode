@@ -1,31 +1,31 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: prepforge-postgres
+    container_name: hyrkode-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: prepforge
-      POSTGRES_PASSWORD: prepforge_dev_password
-      POSTGRES_DB: prepforge
+      POSTGRES_USER: hyrkode
+      POSTGRES_PASSWORD: hyrkode_dev_password
+      POSTGRES_DB: hyrkode
     ports:
       - "5432:5432"
     volumes:
-      - prepforge_pg_data:/var/lib/postgresql/data
+      - hyrkode_pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U prepforge -d prepforge"]
+      test: ["CMD-SHELL", "pg_isready -U hyrkode -d hyrkode"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine
-    container_name: prepforge-redis
+    container_name: hyrkode-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
     volumes:
-      - prepforge_redis_data:/data
+      - hyrkode_redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -33,5 +33,5 @@ services:
       retries: 10
 
 volumes:
-  prepforge_pg_data:
-  prepforge_redis_data:
+  hyrkode_pg_data:
+  hyrkode_redis_data:

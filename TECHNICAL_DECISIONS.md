@@ -1,9 +1,9 @@
 # Technical Decisions (ADR Log)
 
-## ADR-001: Working Brand Identity — PrepForge
+## ADR-001: Working Brand Identity — Hyrkode
 - **Status:** Accepted (Phase 2)
 - **Context:** The platform needs an original, non-derivative identity separate from LeetCode, GeeksforGeeks, HackerRank, CodeChef, and InterviewBit.
-- **Decision:** Use **PrepForge** (`@prepforge/*` workspace packages) as the product identity.
+- **Decision:** Use **Hyrkode** (`@hyrkode/*` workspace packages) as the product identity.
 
 ## ADR-002: Modular Monolith + Isolated Workers
 - **Status:** Accepted (Phase 1)

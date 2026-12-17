@@ -11,7 +11,7 @@ vi.mock('@/lib/api-client', () => ({
     if (path === '/health') {
       return Promise.resolve({
         status: 'ok',
-        service: 'prepforge-api',
+        service: 'hyrkode-api',
         version: '0.1.0',
         timestamp: '2026-11-30T00:00:00.000Z',
         dependencies: { postgres: 'up', redis: 'up' },

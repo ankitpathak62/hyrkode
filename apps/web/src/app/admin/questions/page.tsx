@@ -8,7 +8,7 @@ import {
   type AdminQuestionListItemDto,
   type AdminTopicItemDto,
   type CompanyCardItem,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -617,7 +617,7 @@ export default function AdminQuestionsPage() {
   return (
     <AdminShell
       title="Question Management"
-      subtitle="Search, filter, preview, publish, duplicate, and edit PrepForge questions"
+      subtitle="Search, filter, preview, publish, duplicate, and edit Hyrkode questions"
     >
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <QuestionsManagerInner />

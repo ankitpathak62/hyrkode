@@ -5,7 +5,7 @@ import type {
   PracticeProgressSummary,
   PracticeQuestionItem,
   PracticeSort,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,

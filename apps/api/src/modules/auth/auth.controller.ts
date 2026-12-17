@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { LoginSchema, RegisterSchema } from '@prepforge/shared';
+import { LoginSchema, RegisterSchema } from '@hyrkode/shared';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard, type AuthenticatedRequest } from './auth.guard';
 import { AuthService } from './auth.service';
@@ -54,7 +54,7 @@ export class AuthController {
   }
 
   @Post('register')
-  @ApiOperation({ summary: 'Register a new PrepForge account with Argon2id hashing' })
+  @ApiOperation({ summary: 'Register a new Hyrkode account with Argon2id hashing' })
   async register(
     @Body() body: unknown,
     @Req() req: Request,

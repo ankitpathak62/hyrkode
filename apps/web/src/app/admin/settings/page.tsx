@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminDashboardDto } from '@prepforge/shared';
+import type { AdminDashboardDto } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { AdminShell } from '@/components/admin/admin-shell';

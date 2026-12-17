@@ -3,7 +3,7 @@
 import {
   DifficultyLevel,
   QuestionFormat,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { Monitor, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { CompanyBadge } from '@/components/companies/company-badge';
@@ -58,7 +58,7 @@ export function QuestionPreviewModal({
       open={open}
       onClose={onClose}
       title="Student View Preview"
-      description="Inspect how this question appears on PrepForge before publishing."
+      description="Inspect how this question appears on Hyrkode before publishing."
       className="max-w-5xl"
     >
       <div className="space-y-4">

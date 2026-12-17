@@ -3,7 +3,7 @@ import {
   QuestionFormat,
   type GlobalSearchResponse,
   type GlobalSearchResultItem,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 @Injectable()

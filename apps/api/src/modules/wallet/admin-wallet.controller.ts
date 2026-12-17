@@ -18,7 +18,7 @@ import {
   ProcessRedemptionSchema,
   UpsertRewardCatalogSchema,
   WalletRewardRulesSchema,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { AdminAccessGuard } from '../../common/guards/admin-access.guard';
 import type { AuthenticatedRequest } from '../auth/auth.guard';
 import { WalletService } from './wallet.service';

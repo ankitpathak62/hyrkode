@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   SUPPORTED_CODE_LANGUAGE_ORDER,
   type CodeLanguageKey,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import type { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import type { RedisService } from '../../infrastructure/redis/redis.service';
 import type { AuthService } from '../auth/auth.service';

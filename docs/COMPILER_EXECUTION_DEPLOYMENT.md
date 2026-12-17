@@ -1,6 +1,6 @@
 # Compiler & Code Execution Engine Deployment Guide
 
-PrepForge isolates untrusted user code execution away from the Node.js NestJS API (`apps/api`) using **Judge0 CE (`1.14.0`)**.
+Hyrkode isolates untrusted user code execution away from the Node.js NestJS API (`apps/api`) using **Judge0 CE (`1.14.0`)**.
 
 ## 1. Verified Active Compilers & Runtimes
 

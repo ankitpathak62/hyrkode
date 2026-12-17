@@ -4,7 +4,7 @@ import {
   QuestionFormat,
   type PracticeQuestionDetail,
   type SubmitPracticeAttemptResult,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

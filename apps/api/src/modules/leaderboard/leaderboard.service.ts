@@ -6,7 +6,7 @@ import type {
   LeaderboardMyRankingDto,
   LeaderboardResponseDto,
   LeaderboardScope,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { XpLedgerService } from './xp-ledger.service';

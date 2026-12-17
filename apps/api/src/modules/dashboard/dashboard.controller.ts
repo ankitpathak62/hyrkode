@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { DashboardOverview } from '@prepforge/shared';
+import type { DashboardOverview } from '@hyrkode/shared';
 import { DashboardService } from './dashboard.service';
 
 @ApiTags('dashboard')

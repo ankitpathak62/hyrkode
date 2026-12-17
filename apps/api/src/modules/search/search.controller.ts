@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { GlobalSearchResponse } from '@prepforge/shared';
+import type { GlobalSearchResponse } from '@hyrkode/shared';
 import { SearchService } from './search.service';
 
 @ApiTags('search')

@@ -4,7 +4,7 @@ import type {
   DashboardOverview,
   MockTestSummary,
   QuestionPreview,
-} from '@prepforge/shared';
+} from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { CareerService } from '../career/career.service';
 import { QuestionsService } from '../questions/questions.service';

@@ -1,6 +1,6 @@
 'use client';
 
-import type { CodeLanguageConfigDto, PracticeQuestionItem } from '@prepforge/shared';
+import type { CodeLanguageConfigDto, PracticeQuestionItem } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Code2, Cpu, Play } from 'lucide-react';
 import Link from 'next/link';

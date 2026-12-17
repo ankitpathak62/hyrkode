@@ -1,6 +1,6 @@
 'use client';
 
-import { PUBLISH_STATUSES, type AdminJob, type ListingStatus } from '@prepforge/shared';
+import { PUBLISH_STATUSES, type AdminJob, type ListingStatus } from '@hyrkode/shared';
 import {
   ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download,
   Ellipsis, Eye, MapPin, Pencil, RefreshCw, Search,
@@ -23,7 +23,7 @@ export function exportJobs(rows: AdminJob[]) {
   const blob = new Blob(['\ufeff' + records.map(row => row.map(escape).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'prepforge-jobs.csv';
+  link.download = 'hyrkode-jobs.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 }

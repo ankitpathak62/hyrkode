@@ -1,6 +1,6 @@
 'use client';
 
-import type { DashboardOverview } from '@prepforge/shared';
+import type { DashboardOverview } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import Image from 'next/image';
 import Link from 'next/link';

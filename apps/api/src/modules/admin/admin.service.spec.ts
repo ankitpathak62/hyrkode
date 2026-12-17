@@ -1,5 +1,5 @@
 import { BadRequestException, ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { DifficultyLevel, QuestionFormat, UserRole, VerificationStatus } from '@prepforge/shared';
+import { DifficultyLevel, QuestionFormat, UserRole, VerificationStatus } from '@hyrkode/shared';
 import { AdminAccessGuard } from '../../common/guards/admin-access.guard';
 import { AdminRoleGuard } from '../../common/guards/admin-role.guard';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';

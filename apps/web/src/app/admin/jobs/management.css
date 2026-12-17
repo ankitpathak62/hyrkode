@@ -1,71 +1,15 @@
 .job-ui.jm {
-  --primary-job: #4d1af7;
-  --action: #5621f7;
-  --pale: #f2efff;
-  --sidebar: clamp(208px,14.6vw,258px);
-  --navy: #090f1e;
-  --shadow: 0 2px 5px #2233650b,0 1px 2px #22336508;
-  padding: 65px 0 0 var(--sidebar);
-  min-height: 100dvh;
-  background: radial-gradient(ellipse at 85% 0%,#765aff08,transparent 45%),var(--canvas);
+  --primary-job: var(--pf-accent); --pale: var(--pf-lilac); --action: var(--pf-violet);
+  --line: var(--pf-border); --canvas: var(--pf-surface); --ink: var(--pf-ink); --subtle: var(--pf-quiet);
+  background: transparent;
 }
-.dark .job-ui.jm { --primary-job: #b8a2ff; --pale: #282447; }
-.jm-header,.jm-sidebar { position: fixed; background: var(--navy); color: #fff; z-index: 38; }
-.jm-header {
-  top: 0; left: 0; right: 0; height: 65px; padding: 0 1.85vw; display: flex;
-  align-items: center; justify-content: space-between; border-bottom: 1px solid #232a3c;
-}
-.jm-brand,.jm-brand span,.jm-global,.jm-tools,.jm-tools button,.jm-profile b,.jm-sidebar :is(a,button),.jm-subnav small,
-.jm-crumb,.jm-heading,.jm-buttons,.jm-stat span,.jm-tabs,.jm-toolbar,.jm-toolbar label,.jm-actions,.jm-actions button,
+.jm-stat span,.jm-tabs,.jm-toolbar,.jm-toolbar label,.jm-actions,.jm-actions button,
 .jm-company,.jm-location,.jm-status,.jm-paging nav,.jm-paging button,.jm-paging nav span,.jm-preview-head {
   display: flex; align-items: center;
 }
-.jm-brand { gap: 13px; font-size: 23px; font-weight: 790; letter-spacing: -.045em; }
-.jm-brand span { width: 33px; height: 33px; border-radius: 50%; justify-content: center; background: #1246ff; }
-.jm-brand small { margin-left: 7px; background: linear-gradient(110deg,#622ed1,#4822ac); padding: 5px 12px; font-size: 14px; font-weight: 620; border-radius: 26px; letter-spacing: -.025em; }
-.jm-global { width: 39vw; max-width: 730px; height: 41px; border-radius: 10px; border: 1px solid #4a5369; background: #1e2436; padding-inline: 12px; gap: 10px; }
-.jm-global:focus-within { border-color: #a398ff; }
-.jm-global input { min-width: 0; flex: 1; background: transparent; font-weight: 440; }
-.jm-global input::placeholder { color: #dce0ef; }
-.jm .jm-global input:focus-visible,.jm .jm-toolbar input:focus-visible { outline: none; }
-.jm-global kbd { background: #ffffff08; font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
-.jm-tools { gap: 1.7vw; }
-.jm-tools > button { justify-content: center; min-width: 32px; min-height: 38px; position: relative; }
-.jm-tools button:hover { color: #b3bdff; }
-.jm-tools svg { stroke-width: 1.8; }
-.jm-tools i { width: 10px; height: 10px; background: #ff383a; border-radius: 50%; position: absolute; top: 2px; right: 0; }
-.jm-profile { gap: 10px; text-align: left; line-height: 1.2; padding-left: 17px; border-left: 1px solid #242a3b; font-weight: 630; }
-.jm-profile b { border-radius: 50%; width: 37px; height: 37px; background: linear-gradient(135deg,#4a2af9,#9422ff); justify-content: center; font-size: 18px; font-weight: 520; }
-.jm-profile small { display: block; margin-top: 3px; font-size: 11px; color: #d2d7e5; font-weight: 450; }
-.jm-profile span { max-width: 115px; overflow: hidden; text-overflow: ellipsis; }
-.jm-menu,.jm-scrim { display: none; }
-.jm-sidebar { left: 0; top: 65px; bottom: 0; width: var(--sidebar); display: flex; flex-direction: column; font-size: 14px; letter-spacing: -.016em; }
-.jm-sidebar nav { padding: 10px 12px; flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #303855 transparent; }
-.jm-sidebar nav > :is(a,button) { gap: 15px; width: 100%; border-radius: 9px; padding: 0 13px 0 19px; height: 39px; margin-bottom: 3px; font-weight: 510; }
-.jm-sidebar nav > :is(a,button):hover,.jm-sidebar nav .jm-current { background: #322868; }
-.jm-sidebar nav svg { width: 18px; height: 18px; stroke-width: 1.75; }
-.jm-sidebar .jm-current { font-weight: 650; }
-.jm-sidebar .jm-current svg:last-child { width: 15px; margin-left: auto; }
-.jm-subnav { border-left: 1px solid #222a3b; margin: 6px 4px; padding: 1px 0 1px 17px; }
-.jm-subnav button { width: 100%; gap: 8px; height: 32px; margin: 1px 0; padding-left: 12px; border-radius: 6px; }
-.jm-subnav button::before { content: ""; width: 3px; height: 3px; background: #67728e; border-radius: 50%; }
-.jm-sidebar nav [aria-current],.jm-subnav button:hover { background: #392388; }
-.jm-subnav small { justify-content: center; font-size: 12px; margin-left: auto; margin-right: 7px; min-width: 19px; height: 19px; background: #ed3547; border-radius: 18px; padding: 2px 5px; font-weight: 700; }
-.jm-sidebar footer { border-top: 1px solid #21293b; padding: 21px 9% clamp(20px,4.6vh,44px); }
-.jm-sidebar footer a { justify-content: center; height: 42px; gap: 9px; border-radius: 10px; border: 1px solid #8746ff; background: #1d1649; font-weight: 620; }
-.jm-body { padding: 19px clamp(14px,1vw,22px) 30px clamp(16px,1.25vw,24px); max-width: 1800px; margin: auto; }
-.jm-crumb { gap: 8px; font-size: 13px; color: var(--text); height: 20px; }
-.jm-crumb svg { width: 14px; height: 14px; }
-.jm-crumb strong { color: var(--ink); font-weight: 650; }
-.jm-head { margin: 19px 7px 19px 5px; }
-.jm-heading { gap: 17px; }
-.jm-heading svg { color: var(--primary-job); width: 39px; height: 39px; stroke-width: 2.25; filter: drop-shadow(0 2px 5px #4e18ff38); }
-.jm-heading h1 { font-size: clamp(23px,1.6vw,29px); }
-.jm-heading p { font-size: clamp(13px,.91vw,16px); color: var(--text); margin-top: 2px; }
-.jm-buttons { gap: 11px; }
-.jm-buttons svg { width: 20px; height: 20px; }
+.jm .jm-toolbar input:focus-visible { outline: none; }
 .jm .job-btn { font-size: 14px; border-color: color-mix(in srgb,var(--line) 84%,#3952a3); border-radius: 9px; }
-.jm .job-btn.primary { background: linear-gradient(110deg,#511aff,#6322ed); border-color: transparent; }
+.jm .job-btn.primary { background: linear-gradient(110deg,#634dff,#5037df); border-color: transparent; }
 .jm-wordmark { display: inline-block; width: 79px; height: 23px; background: url('/logos/companies/indeed.svg') center/contain no-repeat; filter: saturate(2) brightness(1.5); margin-left: 6px; }
 .dark .jm-wordmark { filter: brightness(0) invert(1); }
 .jm-stats { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(8px,.75vw,14px); }
@@ -77,7 +21,7 @@
 .jm .job-panel { border-radius: 12px; }
 .jm-stat:hover { border-color: var(--primary-job); }
 .jm-stat.jm-active { --tone: #00a53a; }
-.jm-stat.jm-pending { --tone: #ff8f00; }
+.jm-stat.jm-reported { --tone: #ff8f00; }
 .jm-stat.jm-applications { --tone: #167dff; }
 .jm-stat.jm-internal { --tone: #9d47ff; }
 .jm-stat > span { height: clamp(34px,2.55vw,46px); aspect-ratio: 1; border-radius: 14px; background: color-mix(in srgb,var(--tone) 11%,var(--panel)); color: var(--tone); justify-content: center; }
@@ -168,9 +112,6 @@
 .jm-subnav button { white-space: nowrap; }
 .jm .job-filters details > div { padding-bottom: 7px; }
 @media (max-width: 1500px) {
-  .jm-subnav { font-size: 13px; margin-inline: 0; padding-left: 9px; }
-  .jm-subnav button { padding-left: 9px; gap: 6px; }
-  .jm-sidebar nav > :is(a,button) { padding-left: 14px; }
   .jm-stat { padding-inline: 10px; gap: 8px; }
   .jm-stat .jm-wordmark { width: 44px; }
   .jm-list { padding: 0 8px; }
@@ -202,34 +143,13 @@
   .jm-filter { display: none; }
   .jm .job-filter-toggle { display: inline-flex; position: absolute; z-index: 1; top: 15px; left: 16px; min-height: 39px; }
   .jm-toolbar { padding-left: 118px; }
-  .jm-heading { gap: 10px; }
-  .jm-buttons { gap: 6px; }
-  .jm-buttons .job-btn { padding: 0 10px; font-size: 13px; }
   .jm-stat { min-height: 92px; padding-block: 11px; }
   .jm-trend { height: 22px; bottom: 5px; }
   .jm .job-dialog .job-filters label { min-height: 37px; font-size: 14px; }
   .jm .job-dialog .job-filter-head { min-height: 34px; }
 }
-@media (max-width: 1160px) {
-  .job-ui.jm { padding-left: 0; --sidebar: 245px; }
-  .jm-sidebar { display: none; }
-  .drawer-open .jm-sidebar { display: flex; }
-  .jm-header { gap: 15px; padding-inline: 15px; }
-  .jm-menu { display: grid; place-content: center; min-width: 34px; height: 44px; }
-  .jm-scrim { display: block; position: fixed; inset: 65px 0 0; background: #05092172; z-index: 37; }
-  .jm-brand { margin-right: auto; font-size: 20px; gap: 7px; }
-  .jm-profile { padding-left: 6px; }
-  .jm-profile span,.jm-profile svg { display: none; }
-  .jm-tools { margin-left: auto; }
-  .jm-sidebar footer { padding-block: 12px; }
-}
+
 @media (max-width: 980px) {
-  .jm-heading p,.jm-brand small,.jm-global kbd { display: none; }
-  .jm-heading h1 { font-size: 20px; }
-  .jm-heading svg { width: 29px; }
-  .jm-buttons .job-btn { padding: 0 9px; gap: 6px; }
-  .jm-buttons .job-btn:not(.primary) svg { display: none; }
-  .jm-buttons .jm-wordmark { width: 60px; margin-left: 0; }
   .jm-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .jm-stat { min-height: 72px; }
   .jm-stat .jm-trend { right: 8px; width: 34%; bottom: 9px; }
@@ -270,19 +190,6 @@
   .jm-paging { flex-wrap: wrap; justify-content: center; padding: 16px 0; }
 }
 @media (max-width: 735px) {
-  .jm-body { padding: 13px 10px 24px; }
-  .jm-header { gap: 7px; padding: 0 10px; }
-  .jm-global { display: none; }
-  .jm-brand { font-size: 18px; }
-  .jm-brand span,.jm-profile b { width: 31px; height: 31px; }
-  .jm-tools { gap: 6px; }
-  .jm-tools svg { width: 21px; }
-  .jm-head { margin: 10px 0 14px; display: grid; grid-template-columns: 1fr; gap: 9px; }
-  .jm-heading h1 { font-size: 23px; }
-  .jm-buttons { flex-wrap: wrap; }
-  .jm-buttons .job-btn { flex: 1; min-height: 38px; font-size: 12px; padding: 0 7px; }
-  .jm-buttons .jm-wordmark { width: 48px; }
-  .jm-buttons .primary svg { width: 15px; }
   .jm-stat { flex-direction: column; align-items: flex-start; padding: 9px; gap: 6px; }
   .jm-stat > span { height: 28px; border-radius: 8px; }
   .jm-stat .jm-wordmark { margin-top: 0; height: 28px; }
@@ -304,8 +211,6 @@
   .jm-form label:nth-child(-n+2) { grid-column: 1/-1; }
 }
 @media (max-width: 450px) {
-  .jm-buttons .job-btn { flex: 1 0 38%; }
-  .jm-buttons .primary { order: -1; flex-basis: 100%; }
   .jm .job-dialog .job-btn { padding-inline: 10px; }
   .jm-stat { padding: 7px 5px; }
   .jm-stats { gap: 5px; }
@@ -321,8 +226,17 @@
   .jm-table tbody tr { padding-block: 18px; }
 }
 @media (max-width: 365px) {
-  .jm-tools button:nth-child(2),.jm .job-filter-toggle svg { display: none; }
+  .jm .job-filter-toggle svg { display: none; }
   .jm-stat div { font-size: 10.5px; }
   .jm-toolbar .job-btn { font-size: 11px; }
   .jm-form { grid-template-columns: minmax(0,1fr); }
 }
+.jm-external { background: #e5efff; color: #1641ae; }
+.jm-upload { padding: 18px; display: grid; gap: 8px; border: 1px dashed var(--primary-job); border-radius: 12px; background: var(--pale); }
+.jm-upload input { min-width: 0; max-width: 100%; }
+.jm-upload input::file-selector-button { color: var(--primary-job); cursor: pointer; font-weight: 650; margin-right: 10px; }
+.jm-import-preview { max-height: 220px; overflow: auto; }
+.jm-import-preview p { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.jm-import-preview a { display: inline-block; color: var(--primary-job); margin-left: 8px; }
+.jm-form small { font-weight: 450; color: var(--subtle); }
+@media (min-width:981px) and (max-width:1190px) { .jm-stats { grid-template-columns: repeat(3,minmax(0,1fr)); } }

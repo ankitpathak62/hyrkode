@@ -1,6 +1,6 @@
 'use client';
 
-import type { BulkImportResponseDto } from '@prepforge/shared';
+import type { BulkImportResponseDto } from '@hyrkode/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -18,8 +18,8 @@ import { Textarea } from '@/components/ui/input';
 import { apiFetch } from '@/lib/api-client';
 
 const SAMPLE_CSV = `title,statement,format,difficulty,categorySlug,companies,topics,tags,options,correctAnswer,explanation,status,sourceName,sourceType
-"Binary Tree Level Order Traversal","Given the root of a binary tree, return the level order traversal of its nodes' values.","CODING","INTERMEDIATE","dsa","Google;Amazon;Microsoft","Trees","Frequently Asked;Placement Preparation","","","Use BFS with a queue to process level by level in O(n) time.","DRAFT","PrepForge Editorial","ADMIN_CREATED"
-"HTTP Idempotent Methods","Which HTTP method is defined as safe and idempotent by RFC 9110?","MCQ","BEGINNER","cs-fundamentals","TCS;Infosys","Computer Networks","Important for Freshers","A:POST|B:GET|C:CONNECT|D:PATCH","B","GET requests are both safe and idempotent.","VERIFIED","PrepForge Editorial","ADMIN_CREATED"`;
+"Binary Tree Level Order Traversal","Given the root of a binary tree, return the level order traversal of its nodes' values.","CODING","INTERMEDIATE","dsa","Google;Amazon;Microsoft","Trees","Frequently Asked;Placement Preparation","","","Use BFS with a queue to process level by level in O(n) time.","DRAFT","Hyrkode Editorial","ADMIN_CREATED"
+"HTTP Idempotent Methods","Which HTTP method is defined as safe and idempotent by RFC 9110?","MCQ","BEGINNER","cs-fundamentals","TCS;Infosys","Computer Networks","Important for Freshers","A:POST|B:GET|C:CONNECT|D:PATCH","B","GET requests are both safe and idempotent.","VERIFIED","Hyrkode Editorial","ADMIN_CREATED"`;
 
 const SAMPLE_JSON = JSON.stringify(
   [
@@ -126,7 +126,7 @@ export default function AdminBulkImportPage() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => downloadFile('prepforge-questions-template.csv', SAMPLE_CSV, 'text/csv')}
+                onClick={() => downloadFile('hyrkode-questions-template.csv', SAMPLE_CSV, 'text/csv')}
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download CSV Template</span>
@@ -135,7 +135,7 @@ export default function AdminBulkImportPage() {
                 size="sm"
                 variant="outline"
                 onClick={() =>
-                  downloadFile('prepforge-questions-template.json', SAMPLE_JSON, 'application/json')
+                  downloadFile('hyrkode-questions-template.json', SAMPLE_JSON, 'application/json')
                 }
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />

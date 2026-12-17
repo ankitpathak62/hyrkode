@@ -43,7 +43,7 @@ export default function AdminDashboardPage() {
           {restricted ? <LockKeyhole /> : <CloudOff />}
           <h2>{restricted ? 'Admin access required' : 'Dashboard data is unavailable'}</h2>
           <p>{restricted ? 'Sign in with an account that has admin access.' :
-            'PrepForge could not load your statistics. Check the API connection and try again.'}</p>
+            'Hyrkode could not load your statistics. Check the API connection and try again.'}</p>
           {restricted ? <Link className="pf-action pf-primary" href="/login?next=%2Fadmin">Sign in</Link> :
             <button className="pf-action pf-primary" onClick={retry} disabled={query.isFetching}>Try again</button>}
         </section>

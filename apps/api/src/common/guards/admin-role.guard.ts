@@ -4,7 +4,7 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { UserRole } from '@prepforge/shared';
+import { UserRole } from '@hyrkode/shared';
 import type { Request } from 'express';
 
 @Injectable()
