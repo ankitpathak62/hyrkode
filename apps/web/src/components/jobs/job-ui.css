@@ -90,7 +90,7 @@
   width: .68em;
   height: .68em;
   background: conic-gradient(from -45deg,#ea4335 25%,#4285f4 25% 51%,#34a853 51% 78%,#fbbc05 78% 91%,#ea4335 91%);
-  clip-path: polygon(0 0,100% 0,100% 1%,51% 49%,100% 49%,100% 100%,0 100%);
+  clip-path: polygon(0 0,100% 0,100% 1%,56% 42%,100% 42%,100% 100%,0 100%);
 }
 .job-g::before { content: ""; position: absolute; inset: 21%; background: white; border-radius: 50%; }
 .job-g::after { content: ""; position: absolute; top: 42%; left: 51%; width: 50%; height: 20%; background: #4285f4; }

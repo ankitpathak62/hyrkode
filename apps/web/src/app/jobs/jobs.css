@@ -1,0 +1,225 @@
+.jobs-header { padding-inline: 3vw; }
+.jobs-header > div:first-child > a { font-size: 21px; font-weight: 820; letter-spacing: -.055em; }
+.jobs-header > div:first-child > a > span:first-child { border-radius: 50%; width: 39px; height: 39px; background: #003de6; }
+.jobs-header > div:first-child > a svg { width: 22px; height: 22px; }
+.jobs-header nav a { font-size: clamp(14px,.98vw,16px); font-weight: 600; letter-spacing: -.03em; color: var(--foreground); opacity: .8; border-radius: 30px; padding-inline: clamp(10px,.95vw,17px); }
+.jobs-header nav a[aria-current] { opacity: 1; color: var(--secondary-foreground); background: var(--accent); }
+.jobs-header input { border-radius: 26px; height: 40px; font-size: 13px; }
+.jobs-header input:placeholder-shown { text-overflow: ellipsis; }
+.jobs-header button[aria-label^="Switch"] { border: 0; }
+.jobs-header button[aria-label^="Switch"] svg { width: 21px; height: 21px; }
+@media (min-width: 1500px) {
+  .jobs-header:has(a[href="/login"]) > div:last-child > div:first-child { width: min(19vw,325px); }
+}
+.jp {
+  --gap: clamp(10px,.95vw,18px);
+  --banner-height: clamp(102px,6.95vw,125px);
+  --search-height: 76px;
+  max-width: 1980px;
+  margin: auto;
+  padding: 0 12px 13px;
+  min-height: calc(100dvh - 65px);
+}
+.jp-banner {
+  height: var(--banner-height); border-radius: 15px; display: flex; align-items: center;
+  padding: 0 1.1vw 0 2.3vw; gap: clamp(22px,2.7vw,57px); overflow: hidden;
+  color: #fff; background: radial-gradient(ellipse at 76% 95%,#18346d4d,transparent 55%),linear-gradient(116deg,#081638,#0c1d4e);
+}
+.jp-intro { flex: 1; }
+.jp-intro h1 { font-size: clamp(25px,2.03vw,38px); font-weight: 825; line-height: 1.17; letter-spacing: -.048em; }
+.jp-intro h1 span { color: #5488ff; }
+.jp-intro p { margin-top: 8px; font-size: clamp(13px,.96vw,17px); color: #edf3ff; }
+.jp-stat { display: flex; align-items: center; gap: 12px; font-size: clamp(12px,.84vw,15px); flex-shrink: 0; color: #e0e9ff; }
+.jp-stat b { display: block; color: white; font-size: clamp(16px,1.04vw,20px); font-weight: 750; }
+.jp-stat svg { width: 34px; height: 34px; color: #83b6ff; fill: #1c54c7; stroke-width: 1.65; filter: drop-shadow(0 0 5px #2269ff74); }
+.jp-stat svg path { fill: none; }
+.jp-indeed { width: 7vw; max-width: 135px; height: 48px; background: url('/logos/companies/indeed.svg') center/contain no-repeat; filter: brightness(0) invert(1); }
+.jp-banner a:hover { text-decoration: underline; }
+.jp-art { align-self: stretch; width: 14.35vw; max-width: 275px; background: url('/images/jobs-desk.svg') center bottom / contain no-repeat; margin-left: -.8vw; }
+.jp-search {
+  display: flex; align-items: center; gap: 1.15vw; padding-inline: 2.25vw;
+  margin: 9px 0 13px; height: var(--search-height); background: color-mix(in srgb,var(--panel) 42%,transparent);
+  border-color: color-mix(in srgb,var(--line) 55%,transparent); border-radius: 15px;
+}
+.jp-input {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  display: flex; align-items: center; gap: 10px; padding-inline: 14px; height: 47px; width: 27%;
+  box-shadow: 0 1px 3px #06194108; color: var(--text);
+}
+.jp-input:focus-within { border-color: #5488ff; box-shadow: 0 0 0 3px #5488ff20; }
+.jp-input svg { width: 21px; height: 21px; }
+.jp-input button { color: var(--subtle); }
+.jp-input input { width: 100%; min-width: 0; background: none; font-size: 16px; color: var(--ink); font-weight: 620; }
+.jp-input input::placeholder { color: var(--subtle); font-weight: 510; }
+.jp-input input:focus-visible { outline: none; }
+.jp-input input::-webkit-calendar-picker-indicator { display: none !important; }
+.jp-search .primary { height: 47px; font-size: 16px; padding-inline: 20px; }
+.jp-saved { display: flex; align-items: center; gap: 8px; font-weight: 620; color: var(--text); margin-left: auto; }
+.jp-saved[aria-pressed="true"],.jp-saved:hover { color: var(--primary-job); }
+.jp-grid {
+  display: grid;
+  grid-template-columns: minmax(212px, 16.55fr) minmax(0,43.5fr) minmax(0,37.8fr);
+  gap: var(--gap); margin-inline: 3px;
+  height: max(565px,calc(100dvh - 100px - var(--banner-height) - var(--search-height)));
+}
+.jp-grid > * { min-width: 0; min-height: 0; }
+.jp-grid :is(.jp-filters,.jp-cards,.jp-detail-body) { overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; overscroll-behavior: contain; }
+.jp-grid :is(.jp-filters,.jp-cards,.jp-detail-body):hover { scrollbar-color: #98a8c555 transparent; }
+.jp-filters { font-size: clamp(14px,.93vw,16px); }
+.jp-filters details:nth-of-type(-n+2) { border-bottom: none; }
+.jp-list { display: flex; flex-direction: column; }
+.jp-list-head { min-height: 58px; padding: 0 12px; flex-shrink: 0; }
+.jp-list-head h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(15px,1vw,18px); }
+.jp-list-head label { display: inline-flex; align-items: center; white-space: nowrap; gap: 5px; position: relative; color: var(--text); }
+.jp-list-head select { appearance: none; color: var(--ink); padding-right: 21px; background: transparent; font-weight: 650; }
+.jp-list-head option { background: var(--panel); }
+.jp-list-head label svg { position: absolute; right: 0; pointer-events: none; }
+.jp-cards { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; scroll-snap-type: y proximity; }
+.jp-card {
+  flex: 0 0 auto; padding: clamp(13px,.9vw,18px) clamp(13px,1.1vw,21px) 14px;
+  min-height: 142px; display: flex; align-items: flex-start; gap: clamp(14px,1.65vw,30px);
+  position: relative; scroll-snap-align: start; transition: border-color .16s,background .16s;
+}
+.jp-card:hover,.jp-card:focus-within { border-color: #8daeff; }
+.jp-card.selected { border-color: #4671ff; background: linear-gradient(120deg,var(--pale),color-mix(in srgb,var(--pale) 87%,var(--panel))); }
+.jp-card .job-logo-indeed { margin-left: -10px; margin-right: -14px; align-self: flex-start; }
+.jp-card .job-icon { position: absolute; right: 2%; top: 12px; background: color-mix(in srgb,var(--line) 32%,transparent); }
+.jp-info { min-width: 0; flex: 1; }
+.jp-info h3 { font-size: clamp(16px,1.08vw,20px); display: flex; gap: 4px; align-items: center; }
+.jp-info :is(h3,p) { padding-right: clamp(135px,9.65vw,168px); overflow-wrap: anywhere; }
+.jp-info p,.jp-identity p { font-size: clamp(14px,.98vw,17px); color: var(--text); margin-top: 4px; font-weight: 570; }
+.jp-info small { margin-left: 12px; font-weight: 650; color: #5432da; background: #ede7ff; padding: 3px 8px; border-radius: 7px; font-size: 12px; }
+.jp-pick { text-align: left; min-width: 0; }
+.jp-pick::after { position: absolute; content: ""; inset: 0; border-radius: 17px; }
+.jp :is(.jp-info,.jp-identity) a { display: inline-flex; vertical-align: middle; position: relative; color: var(--primary-job); margin-left: 3px; }
+.jp :is(.jp-info,.jp-identity) a svg { width: .87em; height: .87em; stroke-width: 2.5; }
+.jp-meta,.jp-meta span,.jp-pay strong,.jp-tags { display: flex; align-items: center; }
+.jp-meta { flex-wrap: wrap; margin-top: 6px; gap: 6px clamp(12px,1.6vw,30px); color: var(--text); font-size: clamp(12px,.82vw,15px); font-weight: 550; }
+.jp-meta span { gap: 7px; overflow-wrap: anywhere; min-width: 0; }
+.jp-meta svg,.jp-pay svg { width: 1.2em; height: 1.2em; }
+.jp-tags { gap: 6px clamp(7px,.7vw,13px); flex-wrap: wrap; margin-top: 11px; }
+.jp-tags span {
+  font-size: clamp(12px,.78vw,14px); padding: 4px 12px; line-height: 1.45; font-weight: 620; border-radius: 24px;
+  background: color-mix(in srgb,var(--line) 50%,var(--panel)); box-shadow: inset 0 0 4px #315fb207; overflow-wrap: anywhere;
+}
+.selected .jp-tags span { background: color-mix(in srgb,var(--pale) 95%,#3163fb); }
+.jp-comp { display: grid; gap: 7px; justify-items: end; position: absolute; right: 10%; top: 17px; font-size: 13px; pointer-events: none; color: var(--subtle); }
+.jp-comp strong,.jp-pay strong { color: var(--positive); font-size: clamp(14px,.95vw,17px); font-weight: 740; gap: 8px; }
+.jp-detail { padding: clamp(17px,1.25vw,25px) clamp(17px,1.55vw,28px) clamp(18px,1.8vw,33px); display: flex; flex-direction: column; }
+.jp-back { display: none; }
+.jp-detail-top { display: flex; gap: clamp(10px,1.1vw,20px); align-items: center; }
+.jp-detail-top .job-icon { align-self: flex-start; }
+.jp-detail-top .job-logo { box-shadow: 0 1px 4px #1e386617; }
+.jp-identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.jp-identity h2 { font-size: clamp(18px,1.25vw,23px); }
+.jp-detail > .jp-meta { margin-top: 12px; font-size: clamp(13px,.88vw,16px); gap: 6px 5%; }
+.jp-pay { margin-top: 12px; font-size: 14px; color: var(--text); }
+.jp-tabs { margin-top: clamp(17px,1.45vw,28px); display: flex; align-items: stretch; gap: .7vw; border-bottom: 1px solid var(--line); }
+.jp-tabs button { padding: 11px clamp(7px,1vw,20px); color: var(--text); font-size: clamp(13px,.92vw,16px); font-weight: 590; white-space: nowrap; position: relative; }
+.jp-tabs button[aria-pressed="true"] { color: var(--primary-job); font-weight: 670; }
+.jp-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; border-radius: 10px; background: currentColor; }
+.jp-detail-body { flex: 1; min-height: 0; padding: 17px 0; color: var(--text); font-size: clamp(14px,.91vw,16px); overflow-wrap: anywhere; }
+.job-ui .jp-description h3 { margin: 0 0 5px; font-size: clamp(16px,1.04vw,19px); color: var(--ink); }
+.job-ui .jp-description h3:not(:first-child) { margin-top: 15px; }
+.jp-description p { white-space: pre-line; }
+.jp-description ul { list-style: disc; padding-left: 26px; line-height: 1.58; }
+.jp-description .jp-tags { margin-top: 8px; }
+.jp-description .jp-tags span { font-size: .9em; }
+.jp-description a { display: flex; align-items: center; gap: 5px; margin-top: 16px; color: var(--primary-job); font-weight: 630; }
+.jp-related { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border-bottom: 1px solid var(--line); padding: 10px; }
+.jp-related:hover { background: var(--pale); }
+.jp-related .job-logo { --size: 40px; }
+.jp-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 19px; margin-inline: -7px; border-top: 1px solid var(--line); }
+.jp-detail-actions .job-btn { height: clamp(46px,3.4vw,60px); font-size: clamp(14px,.95vw,17px); padding: 0 6px; border-radius: 12px; font-weight: 710; }
+.jp-detail-actions .job-btn:first-child svg { color: var(--primary-job); width: 23px; height: 23px; }
+.jp-report { margin: 12px auto -10px; display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--subtle); }
+@media (max-width: 1450px) {
+  .jp-card { gap: 14px; }
+  .jp-card .job-logo { --size: 49px; }
+  .jp-card .job-logo-indeed { margin-right: 0; }
+  .jp-comp { right: 11%; }
+  .jp-detail-top .job-icon + .job-icon { margin-left: -8px; }
+  .jp-card .jp-meta { gap: 5px 14px; }
+  .jp-banner { gap: 2vw; }
+  .jp-info :is(h3,p) { padding-right: 140px; }
+  .jp-identity h2 { font-size: 18px; }
+}
+@media (max-width: 1260px) {
+  .jp-art { width: 14vw; }
+  .jp-indeed { display: none; }
+  .jp-grid { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
+  .jp-filters { display: none; }
+  .jp .job-filter-toggle { display: inline-flex; min-height: 36px; padding-inline: 10px; font-size: 14px; }
+  .jp-list-head { padding-inline: 2px; }
+  .jp-list-head label > span { display: none; }
+  .jp-detail { padding: 16px; }
+  .jp-detail-actions { margin-inline: 0; }
+  .jp-tabs { justify-content: space-between; gap: 0; }
+  .jp-tabs button { padding-inline: 6px; }
+  .jp-card .jp-meta { gap: 5px 10px; }
+}
+@media (max-width: 1000px) {
+  .jp { --banner-height: 110px; }
+  .jp-intro { max-width: 53%; margin-right: auto; }
+  .jp-stat:not(a) { display: none; }
+  .jp-grid { display: block; height: auto; }
+  .jp .jp-cards { overflow: visible; }
+  .jp-detail,.jp-no-detail { display: none; }
+  .jp-has-job .jp-detail { display: flex; position: fixed; inset: 0; z-index: 45; border-radius: 0; padding: 16px 4vw max(16px,env(safe-area-inset-bottom)); }
+  body:has(.jp-has-job) { overflow: hidden; }
+  .jp-back { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-bottom: 17px; color: var(--primary-job); }
+  .jp-art { width: 22vw; }
+  .jp-input { flex: 1; min-width: 0; padding-inline: 8px; gap: 6px; }
+  .jp-search { padding-inline: 12px; }
+  .jp-search .primary { padding-inline: 10px; }
+  .jp-card { min-height: auto; gap: 20px; }
+  .jp-card .job-logo { --size: 55px; }
+  .jp-comp { right: 60px; }
+  .jp-card .jp-meta { font-size: 14px; gap: 6px 18px; }
+}
+@media (max-width: 740px) {
+  .jp .jp-info a { display: none; }
+  .jp { padding: 0 10px 18px; }
+  .jp-grid { margin: 0; }
+  .jp-banner { height: auto; display: block; position: relative; padding: 20px 15px 16px; }
+  .jp-intro { max-width: 100%; }
+  .jp-intro h1 { max-width: 72%; font-size: clamp(21px,5.7vw,28px); }
+  .jp-intro p { max-width: 67%; line-height: 1.42; font-size: 12px; margin: 8px 0 12px; }
+  .jp-stat { display: inline-flex; gap: 4px; }
+  .jp-stat svg { width: 15px; height: 16px; }
+  .jp-stat b { display: inline; font-size: 13px; margin-right: 4px; }
+  .jp-art { position: absolute; right: 1px; bottom: 0; width: 37%; height: 80%; }
+  .jp-search { display: grid; grid-template-columns: 1fr auto; padding: 10px; height: auto; gap: 9px; margin: 8px 0 0; }
+  .jp-input { grid-column: 1/-1; width: 100%; height: 42px; padding-inline: 12px; gap: 9px; }
+  .jp-input svg { width: 18px; height: 18px; }
+  .jp-search .primary { height: 42px; font-size: 14px; }
+  .jp-saved { font-size: 14px; padding: 0 7px; }
+  .jp-list-head { flex-wrap: wrap; gap: 9px; padding: 10px 2px; font-size: 14px; }
+  .jp-list-head h2 { order: 3; width: 100%; font-size: 14px; color: var(--subtle); font-weight: 620; }
+  .jp-card { padding: 14px; gap: 10px; border-radius: 14px; }
+  .jp-card .job-logo,.jp-detail-top .job-logo { --size: 40px; }
+  .jp-card .job-logo-indeed,.jp-detail-top .job-logo-indeed { width: 40px; margin-left: 0; }
+  .jp-info h3 { font-size: 15px; padding-right: 28px; }
+  .jp-info p { font-size: 13px; padding-right: 20px; margin-top: 3px; }
+  .jp-info .jp-meta,.jp-info .jp-tags { margin-left: -50px; margin-top: 10px; }
+  .jp-card .jp-meta { font-size: 12px; gap: 6px 12px; }
+  .jp-meta span { gap: 4px; }
+  .jp-card .job-icon { top: 7px; }
+  .jp-comp { position: absolute; inset: auto 14px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .jp-card { padding-bottom: 43px; }
+  .jp-tags span { padding: 4px 9px; font-size: 11px; }
+  .jp-detail-top { gap: 8px; }
+  .jp-identity h2 { font-size: 17px; }
+  .jp-tabs { overflow-x: auto; gap: 10px; scrollbar-width: none; }
+  .jp-tabs button { padding: 10px 0; font-size: clamp(11px,3.25vw,14px); }
+  .jp-tabs button[aria-pressed="true"]::after { bottom: 0; }
+  .jp-detail-actions { gap: 7px; }
+  .jp-detail-actions .job-btn { font-size: clamp(12px,3.35vw,15px); gap: 5px; }
+  .jp-detail-actions .job-btn svg:last-child { display: none; }
+  .jp-detail-actions .job-btn:first-child svg { width: 18px; }
+}
+@media (max-width: 360px), (max-height: 510px) and (max-width: 1000px) {
+  .jp-detail-actions .job-btn svg { display: none; }
+  .jp-has-job .jp-detail { overflow-y: auto; }
+  .jp-detail-body { flex: none; }
+}
