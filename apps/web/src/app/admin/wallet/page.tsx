@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminOverview } from '@/components/admin/admin-overview';
+
 import type {
   RedemptionRequestDto,
   RewardCatalogItemDto,
@@ -181,26 +183,12 @@ function AdminWalletConsole() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Total Issued</p>
-          <p className="mt-1 text-2xl font-bold">{overview.totals.totalIssued}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Total Available</p>
-          <p className="mt-1 text-2xl font-bold text-[var(--primary)]">
-            {overview.totals.totalAvailable}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Total Redeemed</p>
-          <p className="mt-1 text-2xl font-bold">{overview.totals.totalRedeemed}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Active Wallets</p>
-          <p className="mt-1 text-2xl font-bold">{overview.totals.walletsCount}</p>
-        </Card>
-      </div>
+      <AdminOverview items={[
+        ['Points issued', overview.totals.totalIssued, 'Coins'],
+        ['Available points', overview.totals.totalAvailable, 'Wallet'],
+        ['Redeemed points', overview.totals.totalRedeemed, 'Gift'],
+        ['Active wallets', overview.totals.walletsCount, 'Users'],
+      ]} />
 
       {feedback ? (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
@@ -209,7 +197,7 @@ function AdminWalletConsole() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -265,18 +253,18 @@ function AdminWalletConsole() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Audited Wallet Adjustment</CardTitle>
+            <CardTitle className="text-base">Wallet adjustment</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5 text-xs">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Input
-                placeholder="Target User UUID"
+                aria-label="Target User UUID" placeholder="Target User UUID"
                 value={adjUserId}
                 onChange={(e) => setAdjUserId(e.target.value)}
               />
               <Input
                 type="number"
-                placeholder="Points"
+                aria-label="Points" placeholder="Points"
                 value={adjAmount}
                 onChange={(e) => setAdjAmount(e.target.value)}
               />
@@ -296,7 +284,7 @@ function AdminWalletConsole() {
               </select>
             </div>
             <Input
-              placeholder="Audit reason (mandatory)"
+              aria-label="Audit reason" placeholder="Audit reason (mandatory)"
               value={adjReason}
               onChange={(e) => setAdjReason(e.target.value)}
             />
@@ -313,10 +301,10 @@ function AdminWalletConsole() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Pending &amp; Recent Redemptions</CardTitle>
+          <CardTitle className="text-base">Redemption requests</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[620px] text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <th className="p-2">User</th>
@@ -327,6 +315,7 @@ function AdminWalletConsole() {
               </tr>
             </thead>
             <tbody>
+              {!overview.redemptions.length && <tr><td colSpan={5} className="text-center text-[var(--pf-quiet)]">No redemption requests yet.</td></tr>}
               {overview.redemptions.map((r) => (
                 <tr key={r.id} className="border-b border-[var(--border)] last:border-0">
                   <td className="p-2">@{r.username}</td>
@@ -385,7 +374,7 @@ function AdminWalletConsole() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Manage Rewards Catalog</CardTitle>
+          <CardTitle className="text-base">Rewards catalog</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
@@ -445,10 +434,10 @@ function AdminWalletConsole() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Recent Global Wallet Transactions</CardTitle>
+          <CardTitle className="text-base">Recent transactions</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[620px] text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <th className="p-2">User</th>
@@ -459,6 +448,7 @@ function AdminWalletConsole() {
               </tr>
             </thead>
             <tbody>
+              {!txQuery.data?.data?.length && <tr><td colSpan={5} className="text-center text-[var(--pf-quiet)]">{txQuery.isError ? 'Couldn’t load transactions.' : txQuery.isLoading ? 'Loading…' : 'No transactions yet.'}</td></tr>}
               {(txQuery.data?.data ?? []).map((tx) => (
                 <tr key={tx.id} className="border-b border-[var(--border)] last:border-0">
                   <td className="p-2">@{tx.username}</td>
@@ -479,8 +469,8 @@ function AdminWalletConsole() {
 export default function AdminWalletPage() {
   return (
     <AdminShell
-      title="Admin Wallet & Rewards"
-      subtitle="Manage difficulty points, catalog rewards, and redemptions"
+      title="Reward Wallet"
+      subtitle="Set point values, manage rewards and process redemption requests."
     >
       <AdminWalletConsole />
     </AdminShell>

@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminMessage, AdminOverview } from '@/components/admin/admin-overview';
+
 import {
   BUSINESS_MODEL_OPTIONS,
   COMPANY_TYPE_OPTIONS,
@@ -103,15 +105,17 @@ function AdminCompanyDirectoryConsole() {
   const [deleteTarget, setDeleteTarget] = useState<AdminCompanyLogoItem | null>(null);
 
   const companiesQuery = useQuery({
-    queryKey: ['admin-company-logos', failuresOnly],
+    queryKey: ['admin-company-logos'],
     queryFn: () =>
       apiFetch<{ data: AdminCompanyLogoItem[] }>(
-        `/admin/companies?failuresOnly=${failuresOnly ? 'true' : 'false'}`,
+        '/admin/companies',
       ),
   });
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['admin-company-logos'] });
+    void queryClient.invalidateQueries({ queryKey: ['job-companies'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     void queryClient.invalidateQueries({ queryKey: ['companies-list'] });
     void queryClient.invalidateQueries({ queryKey: ['company-filters-meta'] });
     void queryClient.invalidateQueries({ queryKey: ['company-categories'] });
@@ -422,6 +426,7 @@ function AdminCompanyDirectoryConsole() {
   const allCompanies = companiesQuery.data?.data ?? [];
   const qLower = searchText.trim().toLowerCase();
   const visibleCompanies = allCompanies.filter((c) => {
+    if (failuresOnly && c.logoUrl && c.logoVerified && !c.logoFetchError) return false;
     if (inactiveOnly && c.isPublished !== false) return false;
     if (!qLower) return true;
     return (
@@ -458,26 +463,14 @@ function AdminCompanyDirectoryConsole() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Total Directory</p>
-          <p className="mt-1 text-2xl font-bold">{allCompanies.length}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Active / Published</p>
-          <p className="mt-1 text-2xl font-bold text-[var(--primary)]">{activeCount}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Verified Official Logos</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-600">{verifiedCount}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Pending Logo Review</p>
-          <p className="mt-1 text-2xl font-bold text-amber-600">{issueCount}</p>
-        </Card>
-      </div>
+      <AdminOverview ready={!!companiesQuery.data} items={[
+        ['Companies', allCompanies.length, 'Building2'],
+        ['Published', activeCount, 'CircleCheck'],
+        ['Verified logos', verifiedCount, 'BadgeCheck'],
+        ['Logos to review', issueCount, 'AlertTriangle'],
+      ]} />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="pf-toolbar flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]"
@@ -486,7 +479,7 @@ function AdminCompanyDirectoryConsole() {
           <Input
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Filter admin companies by name, alias, slug..."
+            placeholder="Search companies, aliases or industries"
             className="pl-9"
           />
         </div>
@@ -588,7 +581,7 @@ function AdminCompanyDirectoryConsole() {
         </Card>
       ) : null}
 
-      {companiesQuery.isLoading ? (
+      {companiesQuery.isError ? <AdminMessage error loading={false} retry={companiesQuery.refetch} /> : companiesQuery.isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <Skeleton key={idx} className="h-24 w-full rounded-xl" />
@@ -599,7 +592,7 @@ function AdminCompanyDirectoryConsole() {
           No company directory records match the current filter.
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="pf-directory">
           {visibleCompanies.map((company) => (
             <Card key={company.id}>
               <CardContent className="flex flex-col gap-3 p-4">
@@ -995,8 +988,8 @@ function AdminCompanyDirectoryConsole() {
 export default function AdminCompaniesPage() {
   return (
     <AdminShell
-      title="Admin Company Directory"
-      subtitle="Manage classifications, aliases, business models, industries, official logos, and directory visibility"
+      title="Companies"
+      subtitle="Manage company profiles, logos and visibility in the student directory."
     >
       <AdminCompanyDirectoryConsole />
     </AdminShell>

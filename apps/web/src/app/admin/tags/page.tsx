@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminFilter, AdminOverview, AdminMessage } from '@/components/admin/admin-overview';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Tag } from 'lucide-react';
 import { useState } from 'react';
@@ -40,12 +42,14 @@ export default function AdminTagsPage() {
       setToast({ msg: err instanceof Error ? err.message : 'Rename failed', type: 'error' }),
   });
 
+  const [search, setSearch] = useState('');
   const tags = tagsQuery.data?.data ?? [];
+  const matches = tags.filter(t => t.tag.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <AdminShell
       title="Question Tags"
-      subtitle="Inspect all discovery tags across questions and standardize names"
+      subtitle="Find, rename and merge tags across the question bank."
     >
       <div className="space-y-6">
         <AdminToastBanner
@@ -54,6 +58,12 @@ export default function AdminTagsPage() {
           onClose={() => setToast(null)}
         />
 
+        <AdminOverview ready={!!tagsQuery.data} items={[
+          ['Unique tags', tags.length, 'Tag'],
+          ['Tag assignments', tags.reduce((sum, t) => sum + t.count, 0), 'Layers'],
+          ['Used once', tags.filter(t => t.count === 1).length, 'BookOpen'],
+          ['Used multiple times', tags.filter(t => t.count > 1).length, 'CheckCheck'],
+        ]} />
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Rename or Merge Tag</CardTitle>
@@ -91,14 +101,16 @@ export default function AdminTagsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">All Question Tags ({tags.length})</CardTitle>
+            <AdminFilter label="All tags" count={matches.length} value={search} change={setSearch} />
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {tags.map((item) => (
+          <CardContent className="pf-tags">
+            {!matches.length && <AdminMessage loading={tagsQuery.isLoading} error={tagsQuery.isError} retry={tagsQuery.refetch} empty={search ? undefined : 'No tags yet.'} />}
+            {matches.map((item) => (
               <button
                 key={item.tag}
                 type="button"
-                onClick={() => setFromTag(item.tag)}
+                aria-pressed={fromTag === item.tag}
+                onClick={() => { setFromTag(item.tag); document.getElementById('tag-to')?.focus(); }}
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-xs font-medium hover:border-[var(--primary)] cursor-pointer"
               >
                 <Tag className="h-3 w-3 text-[var(--primary)]" aria-hidden="true" />

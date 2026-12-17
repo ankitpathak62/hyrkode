@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminOverview, AdminFilter, AdminMessage } from '@/components/admin/admin-overview';
+
 import type { AdminTopicItemDto } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Edit3, FolderTree, Plus, Trash2 } from 'lucide-react';
@@ -91,12 +93,14 @@ export default function AdminTopicsPage() {
       setToast({ msg: err instanceof Error ? err.message : 'Could not delete topic', type: 'error' }),
   });
 
+  const [search, setSearch] = useState('');
   const topics = topicsQuery.data?.data ?? [];
+  const matches = topics.filter(t => [t.name, t.category, t.slug, t.parentName].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <AdminShell
-      title="Topic Management"
-      subtitle="Organize parent & child topics, icons, active state, and safe question reassignments"
+      title="Topics & Hierarchy"
+      subtitle="Organize questions by topic, category and parent topic."
     >
       <div className="space-y-6">
         <AdminToastBanner
@@ -105,6 +109,12 @@ export default function AdminTopicsPage() {
           onClose={() => setToast(null)}
         />
 
+        <AdminOverview ready={!!topicsQuery.data} items={[
+          ['All topics', topics.length, 'FolderTree'],
+          ['Active topics', topics.filter(t => t.isActive).length, 'CircleCheck'],
+          ['Subtopics', topics.filter(t => t.parentId).length, 'Layers'],
+          ['Categories', new Set(topics.map(t => t.category)).size, 'BookOpen'],
+        ]} />
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
@@ -217,12 +227,14 @@ export default function AdminTopicsPage() {
           </CardContent>
         </Card>
 
+        <AdminFilter label="Topic directory" value={search} change={setSearch} count={matches.length} />
         {topicsQuery.isLoading ? (
           <Skeleton className="h-48 w-full rounded-xl" />
-        ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {topics.map((t) => (
-              <Card key={t.id} className="flex flex-col justify-between p-4">
+        ) : topicsQuery.isError || !matches.length ?
+          <AdminMessage error={topicsQuery.isError} loading={false} retry={topicsQuery.refetch} empty={search ? undefined : 'No topics yet.'} /> : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {matches.map((t) => (
+              <Card key={t.id} className="pf-topic flex flex-col justify-between p-4">
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
@@ -255,7 +267,7 @@ export default function AdminTopicsPage() {
                   <div className="flex gap-1">
                     <Button
                       size="sm"
-                      variant="ghost"
+                      variant="ghost" aria-label={'Edit ' + t.name}
                       onClick={() => {
                         setEditId(t.id);
                         setName(t.name);

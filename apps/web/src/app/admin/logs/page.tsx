@@ -1,11 +1,13 @@
 'use client';
 
+import { AdminOverview, AdminFilter, AdminMessage } from '@/components/admin/admin-overview';
+
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { History } from 'lucide-react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api-client';
 
 interface AuditLogItem {
@@ -25,45 +27,40 @@ export default function AdminAuditLogsPage() {
     queryFn: () => apiFetch<{ data: AuditLogItem[] }>('/admin/logs?limit=80'),
   });
 
+  const [search, setSearch] = useState('');
   const logs = logsQuery.data?.data ?? [];
+  const matches = logs.filter(log => [log.action.replaceAll('_', ' '), log.entityId, log.action, log.entityType,
+    log.actor?.username ?? log.actorLabel].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
 
-  return (
-    <AdminShell
-      title="Admin Activity Logs"
-      subtitle="Immutable audit trail of question, topic, company, wallet, and leaderboard changes"
-    >
-      {logsQuery.isLoading ? (
-        <Skeleton className="h-64 w-full rounded-xl" />
-      ) : logs.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-[var(--muted-foreground)]">
-          No administrative activity recorded yet.
-        </Card>
-      ) : (
-        <div className="space-y-2.5">
-          {logs.map((log) => (
-            <Card key={log.id} className="flex flex-col justify-between gap-2 p-3.5 text-xs sm:flex-row sm:items-center">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <History className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-                  <span className="font-bold">{log.action}</span>
-                  <Badge variant="outline">{log.entityType}</Badge>
-                  <span className="text-[var(--muted-foreground)]">
-                    by {log.actor?.username ?? log.actorLabel}
-                  </span>
-                </div>
-                {log.metadata ? (
-                  <p className="font-mono text-[11px] text-[var(--muted-foreground)]">
-                    {JSON.stringify(log.metadata)}
-                  </p>
-                ) : null}
-              </div>
-              <span className="shrink-0 text-[11px] text-[var(--muted-foreground)]">
-                {new Date(log.createdAt).toLocaleString()}
-              </span>
-            </Card>
-          ))}
-        </div>
-      )}
-    </AdminShell>
-  );
+  return <AdminShell title="Activity Logs" subtitle="Review the latest 80 admin actions and inspect details for each change."
+    actions={<button className="pf-action" disabled={logsQuery.isFetching} onClick={() => logsQuery.refetch()}>
+      <History size={16} />Refresh
+    </button>}>
+    <div className="space-y-6">
+      <AdminOverview ready={!!logsQuery.data} items={[
+        ['Recent actions', logs.length, 'History'],
+        ['Today', logs.filter(log => new Date(log.createdAt).toDateString() === new Date().toDateString()).length, 'Clock'],
+        ['Admins', new Set(logs.map(log => log.actor?.username ?? log.actorLabel)).size, 'Users'],
+        ['Entity types', new Set(logs.map(log => log.entityType)).size, 'Layers'],
+      ]} />
+      <AdminFilter label="Activity" count={matches.length} value={search} change={setSearch} />
+      {logsQuery.isError || !matches.length ? <AdminMessage loading={logsQuery.isLoading} error={logsQuery.isError}
+        retry={logsQuery.refetch} empty={search ? undefined : 'No administrative activity recorded yet.'} /> :
+        <Card className="pf-events">
+          {matches.map(log => <details key={log.id}>
+            <summary>
+              <span><History size={18} /></span>
+              <div><strong>{log.action.toLowerCase().replaceAll('_', ' ')}</strong>
+                <p>{log.actor?.username ?? log.actorLabel}</p></div>
+              <Badge>{log.entityType}</Badge>
+              <time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString()}</time>
+            </summary>
+            <div>
+              <p>{log.action} · {log.entityId ?? log.entityType}</p>
+              {log.metadata != null && <pre>{JSON.stringify(log.metadata, null, 2)}</pre>}
+            </div>
+          </details>)}
+        </Card>}
+    </div>
+  </AdminShell>;
 }

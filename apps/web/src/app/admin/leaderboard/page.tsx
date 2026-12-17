@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminOverview } from '@/components/admin/admin-overview';
+
 import type { RankTierDto, XpRewardRulesDto } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
@@ -65,20 +67,12 @@ function AdminLeaderboardConsole() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Ranked Users</p>
-          <p className="mt-1 text-2xl font-bold">{data?.rankedUsersCount ?? '—'}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">XP Ledger Transactions</p>
-          <p className="mt-1 text-2xl font-bold">{data?.totalTransactionsCount ?? '—'}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-[var(--muted-foreground)]">Flagged Accounts</p>
-          <p className="mt-1 text-2xl font-bold">{data?.flaggedUsers.length ?? 0}</p>
-        </Card>
-      </div>
+      <AdminOverview ready={!!data} items={[
+        ['Ranked users', data?.rankedUsersCount, 'Users'],
+        ['XP transactions', data?.totalTransactionsCount, 'ChartNoAxesColumn'],
+        ['Rank tiers', data?.tiers.length, 'Trophy'],
+        ['Flagged accounts', data?.flaggedUsers.length, 'Shield'],
+      ]} />
 
       {rules ? (
         <Card>
@@ -115,7 +109,8 @@ function AdminLeaderboardConsole() {
                 </div>
               ))}
             </div>
-            {statusMessage ? (
+            {updateRulesMutation.isError && <p role="alert" className="text-[var(--danger)]">Couldn’t save XP rules. Try again.</p>}
+            {statusMessage && !updateRulesMutation.isError ? (
               <Badge variant="success">{statusMessage}</Badge>
             ) : null}
             <Button
@@ -127,6 +122,19 @@ function AdminLeaderboardConsole() {
           </CardContent>
         </Card>
       ) : null}
+      {data && <Card>
+        <CardHeader><CardTitle>Rank tiers</CardTitle></CardHeader>
+        <CardContent className="pf-tiers">
+          {data.tiers.map(tier => <div key={tier.level}>
+            <b style={{ color: tier.badgeColor }}>{tier.level}</b>
+            <div><strong>{tier.name}</strong><p>{tier.minXp.toLocaleString()} XP</p></div>
+          </div>)}
+        </CardContent>
+      </Card>}
+      {!!data?.flaggedUsers.length && <Card>
+        <CardHeader><CardTitle>Flagged accounts</CardTitle></CardHeader>
+        <CardContent>{data.flaggedUsers.map(row => <p key={row.userId}>@{row.user.username} · {row.flagReason || 'No reason recorded'}</p>)}</CardContent>
+      </Card>}
     </div>
   );
 }
@@ -134,8 +142,8 @@ function AdminLeaderboardConsole() {
 export default function AdminLeaderboardPage() {
   return (
     <AdminShell
-      title="Admin · Leaderboard"
-      subtitle="Configure XP rewards, rank tiers & moderation"
+      title="Leaderboard"
+      subtitle="Configure XP rewards and review rank tiers and flagged accounts."
     >
       <AdminLeaderboardConsole />
     </AdminShell>

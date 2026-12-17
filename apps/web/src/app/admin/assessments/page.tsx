@@ -1,13 +1,15 @@
 'use client';
 
+import { AdminOverview, AdminFilter, AdminMessage } from '@/components/admin/admin-overview';
+
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Clock, FileCheck2 } from 'lucide-react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { CompanyBadge } from '@/components/companies/company-badge';
 import { DIFFICULTY_LABELS } from '@/components/practice/practice-constants';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api-client';
@@ -33,20 +35,32 @@ export default function AdminAssessmentsPage() {
     queryFn: () => apiFetch<{ data: AdminAssessmentItem[] }>('/admin/assessments'),
   });
 
+  const [search, setSearch] = useState('');
   const rows = assessmentsQuery.data?.data ?? [];
+  const matches = rows.filter(t => [t.company?.name, t.title, DIFFICULTY_LABELS[t.difficulty],
+    ...t.sections?.map(section => section.name) ?? []].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <AdminShell
-      title="Assessment Management"
-      subtitle="Review company mock tests, timed sections, question allocations, and learner attempt volume"
+      title="Mock Tests & Sections"
+      subtitle="Review test sections, time limits and student attempts."
     >
+      <div className="space-y-6">
+      <AdminOverview ready={!!assessmentsQuery.data} items={[
+        ['Mock tests', rows.length, 'ListChecks'],
+        ['Published', rows.filter(t => t.isPublished).length, 'CircleCheck'],
+        ['Questions in tests', rows.reduce((n,t) => n + t.totalQuestions, 0), 'BookOpen'],
+        ['Student attempts', rows.reduce((n,t) => n + t._count.attempts, 0), 'Users'],
+      ]} />
+      <AdminFilter label="Mock tests" value={search} change={setSearch} count={matches.length} />
       {assessmentsQuery.isLoading ? (
         <Skeleton className="h-64 w-full rounded-xl" />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {rows.map((mt) => (
+      ) : assessmentsQuery.isError || !matches.length ?
+        <AdminMessage error={assessmentsQuery.isError} loading={false} retry={assessmentsQuery.refetch} empty={search ? undefined : 'No mock tests yet.'} /> : (
+        <div className="pf-assessments">
+          {matches.map((mt) => (
             <Card key={mt.id} className="space-y-3 p-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   {mt.company ? (
                     <CompanyBadge name={mt.company.name} logoUrl={mt.company.logoUrl} size="sm" />
@@ -86,16 +100,13 @@ export default function AdminAssessmentsPage() {
               ) : null}
 
               <div className="pt-1">
-                <Link href={`/mock-tests/${mt.slug}`}>
-                  <Button size="sm" variant="outline">
-                    Open Mock Test Preview →
-                  </Button>
-                </Link>
+                <Link className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--pf-accent)]" href={`/mock-tests/${mt.slug}`}>Preview mock test →</Link>
               </div>
             </Card>
           ))}
         </div>
       )}
+      </div>
     </AdminShell>
   );
 }
