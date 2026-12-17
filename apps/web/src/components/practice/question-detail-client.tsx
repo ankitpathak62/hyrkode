@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LoginRequiredModal } from '@/components/auth/login-required-modal';
+import { CodingProblem } from './coding-problem';
 import { CodingWorkspace } from '@/components/coding/coding-workspace';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -189,7 +190,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
 
   const activeExplanation = submissionResult?.explanation ?? question.explanation;
 
-  const ProblemPanel = (
+  const ProblemPanel = isCoding ? <CodingProblem question={question} explanation={activeExplanation} /> : (
     <Card className="h-full">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -634,8 +635,8 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
 
       {/* Desktop Split-Pane View */}
       <div className="hidden gap-5 lg:grid lg:grid-cols-12">
-        <div className="lg:col-span-6">{ProblemPanel}</div>
-        <div className="lg:col-span-6">{InteractionPanel}</div>
+        <div className="min-w-0 lg:col-span-6">{ProblemPanel}</div>
+        <div className="min-w-0 lg:col-span-6">{InteractionPanel}</div>
       </div>
 
       {/* Login Required Modal for guest execution attempts */}

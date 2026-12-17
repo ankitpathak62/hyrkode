@@ -379,7 +379,7 @@ export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-col gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col flex-wrap gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <Code2 className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />

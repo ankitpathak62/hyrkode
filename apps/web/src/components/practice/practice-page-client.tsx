@@ -6,7 +6,7 @@ import type {
   PracticeQuestionItem,
   PracticeSort,
 } from '@hyrkode/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ChevronDown,
@@ -54,7 +54,13 @@ export function PracticePageClient() {
   const [sort, setSort] = useState<PracticeSort>('recommended');
   const [draftFilters, setDraftFilters] = useState<PracticeFilterState>(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState<PracticeFilterState>(EMPTY_FILTERS);
-  const [pageSize, setPageSize] = useState(8);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const read = (key: string) => (params.get(key) ?? '').split(',').filter(Boolean);
+    const selected = { ...EMPTY_FILTERS, topics: read('topics'), companies: read('companies') };
+    setAppliedFilters(selected);
+    setDraftFilters(selected);
+  }, []);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [tabletFiltersExpanded, setTabletFiltersExpanded] = useState(false);
   const [mobileProgressOpen, setMobileProgressOpen] = useState(false);
@@ -62,7 +68,7 @@ export function PracticePageClient() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
-      setPageSize(8);
+
     }, 250);
     return () => clearTimeout(timer);
   }, [searchInput]);
@@ -96,15 +102,15 @@ export function PracticePageClient() {
     queryParams.set('status', appliedFilters.status.join(','));
   }
   queryParams.set('sort', sort);
-  queryParams.set('page', '1');
-  queryParams.set('limit', String(pageSize));
+  queryParams.set('limit', '8');
 
-  const questionsQuery = useQuery({
+  const questionsQuery = useInfiniteQuery({
     queryKey: ['practice-questions', queryParams.toString()],
-    queryFn: () =>
-      apiFetch<PracticeQuestionsApiResponse>(
-        `/practice/questions?${queryParams.toString()}`,
-      ),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => apiFetch<PracticeQuestionsApiResponse>(
+      `/practice/questions?${queryParams.toString()}&page=${pageParam}`,
+    ),
+    getNextPageParam: ({ meta }) => meta.page < meta.totalPages ? meta.page + 1 : undefined,
   });
 
   const bookmarkMutation = useMutation({
@@ -119,25 +125,35 @@ export function PracticePageClient() {
     },
   });
 
+  const updateUrl = (filters: PracticeFilterState) => {
+    const url = new URL(window.location.href);
+    for (const key of ['topics', 'companies'] as const) {
+      if (filters[key].length) url.searchParams.set(key, filters[key].join(','));
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, '', url.pathname + url.search);
+  };
   const handleApplyFilters = () => {
+    updateUrl(draftFilters);
     setAppliedFilters(draftFilters);
-    setPageSize(8);
+
     setMobileFilterOpen(false);
   };
 
   const handleClearFilters = () => {
+    updateUrl(EMPTY_FILTERS);
     setDraftFilters(EMPTY_FILTERS);
     setAppliedFilters(EMPTY_FILTERS);
     setSearchInput('');
     setDebouncedSearch('');
     setCategory('all');
-    setPageSize(8);
+
     setMobileFilterOpen(false);
   };
 
   const categories = categoriesQuery.data?.data ?? [];
-  const questions = questionsQuery.data?.data ?? [];
-  const meta = questionsQuery.data?.meta;
+  const questions = questionsQuery.data?.pages.flatMap(p => p.data) ?? [];
+  const meta = questionsQuery.data?.pages[0]?.meta;
 
   const activeFilterCount =
     appliedFilters.difficulty.length +
@@ -206,7 +222,6 @@ export function PracticePageClient() {
                     aria-selected={active}
                     onClick={() => {
                       setCategory(cat.slug);
-                      setPageSize(8);
                     }}
                     className={cn(
                       'inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
@@ -404,7 +419,8 @@ export function PracticePageClient() {
                 <div className="flex flex-col items-center gap-2 pt-2">
                   <Button
                     variant="outline"
-                    onClick={() => setPageSize((prev) => prev + 8)}
+                    disabled={questionsQuery.isFetchingNextPage}
+                    onClick={() => void questionsQuery.fetchNextPage()}
                     className="w-full sm:w-auto"
                   >
                     Load More ({meta.total - questions.length} remaining)

@@ -46,6 +46,11 @@ export class PracticeController {
     return { data };
   }
 
+  @Get('filters')
+  async filters() {
+    return { data: await this.practiceService.getFilters() };
+  }
+
   @Get('questions')
   @ApiOperation({ summary: 'Filter, search, sort, and paginate practice questions' })
   async listQuestions(

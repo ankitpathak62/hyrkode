@@ -1,7 +1,7 @@
 'use client';
 
 import type { CodeLanguageConfigDto, PracticeQuestionItem } from '@hyrkode/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Code2, Cpu, Play } from 'lucide-react';
 import Link from 'next/link';
 import { PracticeQuestionCard } from '@/components/practice/question-card';
@@ -15,12 +15,13 @@ import { apiFetch } from '@/lib/api-client';
 export function CodingArenaClient() {
   const queryClient = useQueryClient();
 
-  const query = useQuery({
+  const query = useInfiniteQuery({
     queryKey: ['coding-arena-questions'],
-    queryFn: () =>
-      apiFetch<{ data: PracticeQuestionItem[] }>(
-        '/practice/questions?types=CODING,SQL_QUERY&limit=24',
-      ),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => apiFetch<{
+      data: PracticeQuestionItem[]; meta: { page: number; totalPages: number; total: number };
+    }>('/practice/questions?types=CODING,SQL_QUERY&limit=24&page=' + pageParam),
+    getNextPageParam: ({ meta }) => meta.page < meta.totalPages ? meta.page + 1 : undefined,
   });
 
   const languagesQuery = useQuery({
@@ -41,7 +42,7 @@ export function CodingArenaClient() {
     },
   });
 
-  const problems = query.data?.data ?? [];
+  const problems = query.data?.pages.flatMap(p => p.data) ?? [];
   const languages = languagesQuery.data?.data ?? [];
 
   return (
@@ -59,7 +60,7 @@ export function CodingArenaClient() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="success">{problems.length} Free Challenges</Badge>
+          <Badge variant="success">{query.data?.pages[0]?.meta.total ?? '—'} Free Challenges</Badge>
           <Link href="/coding/playground">
             <Button size="sm">
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -112,6 +113,8 @@ export function CodingArenaClient() {
           ))}
         </div>
       )}
+      {query.hasNextPage && <Button variant="outline" className="w-full" disabled={query.isFetchingNextPage}
+        onClick={() => void query.fetchNextPage()}>Load more challenges</Button>}
     </div>
   );
 }

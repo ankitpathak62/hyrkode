@@ -29,3 +29,7 @@ Thumbs.db
 *.log
 playwright-report/
 test-results/
+
+# Local Launcher
+start-hyrkode.bat
+

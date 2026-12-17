@@ -1,5 +1,8 @@
 'use client';
 
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
 import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -23,13 +26,19 @@ function FilterGroup({
   selected: string[];
   onToggle: (val: string) => void;
 }) {
+  const [search, setSearch] = useState('');
+  const visible = options.filter(opt => opt.label.toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <fieldset className="space-y-2 border-b border-[var(--border)] pb-4 last:border-b-0 last:pb-0">
       <legend className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
         {title}
       </legend>
-      <div className="space-y-1.5 pt-1">
-        {options.map((opt) => {
+      {options.length > 12 && <input type="search" aria-label={'Search ' + title} value={search}
+        className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-2 text-xs"
+        onChange={e => setSearch(e.target.value)} placeholder={'Search ' + title.toLowerCase()} />}
+      <div className="max-h-52 space-y-1.5 overflow-y-auto pt-1">
+        {!visible.length && <p className="text-xs">No matches</p>}
+        {visible.map((opt) => {
           const val = opt.value ?? opt.slug ?? '';
           const checked = selected.includes(val);
           return (
@@ -65,6 +74,13 @@ export function PracticeFiltersPanel({
   onClear: () => void;
   inDrawer?: boolean;
 }) {
+  type Option = { name: string; slug: string };
+  const filters = useQuery({
+    queryKey: ['practice-filters'],
+    queryFn: () => apiFetch<{ data: { topics: Option[]; companies: Option[] } }>('/practice/filters'),
+    staleTime: 60000,
+  });
+  const toOption = ({ name, slug }: Option) => ({ label: name, slug });
   const toggleItem = (key: keyof PracticeFilterState, val: string) => {
     const current = draft[key];
     const next = current.includes(val)
@@ -98,7 +114,7 @@ export function PracticeFiltersPanel({
         </button>
       </div>
 
-      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 lg:max-h-none">
+      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
         <FilterGroup
           title="Difficulty"
           options={DIFFICULTY_OPTIONS}
@@ -107,7 +123,7 @@ export function PracticeFiltersPanel({
         />
         <FilterGroup
           title="Topics"
-          options={TOPIC_FILTER_OPTIONS}
+          options={filters.data?.data?.topics?.map(toOption) ?? TOPIC_FILTER_OPTIONS}
           selected={draft.topics}
           onToggle={(v) => toggleItem('topics', v)}
         />
@@ -119,7 +135,7 @@ export function PracticeFiltersPanel({
         />
         <FilterGroup
           title="Company"
-          options={COMPANY_FILTER_OPTIONS}
+          options={filters.data?.data?.companies?.map(toOption) ?? COMPANY_FILTER_OPTIONS}
           selected={draft.companies}
           onToggle={(v) => toggleItem('companies', v)}
         />

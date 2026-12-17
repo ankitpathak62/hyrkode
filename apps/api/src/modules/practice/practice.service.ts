@@ -129,6 +129,15 @@ export class PracticeService {
     }));
   }
 
+  async getFilters() {
+    const select = { name: true, slug: true };
+    const [topics, companies] = await Promise.all([
+      this.prisma.topic.findMany({ where: { isActive: true }, select, orderBy: { name: 'asc' } }),
+      this.prisma.company.findMany({ where: { isPublished: true }, select, orderBy: { name: 'asc' } }),
+    ]);
+    return { topics, companies };
+  }
+
   async listQuestions(learnerKey: string, query: PracticeQueryParams) {
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(50, Math.max(1, Number(query.limit ?? 8)));
@@ -148,10 +157,14 @@ export class PracticeService {
             ? { categorySlug: query.category }
             : {}),
           ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
-          ...(topics.length ? { topic: { slug: { in: topics } } } : {}),
+          ...(topics.length ? { OR: [
+            { topic: { slug: { in: topics } } },
+            { topics: { some: { topic: { slug: { in: topics } } } } },
+          ] } : {}),
           ...(types.length ? { format: { in: types } } : {}),
           ...(companies.length ? { companySlugs: { hasSome: companies } } : {}),
         },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
         include: { topic: true },
       }),
     ]);
@@ -190,7 +203,7 @@ export class PracticeService {
       if (sort === 'difficulty') {
         return difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty];
       }
-      if (sort === 'newest') return a.title.localeCompare(b.title);
+      if (sort === 'newest') return 0;
       // recommended: unsolved first, then daily challenge, then solveCount
       const aSolved = a.userStatus === 'SOLVED' ? 1 : 0;
       const bSolved = b.userStatus === 'SOLVED' ? 1 : 0;
@@ -331,7 +344,11 @@ export class PracticeService {
       this.getLearnerState(learnerKey),
       this.prisma.question.findFirst({
         where: { slug, verificationStatus: 'VERIFIED' },
-        include: { topic: true },
+        include: {
+          topic: true,
+          topics: { select: { topic: { select: { name: true, slug: true } } } },
+          companies: { select: { company: { select: { name: true, slug: true } } } },
+        },
       }),
     ]);
 
@@ -344,6 +361,10 @@ export class PracticeService {
 
     return {
       ...item,
+      sourceName: row.sourceName,
+      topics: [{ name: row.topic.name, slug: row.topic.slug },
+        ...(row.topics ?? []).map(entry => entry.topic).filter(topic => topic.slug !== row.topic.slug)],
+      companies: (row.companies ?? []).map(entry => entry.company),
       statement: row.statement,
       options: (row.options as Array<{ id: string; text: string }> | null) ?? null,
       starterCode: (row.starterCode as Record<string, string> | null) ?? null,

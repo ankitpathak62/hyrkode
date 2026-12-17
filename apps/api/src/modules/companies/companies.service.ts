@@ -565,7 +565,10 @@ export class CompaniesService {
             verificationStatus: 'VERIFIED',
             companySlugs: { has: slug },
           },
-          include: { topic: true },
+          include: {
+            topic: true,
+            topics: { select: { topic: { select: { name: true, slug: true } } } },
+          },
           orderBy: { solveCount: 'desc' },
         }),
         this.prisma.mockTest.findMany({
@@ -599,6 +602,7 @@ export class CompaniesService {
         categorySlug: q.categorySlug,
         topicSlug: q.topic.slug,
         topicName: q.topic.name,
+        topics: (q.topics ?? []).map(link => link.topic),
         tags: q.tags,
         companySlugs: q.companySlugs,
         acceptanceRate: q.acceptanceRate,

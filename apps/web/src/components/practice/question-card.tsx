@@ -109,7 +109,7 @@ export function PracticeQuestionCard({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5 text-xs text-[var(--muted-foreground)]">
         <div className="flex flex-wrap items-center gap-4">
-          <span>{question.acceptanceRate}% Acceptance</span>
+          {(question.acceptanceRate > 0 || question.solveCount > 0) && <span>{question.acceptanceRate}% Acceptance</span>}
           <span>~{estMins} min</span>
           <span>{question.solveCount.toLocaleString()} solves</span>
         </div>

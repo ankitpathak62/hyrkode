@@ -98,13 +98,16 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
   const company = detailQuery.data.data;
   const activeRoadmapRole = roadmapRole || company.hiringRoles[0] || 'Software Engineer';
 
-  const uniqueTopics = Array.from(new Set(company.questions.map((q) => q.topicName)));
+  const uniqueTopics = Array.from(new Set(company.questions.flatMap(q =>
+    [q.topicName, ...(q.topics ?? []).map(t => t.name)],
+  ))).sort();
   const uniqueQuestionRoles = Array.from(
     new Set(company.questions.flatMap((q) => q.tags)),
-  ).slice(0, 8);
+  ).sort();
 
   const filteredQuestions = company.questions.filter((q) => {
-    if (questionTopicFilter !== 'all' && q.topicName !== questionTopicFilter) return false;
+    if (questionTopicFilter !== 'all' && q.topicName !== questionTopicFilter &&
+        !q.topics?.some(t => t.name === questionTopicFilter)) return false;
     if (questionDiffFilter !== 'all' && q.difficulty !== questionDiffFilter) return false;
     if (questionRoleFilter !== 'all' && !q.tags.includes(questionRoleFilter)) return false;
     return true;

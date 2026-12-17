@@ -1,0 +1,33 @@
+.coding-problem {
+  padding: clamp(16px,1.6vw,28px); background: var(--card); color: var(--foreground);
+  border: 1px solid var(--border); border-radius: 15px; min-width: 0; overflow-wrap: anywhere;
+  font-size: 14px; line-height: 1.68; letter-spacing: -.008em;
+}
+.coding-problem h1 { font: inherit; font-size: clamp(20px,1.48vw,25px); line-height: 1.33; letter-spacing: -.035em; font-weight: 735; }
+.coding-problem :is(h2,summary) { font-weight: 690; font-size: 15px; color: var(--foreground); }
+.coding-problem :is(button,a,summary) { cursor: pointer; }
+.coding-problem svg { width: 15px; height: 15px; flex: none; }
+.problem-meta,.problem-tags,.problem-meta button { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.problem-meta { margin: 14px 0 19px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+.problem-meta button,.problem-tags a,.problem-meta [data-badge] {
+  border-radius: 20px; padding: 4px 11px; font-size: 12px; line-height: 20px; font-weight: 550;
+}
+.problem-meta button,.problem-tags a { color: var(--foreground); background: var(--muted); }
+.problem-meta button:hover,.problem-tags a:hover { color: var(--primary); box-shadow: 0 0 0 1px currentColor; }
+.problem-source { font-size: 12px; color: var(--muted-foreground); margin-left: auto; }
+.problem-text p + p { margin-top: 9px; }
+.coding-problem section { margin-block: 22px; }
+.problem-example { margin-top: 11px; border-radius: 10px; padding: 13px 16px; background: var(--muted); border: 1px solid var(--border); }
+.problem-example h3 { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 7px; }
+.problem-example p { margin-top: 4px; }
+.problem-example b { font-weight: 650; font-size: 13px; margin-right: 5px; }
+.coding-problem :is(pre,code) { font-size: 13px; white-space: pre-wrap; }
+.coding-problem :is(li,.problem-text) code { background: var(--muted); padding: 3px 6px; border-radius: 5px; }
+.coding-problem ul { list-style: disc; padding-left: 20px; margin-top: 8px; }
+.coding-problem li { margin-top: 5px; }
+.coding-problem details { border-top: 1px solid var(--border); padding: 13px 0; }
+.coding-problem details:last-child { padding-bottom: 0; }
+.coding-problem summary { list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.coding-problem details[open] summary { margin-bottom: 9px; }
+.coding-problem details[open] svg { transform: rotate(180deg); }
+.coding-problem details p { white-space: pre-line; }

@@ -14,7 +14,7 @@ const icons = {
 type Metric = [string, number | undefined, keyof typeof icons, string?];
 
 export function AdminOverview({ items, ready = true }: { items: Metric[]; ready?: boolean }) {
-  return <section className="pf-metrics" aria-label="Overview">
+  return <section className="pf-overview-stats" aria-label="Overview">
     {items.map(([label, value, icon, href]) => {
       const Icon = icons[icon];
       const body = <>

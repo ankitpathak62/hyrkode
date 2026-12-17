@@ -85,6 +85,24 @@ describe('PracticeService', () => {
     expect(res.meta.summary.totalQuestions).toBe(19);
   });
 
+  it('includes secondary topics when combining a topic and company filter', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const service = new PracticeService({
+      questionBookmark: { findMany: jest.fn().mockResolvedValue([]) },
+      practiceAttempt: { findMany: jest.fn().mockResolvedValue([]) },
+      question: { findMany, count: jest.fn().mockResolvedValue(0) },
+    } as unknown as PrismaService);
+    await service.listQuestions('guest-1', { topics: 'recursion', companies: 'infosys' });
+    expect(findMany.mock.calls[0][0].where).toMatchObject({
+      verificationStatus: 'VERIFIED',
+      companySlugs: { hasSome: ['infosys'] },
+      OR: [
+        { topic: { slug: { in: ['recursion'] } } },
+        { topics: { some: { topic: { slug: { in: ['recursion'] } } } } },
+      ],
+    });
+  });
+
   it('rejects submitting unmodified starterCode for coding questions', async () => {
     const codingRow = {
       ...sampleRow,

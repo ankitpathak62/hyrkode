@@ -7,7 +7,7 @@
 | [Jobs](http://localhost:3000/jobs) | [Search and details](jobs-desktop.png) | [List](jobs-mobile.png) · [Filters](jobs-filters.png) · [Details](jobs-details.png) |
 | [Jobs Management](http://localhost:3000/admin/jobs) | [Dashboard](admin-desktop.png) | [Dashboard](admin-mobile.png) · [Menu](admin-menu.png) · [Create job](admin-create.png) |
 
-The screenshots show local development samples at 1672 × 941 and 390 × 844. Company names and compensation in these examples do not imply real vacancies. Indeed appears as an employer in one internal sample. No third-party listing data was imported.
+The screenshots show earlier local development samples at 1672 × 941 and 390 × 844. Company names and compensation in these examples do not imply real vacancies. Indeed appears as an employer in one internal sample. No third-party listing data was imported.
 
 ## Local setup
 
@@ -21,6 +21,8 @@ pnpm db:generate
 pnpm db:migrate
 ```
 
+The migration `0012_indeed_links` adds a unique nullable listing URL, makes new jobs active by default and preserves the visibility of older records.
+
 The migration `0011_jobs` is additive. It creates a job status enum, listings, bookmarks, applications and reports. Each user and listing pair is unique for each interaction. Existing career roles are independent. Companies referenced by listings must be preserved. Unpublishing a company hides its jobs.
 
 To load optional preview records once the existing company directory is populated, run `node --env-file=.env apps/api/prisma/seed-job-preview.mjs`. This script checks for a development environment and a local database. It skips existing fixture IDs. All samples are hidden by the API outside development and cannot accept applications.
@@ -31,9 +33,11 @@ Run `pnpm dev:api` and `pnpm dev:web` in separate terminals. No new secrets or d
 
 - Open Jobs in the main navigation. Search by title, skill, company, location or work mode. Filter selections and the selected job are stored in the URL. Guests can bookmark on the current device. Signed-in users have separate database bookmarks.
 - Use the Company and Preparation tabs to open existing learning pages. The Similar Jobs tab matches skills and location. Share copies a link to the listing.
-- Create an internal listing under Admin → Jobs. Choose Pending for review or Active to publish. Use the eye icon to preview, then open Applications & reports. Row actions and bulk changes require confirmation. CSV export includes selected rows or all matching rows if none are selected.
-- Signed-in applicants confirm before sharing their Hyrkode username and email with administrators. This records an internal application. No email is sent to a company.
-- Indeed search opens the India jobs page with an encoded query and location. Import shows its unavailable status. Direct Indeed feeds, application submission and synchronization are not connected. No partner credentials are used.
+- Open Admin → Jobs → Create Job. Paste a direct Indeed job URL, or explicitly select internal applications for an internal role. Active publishes immediately. Expired removes the job from search. Use the eye icon to preview, then open Applications & reports. Row actions and bulk changes require confirmation. CSV export includes selected rows or all matching rows if none are selected.
+- For internal roles only, signed-in applicants confirm before sharing their Hyrkode username and email with administrators. This records an internal application. No email is sent to a company.
+- Apply on Indeed opens the individual job in a new tab for guests and signed-in users. The candidate completes the application on Indeed. No candidate details go to the admin team. Sample cards open a general search instead.
+- Use **Import Indeed jobs** for a CSV or JSON array of up to 100 listings. Download the template in the dialog, fill in the company name or slug, title, Indeed URL, location, job type, work mode, experience range, skills and description. Salary range and responsibilities are optional. Use | between skills in CSV. Check the preview before publishing.
+- Links use HTTPS on in.indeed.com, www.indeed.com or indeed.com with a 16-digit hexadecimal jk on /viewjob or vjk on /jobs. The importer drops tracking parameters and skips duplicate job keys. Check that the vacancy is still active and you have permission to publish its details. The importer validates the URL format. It does not fetch or synchronize vacancies.
 
 ## API and access
 
@@ -44,11 +48,12 @@ All routes use the existing `/api/v1` prefix.
 | GET /jobs and /jobs/:id | Public | Active listings at published companies and individual details |
 | GET /jobs/me | Signed in | Own saved, applied and reported job IDs |
 | PUT /jobs/:id/save | Signed in | Change saved state with a boolean saved field |
-| POST /jobs/:id/apply | Signed in | Submit once with explicit consent set to true |
+| POST /jobs/:id/apply | Signed in | Submit to internal listings only, once with explicit consent set to true |
 | POST /jobs/:id/report | Signed in | Send a 5–500 character reason |
 | GET /admin/jobs and /admin/jobs/:id | Admin | Listing summaries, counts and individual details |
 | GET /admin/jobs/companies | Admin | Published company choices |
 | POST /admin/jobs and PUT /admin/jobs/:id | Admin | Create or edit a listing using ListingInputSchema |
+| POST /admin/jobs/import/indeed | Admin | Publish validated Indeed links and skip duplicates |
 | PATCH /admin/jobs/status | Admin | Set status for 1–100 selected IDs in a transaction |
 | GET /admin/jobs/:id/review | Admin | Review applications and reports |
 
@@ -56,9 +61,9 @@ Administrator access uses the existing AdminAccessGuard with an additional ADMIN
 
 ## Verification and limits
 
-- Run `pnpm typecheck`, `pnpm lint` and `pnpm test`. The shared, API and web suites passed 2, 40 and 29 tests respectively. The shared package, API and Next.js production builds passed. The web build used a separate working copy to preserve the active dev server.
+- Run `pnpm typecheck`, `pnpm lint` and `pnpm test`. Run production builds in a separate working copy to preserve the active dev server.
 - Run `node --env-file=.env apps/api/test/jobs.integration.mjs` against the local development API with its existing development bypass. This test creates and removes its own temporary account and listing, retaining audit entries. It verifies moderation, visibility, authentication, consent, duplicate prevention, saving, reporting and review.
 - Local Chromium checks covered desktop, tablet, mobile, theme switching, navigation, filters, history, tabs, guest bookmarks, preview and edit forms, bulk confirmation, pagination, provider notice and CSV download. No external application was made.
 - Search, facets, sorting, summary counts and pagination currently run over listing summaries in the browser. Move filtering and aggregation to indexed server queries before scaling the catalog. Details and applicant information load on demand.
-- This change covers the two Jobs screens. Separate recruiter onboarding, billing, resume uploads, external feeds and employer delivery are outside this implementation.
+- This workflow uses manually supplied listings. There is no automated provider feed.
 - To roll back the feature, restore the previous app and navigation code, retain the new tables and regenerate Prisma from the restored schema. Back up any new job and applicant records before considering schema removal.
