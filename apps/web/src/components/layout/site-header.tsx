@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  ChevronDown,
   Code2,
   Coins,
   LayoutDashboard,
@@ -25,11 +26,14 @@ export function SiteHeader() {
   const { mobileNavOpen, setMobileNavOpen } = useUiStore();
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
   const { wallet } = useWallet();
+  const jobs = pathname === '/jobs';
+  const fullAccount = isAuthenticated && !jobs;
+  const drawerBreakpoint = fullAccount ? 'min-[1480px]:hidden' : 'min-[1230px]:hidden';
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]">
       <div className={cn("mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8",
-        pathname === '/jobs' ? 'jobs-header max-w-[1980px]' : 'max-w-[1440px]')}>
+        jobs ? 'jobs-header max-w-[1980px]' : fullAccount ? 'max-w-[1550px]' : 'max-w-7xl')}>
         {/* 1. PrepForge Logo + 2-7. Primary Links */}
         <div className="flex items-center gap-5">
           <Link
@@ -42,7 +46,7 @@ export function SiteHeader() {
             <span>PrepForge</span>
           </Link>
 
-          <nav aria-label="Primary navigation" className={cn("hidden items-center gap-1", isAuthenticated ? 'min-[1380px]:flex' : 'min-[1130px]:flex')}>
+          <nav aria-label="Primary navigation" className={cn("hidden items-center gap-1", fullAccount ? 'min-[1480px]:flex' : 'min-[1230px]:flex')}>
             {PRIMARY_NAV_ITEMS.map((item) => {
               const active =
                 item.href === '/'
@@ -75,6 +79,23 @@ export function SiteHeader() {
 
           {isLoading ? (
             <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-[var(--muted)] md:block" />
+          ) : jobs && user ? (
+            <details className="relative hidden md:block"
+              onKeyDown={e => { if (e.key === 'Escape') e.currentTarget.open = false; }}
+              onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
+              <summary aria-label="Account menu" className="flex cursor-pointer items-center gap-2">
+                <span className="grid size-9 place-items-center rounded-full bg-blue-600 font-semibold text-white">
+                  {(user.fullName || user.username)[0]?.toUpperCase()}
+                </span>
+                <ChevronDown size={17} />
+              </summary>
+              <div className="absolute right-0 top-12 grid w-52 gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 text-sm shadow-lg [&>*]:rounded-lg [&>*]:p-2 [&>*]:hover:bg-[var(--muted)]">
+                <Link href="/profile" className="truncate">{user.username} · Profile</Link>
+                <Link href="/dashboard">Dashboard</Link>
+                <Link href="/wallet">Reward Wallet {wallet && '(' + wallet.availableBalance.toLocaleString() + ' Pts)'}</Link>
+                <button onClick={logout} disabled={isLoggingOut} className="text-left">Logout</button>
+              </div>
+            </details>
           ) : isAuthenticated && user ? (
             <div className="hidden items-center gap-2 md:flex">
               <Link href="/dashboard">
@@ -130,7 +151,7 @@ export function SiteHeader() {
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
             aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileNavOpen}
-            className={cn("inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]", isAuthenticated ? 'min-[1380px]:hidden' : 'min-[1130px]:hidden')}
+            className={cn("inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]", drawerBreakpoint)}
           >
             {mobileNavOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -144,7 +165,7 @@ export function SiteHeader() {
       {/* Mobile Slide-Out Navigation Drawer */}
       {mobileNavOpen ? (
         <div
-          className={cn("fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto border-t border-[var(--border)] bg-[var(--card)] p-4", isAuthenticated ? 'min-[1380px]:hidden' : 'min-[1130px]:hidden')}
+          className={cn("fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto border-t border-[var(--border)] bg-[var(--card)] p-4", drawerBreakpoint)}
           role="dialog"
           aria-label="Mobile navigation drawer"
         >

@@ -60,7 +60,12 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   const port = config.get<number>('API_PORT') ?? 4000;
-  await app.listen(port);
+  // Keep password-free development sessions on the local machine.
+  if (process.env.NODE_ENV === 'development' && process.env.ADMIN_AUTH_ENABLED === 'false') {
+    await app.listen(port, '127.0.0.1');
+  } else {
+    await app.listen(port);
+  }
   logger.log(`PrepForge API listening on http://localhost:${port}/api/v1`);
   logger.log(`Swagger docs available at http://localhost:${port}/api/docs`);
 }

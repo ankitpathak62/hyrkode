@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   BUSINESS_MODEL_OPTIONS,
   COMPANY_CATEGORY_DEFINITIONS,
@@ -812,6 +812,13 @@ export class CompaniesService {
     const existing = await this.prisma.company.findUnique({ where: { slug } });
     if (!existing) {
       throw new NotFoundException(`Company "${slug}" not found`);
+    }
+
+    const linkedJob = await this.prisma.jobListing.findFirst({
+      where: { companyId: existing.id }, select: { id: true },
+    });
+    if (linkedJob) {
+      throw new ConflictException('This company has job listings. Unpublish the company to keep its job history.');
     }
 
     const linkedQuestions = await this.prisma.question.findMany({

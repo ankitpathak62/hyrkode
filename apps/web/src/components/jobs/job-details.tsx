@@ -66,7 +66,7 @@ export function DetailPanel({ job, rows, saved, applied, reported, select, save,
       <Logo company={job.company} />
       <div className="jp-identity">
         <h2>{job.title} <a href={jobUrl(job.id)} target="_blank" rel="noopener noreferrer" aria-label="Open job in new tab"><ExternalLink /></a></h2>
-        <p>{job.company.name}</p>
+        <p>{job.company.name}{job.sample && <small className="job-sample"> · Sample job</small>}</p>
       </div>
       <SaveButton job={job} saved={saved} save={save} />
       <button className="job-icon" aria-label="Share job" onClick={share}><Share2 /></button>

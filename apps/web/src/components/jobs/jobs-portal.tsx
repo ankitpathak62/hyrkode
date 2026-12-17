@@ -89,7 +89,8 @@ export function JobsPortal() {
   const current = id && chosen?.id === id ? chosen : visible[0];
   const selection = current?.id;
   const sample = rows.some(row => row.sample);
-  const shareUrl = selection ? window.location.origin + jobUrl(selection) : '';
+  const shareUrl = selection && typeof window !== 'undefined' ? window.location.origin + jobUrl(selection) : '';
+  const mixedData = sample && rows.some(row => !row.sample);
   const select = (job: string) => change({ job });
   const close = () => { setDialog(null); setReason(''); action.reset(); };
   const action = useMutation({
@@ -177,7 +178,7 @@ export function JobsPortal() {
                   <h3><button className="jp-pick" aria-pressed={current?.id === job.id} onClick={() => select(job.id)}>{job.title}</button>{' '}
                     <a href={jobUrl(job.id)} aria-label={'Open ' + job.title + ' in new tab'} target="_blank" rel="noopener noreferrer"><ExternalLink /></a>
                   </h3>
-                  <p>{job.company.name}{job.company.slug === 'indeed' && job.sample && <small>Sample</small>}</p>
+                  <p>{job.company.name}{job.sample && (job.company.slug === 'indeed' || mixedData) && <small>Sample</small>}</p>
                   <Meta job={job} />
                   <Tags values={job.skills.slice(0, 4)} />
                 </div>
