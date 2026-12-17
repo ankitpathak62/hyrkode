@@ -4,19 +4,7 @@ import type { CodeLanguageConfigDto, CodeLanguageKey } from '@hyrkode/shared';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-
-const LANGUAGE_BADGES: Record<CodeLanguageKey, string> = {
-  c: 'C',
-  cpp: 'C++',
-  java: 'JV',
-  python: 'PY',
-  javascript: 'JS',
-  typescript: 'TS',
-  csharp: 'C#',
-  go: 'GO',
-  php: 'PHP',
-  rust: 'RS',
-};
+import { LanguageLogo } from './language-logo';
 
 interface LanguageSelectorProps {
   languages: CodeLanguageConfigDto[];
@@ -91,9 +79,7 @@ export function LanguageSelector({
         className="inline-flex h-9 min-w-[165px] max-w-[260px] items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--primary)]/50 focus-visible:outline-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex h-5 min-w-[24px] shrink-0 items-center justify-center rounded bg-blue-50 px-1 font-mono text-[10px] font-bold text-[var(--primary)] dark:bg-blue-950/60">
-            {selected ? LANGUAGE_BADGES[selected.key] : 'CODE'}
-          </span>
+          <LanguageLogo language={selected?.key ?? value} size="sm" />
           <span className="truncate font-semibold">
             {selected?.displayName ?? value}
           </span>
@@ -132,7 +118,7 @@ export function LanguageSelector({
               if (target) handleSelect(target);
             }
           }}
-          className="absolute right-0 z-50 mt-1.5 w-72 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 shadow-xl sm:w-80"
+          className="absolute right-0 z-50 mt-1.5 w-72 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg sm:w-80"
         >
           <div className="relative mb-2">
             <Search
@@ -182,9 +168,7 @@ export function LanguageSelector({
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded border border-[var(--border)] bg-[var(--background)] font-mono text-[10px] font-bold">
-                        {LANGUAGE_BADGES[item.key]}
-                      </span>
+                      <LanguageLogo language={item.key} size="md" />
                       <div className="min-w-0">
                         <div className="truncate font-semibold">
                           {item.displayName}

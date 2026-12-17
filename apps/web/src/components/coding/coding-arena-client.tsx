@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Code2, Cpu, Play } from 'lucide-react';
 import Link from 'next/link';
 import { PracticeQuestionCard } from '@/components/practice/question-card';
+import { LanguageLogo } from './language-logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -79,9 +80,10 @@ export function CodingArenaClient() {
               <Badge
                 key={lang.key}
                 variant={lang.isEnabled ? 'outline' : 'warning'}
-                className="font-mono text-[11px]"
+                className="gap-1.5 py-1 font-mono text-[11px]"
               >
-                {lang.displayName} · {lang.compilerVersion}
+                <LanguageLogo language={lang.key} size="xs" />
+                <span>{lang.displayName} · {lang.compilerVersion}</span>
               </Badge>
             ))}
           </div>
