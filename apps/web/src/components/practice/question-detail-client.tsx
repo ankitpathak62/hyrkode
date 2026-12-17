@@ -10,8 +10,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   AlertCircle,
-  ArrowLeft,
-  Bookmark,
   CheckCircle2,
   Code2,
   Database,
@@ -23,13 +21,12 @@ import { LoginRequiredModal } from '@/components/auth/login-required-modal';
 import { QuestionMetrics } from './question-metrics';
 import { useSolveTime } from './use-solve-time';
 import { CodingProblem } from './coding-problem';
-import { CodingWorkspace } from '@/components/coding/coding-workspace';
+import { QuestionWorkspace } from './question-workspace';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Textarea } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/use-auth';
 import { apiFetch } from '@/lib/api-client';
 import { clearGuestDraft, restoreGuestDraft, saveGuestDraft } from '@/lib/guest-draft';
@@ -57,7 +54,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
   const solveTime = useSolveTime(question?.slug);
 
   useEffect(() => {
-    if (!question) return;
+    if (!question || question.format === QuestionFormat.CODING) return;
     if (question.lastAttempt?.selectedAnswer) {
       setSelectedOption(String(question.lastAttempt.selectedAnswer));
     }
@@ -194,7 +191,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
 
   const activeExplanation = submissionResult?.explanation ?? question.explanation;
 
-  const ProblemPanel = isCoding ? <CodingProblem question={question} explanation={activeExplanation} /> : (
+  const ProblemPanel = isCoding ? <CodingProblem question={question} /> : (
     <Card className="h-full">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -217,6 +214,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
           <QuestionMetrics question={question} />
         </div>
         <CardTitle className="mt-2 text-xl">{question.serialNumber != null ? `${question.serialNumber}. ` : ''}{question.title}</CardTitle>
+        <p className="text-xs text-[var(--muted-foreground)]">{[...new Set([question.sourceName, question.attributionText])].filter(Boolean).join(' · ')}</p>
       </CardHeader>
 
       <CardContent className="space-y-4">
@@ -312,9 +310,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
     </Card>
   );
 
-  const InteractionPanel = isCoding ? (
-    <CodingWorkspace question={question} slug={slug} solveTime={solveTime} />
-  ) : (
+  const InteractionPanel = isCoding ? null : (
     <Card className="h-full">
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
@@ -592,57 +588,19 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/practice"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Practice Questions</span>
-        </Link>
-
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={bookmarkMutation.isPending}
-          onClick={() => bookmarkMutation.mutate()}
-        >
-          <Bookmark
-            className="h-4 w-4"
-            fill={question.isBookmarked ? 'currentColor' : 'none'}
-            aria-hidden="true"
-          />
-          <span>{question.isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-        </Button>
-      </div>
-
-      {/* Mobile Tabbed View for Problem vs Solution Workspace */}
-      <div className="lg:hidden">
-        <Tabs defaultValue="problem">
-          <TabsList className="w-full">
-            <TabsTrigger value="problem">Problem</TabsTrigger>
-            <TabsTrigger value="workspace">
-              {isChoice ? 'Answer' : isSql ? 'SQL' : 'Code'}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="problem">{ProblemPanel}</TabsContent>
-          <TabsContent value="workspace">{InteractionPanel}</TabsContent>
-        </Tabs>
-      </div>
-
-      {/* Desktop Split-Pane View */}
-      <div className="hidden gap-5 lg:grid lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-6">{ProblemPanel}</div>
-        <div className="min-w-0 lg:col-span-6">{InteractionPanel}</div>
-      </div>
-
-      {/* Login Required Modal for guest execution attempts */}
+    <QuestionWorkspace
+      question={question}
+      problem={ProblemPanel}
+      answer={InteractionPanel}
+      solveTime={solveTime}
+      bookmarkPending={bookmarkMutation.isPending}
+      onBookmark={() => bookmarkMutation.mutate()}
+    >
       <LoginRequiredModal
         open={loginModalOpen}
         onClose={() => setLoginModalOpen(false)}
         returnTo={pathname}
       />
-    </div>
+    </QuestionWorkspace>
   );
 }

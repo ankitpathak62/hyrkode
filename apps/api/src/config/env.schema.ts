@@ -16,6 +16,13 @@ export const EnvSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === 'true'),
+  INTERVIEW_API_KEY: z.string().trim().default(''),
+  INTERVIEW_MODEL: z.string().trim().min(1).max(150).default('openrouter/free'),
+  INTERVIEW_API_URL: z.string().url().refine(value => {
+    if (!URL.canParse(value)) return false;
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash;
+  }, 'Use an HTTPS chat endpoint without embedded credentials').default('https://openrouter.ai/api/v1/chat/completions'),
   AI_SERVICE_URL: z.string().url().default('http://localhost:8000'),
   JUDGE0_URL: z.string().url().default('http://localhost:2358'),
   JUDGE0_AUTH_TOKEN: z.string().optional().default(''),

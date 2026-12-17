@@ -58,6 +58,7 @@ function QuestionsManagerInner() {
   const searchParams = useSearchParams();
   const urlStatus = searchParams.get('status') ?? 'all';
   const urlFormat = searchParams.get('format') ?? 'all';
+  const source = searchParams.get('source');
   const urlCompany = searchParams.get('company') ?? 'all';
   const urlDifficulty = searchParams.get('difficulty') ?? 'all';
 
@@ -80,7 +81,7 @@ function QuestionsManagerInner() {
     setCompanyFilter(urlCompany);
     setDifficultyFilter(urlDifficulty);
     setPage(1);
-  }, [urlCompany, urlDifficulty]);
+  }, [urlCompany, urlDifficulty, source]);
 
   useEffect(() => {
     setStatusFilter(urlStatus);
@@ -111,6 +112,7 @@ function QuestionsManagerInner() {
   });
 
   const params = new URLSearchParams();
+  if (source) params.set('source', source);
   if (debouncedQ) params.set('q', debouncedQ);
   if (companyFilter !== 'all') params.set('company', companyFilter);
   if (topicFilter !== 'all') params.set('topic', topicFilter);
@@ -225,6 +227,9 @@ function QuestionsManagerInner() {
         ['Drafts', stats?.draftQuestions, 'FileEdit', '/admin/questions?status=DRAFT'],
         ['Pending review', stats?.pendingReview, 'Clock', '/admin/questions?status=PENDING_REVIEW'],
       ]} />
+      {source && <Card className="p-4 text-sm">
+        Reviewing source <strong>{source === '__unnamed' ? 'Unspecified' : source}</strong> · <Link className="underline" href="/admin/settings">All sources</Link>
+      </Card>}
       <Card className="space-y-3 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-md">

@@ -566,8 +566,11 @@ export class CompaniesService {
             verificationStatus: 'VERIFIED',
             companySlugs: { has: slug },
           },
-          include: {
-            topic: true,
+          select: {
+            id: true, serialNumber: true, slug: true, title: true, shortPreview: true,
+            format: true, difficulty: true, categorySlug: true, companySlugs: true,
+            tags: true, acceptanceRate: true, solveCount: true, averageSolveSec: true, isDailyChallenge: true,
+            topic: { select: { name: true, slug: true } },
             topics: { select: { topic: { select: { name: true, slug: true } } } },
           },
           orderBy: [{ serialNumber: 'asc' }, { solveCount: 'desc' }],

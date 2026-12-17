@@ -2,11 +2,12 @@
 
 import type { DashboardOverview, LeaderboardResponseDto } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
-import Image from 'next/image';
+import { InterviewBot } from '@/components/interview/bot';
 import Link from 'next/link';
 import {
   AlertCircle,
   ArrowRight,
+  Bot,
   Briefcase,
   Building2,
   CheckCircle2,
@@ -50,6 +51,13 @@ const FEATURE_CARDS = [
     cta: 'Start Coding',
     href: '/coding',
     icon: Code2,
+  },
+  {
+    title: 'AI Interview',
+    description: 'Practise résumé questions with Mira in Hindi or English, by voice or text.',
+    cta: 'Meet Mira',
+    href: '/ai-interview',
+    icon: Bot,
   },
   {
     title: 'Mock Tests',
@@ -153,23 +161,22 @@ export function HomeExperience() {
           <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2.5 text-xs">
               <span className="font-mono font-medium text-[var(--text-primary)]">
-                hyrkode://arena
+                hyrkode://interview
               </span>
               <span className="text-[var(--text-secondary)]">
-                10 Languages · Real Test Cases
+                Hindi · English
               </span>
             </div>
 
-            <div className="relative aspect-[16/10] w-full bg-[#F8FAFC]">
-              <Image
-                src="/images/hero-coder.jpg"
-                alt="Developer preparing for technical placement assessments on a laptop"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover object-center"
-              />
-            </div>
+            <Link href="/ai-interview" className="group flex min-h-64 items-center overflow-hidden bg-[radial-gradient(ellipse_at_25%_50%,#284daa,#09162f_80%)] px-5 py-7 text-white sm:min-h-80">
+              <div className="w-[46%] shrink-0"><InterviewBot state="Ready" /></div>
+              <div className="space-y-3">
+                <div className="text-xs font-semibold tracking-wide text-teal-200">INTERVIEW STUDIO</div>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Meet Mira</h2>
+                <p className="text-sm leading-relaxed text-blue-100">Practise answering questions about your projects out loud.</p>
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-teal-200 group-hover:underline">Start interview <ArrowRight size={16} /></span>
+              </div>
+            </Link>
 
             {/* Live Catalog Metrics Bar */}
             <div className="grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] bg-[var(--surface)]">
@@ -291,7 +298,7 @@ export function HomeExperience() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURE_CARDS.map((card) => {
             const Icon = card.icon;
             return (

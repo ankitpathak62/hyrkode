@@ -3,7 +3,7 @@
 import type { AdminJob, ListingStatus } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  BriefcaseBusiness, Flag, Layers, FileUp, ListFilter, Play, Plus, Users, CircleHelp,
+  BriefcaseBusiness, Flag, Layers, FileUp, ListFilter, Play, Plus, Users, CircleHelp, ExternalLink,
 } from 'lucide-react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { useEffect, useState } from 'react';
@@ -32,7 +32,7 @@ function Stats({ jobs, ready, show }: { jobs: AdminJob[]; ready: boolean; show: 
     { key: 'active', name: 'Active Jobs', icon: Play, rows: jobs.filter(row => row.status === 'ACTIVE') },
     { key: 'reported', name: 'Reported Jobs', icon: Flag, rows: jobs.filter(row => row.reports > 0) },
     { key: 'applications', name: 'Applications', icon: Users, rows: [], total: jobs.reduce((sum, row) => sum + row.applications, 0) },
-    { key: 'indeed', name: 'From Indeed', icon: null, rows: jobs.filter(j => j.indeedUrl) },
+    { key: 'indeed', name: 'From Indeed', icon: ExternalLink, rows: jobs.filter(j => j.indeedUrl) },
     { key: 'internal', name: 'Internal Jobs', icon: Layers, rows: jobs.filter(j => !j.indeedUrl && !j.sample) },
   ] as const;
   return <section className="jm-stats" aria-label="Job statistics">
@@ -40,7 +40,7 @@ function Stats({ jobs, ready, show }: { jobs: AdminJob[]; ready: boolean; show: 
       const Icon = card.icon;
       const total = 'total' in card ? card.total : card.rows.length;
       return <button key={card.key} className={'job-panel jm-stat jm-' + card.key} onClick={() => show(card.key)}>
-        {Icon ? <span><Icon /></span> : <i className="jm-wordmark" />}
+        <span><Icon /></span>
         <div>{card.name}<strong>{ready ? total.toLocaleString() : '–'}</strong></div>
         {ready && card.rows.length > 0 && <Trend jobs={card.rows} />}
       </button>;

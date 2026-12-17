@@ -201,7 +201,15 @@ describe('Company Preparation Views', () => {
     });
   });
 
-  it('renders official company logo with object-contain and falls back cleanly after retry failure', () => {
+  it('shows initials until a logo has been approved', () => {
+    vi.stubEnv('NEXT_PUBLIC_APPROVED_LOGOS', '');
+    render(<CompanyBadge name="TCS" logoUrl="/logos/companies/tcs.svg" />);
+    expect(screen.queryByRole('img', { name: 'TCS logo' })).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
+  it('renders approved company logo with object-contain and falls back cleanly after retry failure', () => {
+    vi.stubEnv('NEXT_PUBLIC_APPROVED_LOGOS', 'tcs');
     render(
       <CompanyBadge
         name="TCS"
@@ -226,6 +234,7 @@ describe('Company Preparation Views', () => {
     fireEvent.error(screen.getByRole('img', { name: 'TCS logo' }));
     expect(screen.queryByRole('img', { name: 'TCS logo' })).toBeNull();
     expect(screen.getByLabelText('TCS badge')).toHaveTextContent('T');
+    vi.unstubAllEnvs();
   });
 
   it('displays 160-directory metrics, multi-filter dropdowns, removable chips, and Clear All', async () => {

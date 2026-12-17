@@ -19,9 +19,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/input';
 import { apiFetch } from '@/lib/api-client';
 
-const SAMPLE_CSV = `title,statement,format,difficulty,categorySlug,companies,topics,tags,options,correctAnswer,explanation,status,sourceName,sourceType
-"Binary Tree Level Order Traversal","Given the root of a binary tree, return the level order traversal of its nodes' values.","CODING","INTERMEDIATE","dsa","Google;Amazon;Microsoft","Trees","Frequently Asked;Placement Preparation","","","Use BFS with a queue to process level by level in O(n) time.","DRAFT","Hyrkode Editorial","ADMIN_CREATED"
-"HTTP Idempotent Methods","Which HTTP method is defined as safe and idempotent by RFC 9110?","MCQ","BEGINNER","cs-fundamentals","TCS;Infosys","Computer Networks","Important for Freshers","A:POST|B:GET|C:CONNECT|D:PATCH","B","GET requests are both safe and idempotent.","VERIFIED","Hyrkode Editorial","ADMIN_CREATED"`;
+const SAMPLE_CSV = `title,statement,format,difficulty,categorySlug,companies,topics,tags,options,correctAnswer,explanation,status,sourceName,sourceType,sourceUrl,attributionText
+"Binary Tree Level Order Traversal","Given the root of a binary tree, return the level order traversal of its nodes' values.","CODING","INTERMEDIATE","dsa","Google;Amazon;Microsoft","Trees","Frequently Asked;Placement Preparation","","","Use BFS with a queue to process level by level in O(n) time.","DRAFT","Hyrkode Editorial","ADMIN_CREATED","",""
+"HTTP Idempotent Methods","Which HTTP method is defined as safe and idempotent by RFC 9110?","MCQ","BEGINNER","cs-fundamentals","TCS;Infosys","Computer Networks","Important for Freshers","A:POST|B:GET|C:CONNECT|D:PATCH","B","GET requests are both safe and idempotent.","DRAFT","Hyrkode Editorial","ADMIN_CREATED","",""`;
 
 const SAMPLE_JSON = JSON.stringify(
   [
@@ -35,8 +35,10 @@ const SAMPLE_JSON = JSON.stringify(
       topics: ['Searching & Sorting'],
       tags: ['Frequently Asked', 'Interview Favorite'],
       explanation: 'At each midpoint check which half is sorted and narrow the bounds.',
-      status: 'VERIFIED',
+      status: 'DRAFT',
       sourceType: 'ADMIN_CREATED',
+      sourceUrl: '',
+      attributionText: '',
     },
   ],
   null,
@@ -123,6 +125,7 @@ export default function AdminBulkImportPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Templates &amp; file upload</CardTitle>
+            <p className="text-sm text-[var(--pf-quiet)]">Use your own or licensed questions. Include sourceName, sourceUrl and attributionText. Import as DRAFT until you have verified reuse permissions.</p>
           </CardHeader>
           <CardContent className="space-y-4 text-xs">
             <div className="flex flex-wrap gap-2">

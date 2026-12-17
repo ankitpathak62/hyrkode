@@ -55,7 +55,9 @@ function ProgressRow({ label, percent }: { label: string; percent: number }) {
   );
 }
 
-export function CompanyDetailClient({ slug }: { slug: string }) {
+export function CompanyDetailClient({ slug, prep }: { slug: string; prep?: string }) {
+  const [limit, setLimit] = useState(20);
+  const [coding, setCoding] = useState(prep === 'coding');
   const [questionTopicFilter, setQuestionTopicFilter] = useState('all');
   const [questionDiffFilter, setQuestionDiffFilter] = useState('all');
   const [questionRoleFilter, setQuestionRoleFilter] = useState('all');
@@ -106,6 +108,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
   ).sort();
 
   const filteredQuestions = company.questions.filter((q) => {
+    if (coding && q.format !== 'CODING') return false;
     if (questionTopicFilter !== 'all' && q.topicName !== questionTopicFilter &&
         !q.topics?.some(t => t.name === questionTopicFilter)) return false;
     if (questionDiffFilter !== 'all' && q.difficulty !== questionDiffFilter) return false;
@@ -131,7 +134,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/companies"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
@@ -139,6 +142,11 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to All Companies</span>
         </Link>
+        <div className="flex flex-wrap gap-3 text-sm font-semibold text-[var(--primary)]">
+          <a href="#questions">{coding ? 'Coding problems' : 'Practice questions'} ({filteredQuestions.length})</a>
+          <a href="#mock-tests" className={prep === 'mock-tests' ? 'underline underline-offset-4' : ''}>Mock tests ({company.mockTests.length})</a>
+          <Link href={'/ai-interview?' + new URLSearchParams({ company: company.name, role: activeRoadmapRole })}>Mock interview ↗</Link>
+        </div>
       </div>
 
       {/* Main Content + Right-Side Preparation Progress */}
@@ -431,7 +439,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                           </Badge>
                         ))}
                       </div>
-                      <Link href={`/practice?category=${mod.practiceCategorySlug}`} className="block">
+                      <Link href={`/practice?category=${mod.practiceCategorySlug}&companies=${slug}`} className="block">
                         <Button size="sm" variant="outline" className="w-full justify-between">
                           <span>Start Practicing</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -445,15 +453,16 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
           </Card>
 
           {/* 5. Previous Year & Company Questions */}
-          <Card>
+          <Card id="questions" className="scroll-mt-20">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle className="text-lg">Company-Specific Questions</CardTitle>
                   <p className="text-xs text-[var(--muted-foreground)]">
-                    Distinguishes verified practice problems from candidate-reported items.
+                    Practice for {company.name} using the filters below.
                   </p>
                 </div>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={coding} onChange={e => {setCoding(e.target.checked); setLimit(20);}} />Coding only</label>
                 <Badge variant="outline">{filteredQuestions.length} Questions</Badge>
               </div>
 
@@ -461,7 +470,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                 <select
                   aria-label="Filter company questions by topic"
                   value={questionTopicFilter}
-                  onChange={(e) => setQuestionTopicFilter(e.target.value)}
+                  onChange={(e) => { setQuestionTopicFilter(e.target.value); setLimit(20); }}
                   className="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs"
                 >
                   <option value="all">All Topics</option>
@@ -475,7 +484,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                 <select
                   aria-label="Filter company questions by difficulty"
                   value={questionDiffFilter}
-                  onChange={(e) => setQuestionDiffFilter(e.target.value)}
+                  onChange={(e) => { setQuestionDiffFilter(e.target.value); setLimit(20); }}
                   className="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs"
                 >
                   <option value="all">All Difficulties</option>
@@ -487,7 +496,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                 <select
                   aria-label="Filter company questions by skill or tag"
                   value={questionRoleFilter}
-                  onChange={(e) => setQuestionRoleFilter(e.target.value)}
+                  onChange={(e) => { setQuestionRoleFilter(e.target.value); setLimit(20); }}
                   className="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs"
                 >
                   <option value="all">All Tags / Skills</option>
@@ -506,8 +515,8 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                   No matching questions for the selected filters.
                 </p>
               ) : (
-                filteredQuestions.map((q) => (
-                  <Link
+                filteredQuestions.slice(0, limit).map((q) => (
+                  <Link prefetch={false}
                     key={q.id}
                     href={`/practice/${q.slug}`}
                     className="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)]/50 p-3.5 transition hover:border-[var(--primary)] sm:flex-row sm:items-center sm:justify-between"
@@ -541,11 +550,12 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                   </Link>
                 ))
               )}
+              {filteredQuestions.length > limit && <Button variant="outline" className="w-full" onClick={() => setLimit(n => n + 20)}>Show more questions</Button>}
             </CardContent>
           </Card>
 
           {/* 6. Company Mock Tests */}
-          <Card>
+          <Card id="mock-tests" className="scroll-mt-20">
             <CardHeader>
               <CardTitle className="text-lg">{company.name} Mock Tests</CardTitle>
               <p className="text-xs text-[var(--muted-foreground)]">
@@ -555,7 +565,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
             <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {company.mockTests.length === 0 ? (
                 <p className="col-span-full text-xs text-[var(--muted-foreground)]">
-                  Mock tests for {company.name} can be configured in the Admin Panel or practiced via the general Mock Tests catalog.
+                  No published tests for {company.name} yet. <Link className="underline" href="/mock-tests">Browse general mock tests</Link>
                 </p>
               ) : (
                 company.mockTests.map((mt) => (
@@ -834,7 +844,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                   href={
                     company.preparationProgress.nextRecommendedSlug
                       ? `/practice/${company.preparationProgress.nextRecommendedSlug}`
-                      : `/practice`
+                      : `/practice?companies=${slug}`
                   }
                   className="block pt-1"
                 >

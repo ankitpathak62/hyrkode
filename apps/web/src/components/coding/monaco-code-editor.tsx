@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
@@ -39,6 +40,12 @@ export function MonacoCodeEditor({
     return () => observer.disconnect();
   }, []);
 
+  // Monaco edits its own model before React receives the event. Commit the
+  // matching controlled value before another keystroke or resize can arrive.
+  const commitEdit = useCallback((next?: string) => {
+    flushSync(() => onChange(next ?? ''));
+  }, [onChange]);
+
   const isJsDomTest =
     typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
 
@@ -58,17 +65,20 @@ export function MonacoCodeEditor({
   return (
     <div
       className="overflow-hidden rounded-xl border border-[var(--border)]"
+      style={{ height }}
       data-monaco-language={language}
     >
       <MonacoEditor
-        height={height}
+        height="100%"
         language={language}
         theme={isDark ? 'vs-dark' : 'vs'}
         value={value}
-        onChange={(next) => onChange(next ?? '')}
+        onChange={commitEdit}
         options={{
           minimap: { enabled: false },
-          fontSize: 13,
+          fontSize: height === '100%' ? 15 : 13,
+          lineNumbersMinChars: 3,
+          ariaLabel: 'Solution code editor',
           lineNumbers: 'on',
           scrollBeyondLastLine: false,
           automaticLayout: true,

@@ -147,7 +147,6 @@ export function JobsPortal() {
       <a className="jp-stat" href={indeedSearch(q, where)} target="_blank" rel="noopener noreferrer">
         <Zap /><div><b>Indeed</b>External search</div>
       </a>
-      <a className="jp-indeed" aria-label="Find jobs on Indeed (opens in new tab)" href={indeedSearch(q, where)} target="_blank" rel="noopener noreferrer" />
       <div className="jp-art" aria-hidden="true" />
     </section>
     <JobSearch state={state} rows={rows} key={searchKey} />

@@ -50,6 +50,8 @@ export function DetailPanel({ job, rows, saved, applied, reported, select, save,
   job: JobSummary; rows: JobSummary[]; saved: boolean; applied: boolean; reported: boolean;
   select: (id: string) => void; save: () => void; share: () => void; apply: () => void; report: () => void; close: () => void;
 }) {
+  const hub = '/companies/' + encodeURIComponent(job.company.slug);
+  const interview = '/ai-interview?' + new URLSearchParams({ company: job.company.name, role: job.title });
   const [tab, setTab] = useState(0);
   const query = useQuery({
     queryKey: ['job-details', job.id],
@@ -86,16 +88,17 @@ export function DetailPanel({ job, rows, saved, applied, reported, select, save,
       {tab === 1 && details && <div className="jp-description">
         <h3>{details.company.name}</h3><p>{details.company.overview}</p>
         <h3>Work mode</h3><p>{job.mode} · {job.location}</p>
-        <Link href={'/companies/' + job.company.slug}>Open company preparation <ArrowUpRight size={16} /></Link>
+        <Link href={hub}>Open company preparation <ArrowUpRight size={16} /></Link>
       </div>}
       {tab === 2 && <div className="jp-description">
         <h3>Prepare for {job.company.name}</h3>
-        <p>Review these skills for the {job.title} role.</p>
         <Tags values={job.skills} />
-        <Link href={'/companies/' + job.company.slug}>Explore company questions and interview experiences <ArrowUpRight size={16} /></Link>
-        <Link href="/practice">Practice interview questions <ArrowUpRight size={16} /></Link>
-        <Link href="/coding">Solve coding problems <ArrowUpRight size={16} /></Link>
-        <Link href="/mock-tests">Take a mock test <ArrowUpRight size={16} /></Link>
+        <div className="jp-prep-links">
+          <Link href={hub + '?prep=questions'}>Practice interview questions <ArrowUpRight size={16} /></Link>
+          <Link href={hub + '?prep=coding'}>Solve coding problems <ArrowUpRight size={16} /></Link>
+          <Link href={hub + '?prep=mock-tests'}>Take a mock test <ArrowUpRight size={16} /></Link>
+          <Link href={interview}>Mock interview for this role <ArrowUpRight size={16} /></Link>
+        </div>
       </div>}
       {tab === 3 && (similar.length ? similar.map(({ row }) =>
         <button key={row.id} className="jp-related" onClick={() => select(row.id)}>

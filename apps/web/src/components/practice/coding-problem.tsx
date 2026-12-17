@@ -5,13 +5,10 @@ import { Building2, ChevronDown, CircleCheck, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { QuestionMetrics } from './question-metrics';
 import { DIFFICULTY_LABELS } from './practice-constants';
 import './coding-problem.css';
 
-export function CodingProblem({ question: q, explanation }: {
-  question: PracticeQuestionDetail; explanation?: string | null;
-}) {
+export function CodingProblem({ question: q }: { question: PracticeQuestionDetail }) {
   const topics = useRef<HTMLDetailsElement>(null);
   const companies = useRef<HTMLDetailsElement>(null);
   const show = (el: HTMLDetailsElement | null) => {
@@ -41,7 +38,7 @@ export function CodingProblem({ question: q, explanation }: {
       {q.userStatus === 'SOLVED' && <Badge variant="success"><CircleCheck />Solved</Badge>}
       {q.sourceName && <span className="problem-source">{q.sourceName}</span>}
     </div>
-    <QuestionMetrics question={q} />
+    {q.attributionText && q.attributionText !== q.sourceName && <p className="text-xs text-[var(--muted-foreground)]">{q.attributionText}</p>}
     <div className="problem-text">
       {problem?.split('\n').filter(Boolean).map((line, i) =>
         <p key={i}>{line.split('`').map((part, k) => k % 2 ? <code key={k}>{part}</code> : part)}</p>)}
@@ -75,10 +72,6 @@ export function CodingProblem({ question: q, explanation }: {
       <summary>Input &amp; output format<ChevronDown /></summary>
       {q.inputFormat && <p>{q.inputFormat}</p>}
       {q.outputFormat && <p>{q.outputFormat}</p>}
-    </details>}
-    {explanation && <details open>
-      <summary>Editorial &amp; Explanation<ChevronDown /></summary>
-      <p>{explanation}</p>
     </details>}
   </article>;
 }

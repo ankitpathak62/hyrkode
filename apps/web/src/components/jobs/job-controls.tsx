@@ -30,11 +30,8 @@ export function useJobParams() {
 export type JobParams = ReturnType<typeof useJobParams>;
 
 export function Logo({ company }: { company: ListingCompany }) {
-  return <span className={'job-logo job-logo-' + company.slug}>
-    {company.slug === 'google' ? <span role="img" aria-label="Google logo" className="job-g" /> :
-      company.slug === 'microsoft' ? <span role="img" aria-label="Microsoft logo" className="job-ms" /> :
-      company.slug === 'amazon' ? <span role="img" aria-label="Amazon logo" className="job-am">a</span> :
-      <CompanyBadge name={company.name} logoUrl={company.logoUrl} className="h-full w-full border-0 p-0 shadow-none" />}
+  return <span className="job-logo">
+    <CompanyBadge name={company.name} logoUrl={company.logoUrl} className="h-full w-full border-0 p-0 shadow-none" />
   </span>;
 }
 

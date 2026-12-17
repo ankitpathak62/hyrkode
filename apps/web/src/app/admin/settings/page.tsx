@@ -1,6 +1,8 @@
 'use client';
 
 import { Lock, ShieldAlert, ShieldCheck, Server, KeyRound, RefreshCw } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ReviewSettings } from '@/components/admin/review-settings';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminMessage } from '@/components/admin/admin-overview';
 import { useAdminDashboard } from '@/components/admin/use-admin-dashboard';
@@ -8,11 +10,16 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function AdminSettingsPage() {
+  const client = useQueryClient();
   const query = useAdminDashboard();
   const cfg = query.data?.data.config;
 
   return <AdminShell title="Settings & Security" subtitle="Check the current admin access policy and deployment settings."
-    actions={<button className="pf-action" onClick={() => query.refetch()} disabled={query.isFetching}>
+    actions={<button className="pf-action" onClick={() => {
+      void query.refetch();
+      void client.invalidateQueries({ queryKey: ['interview-status'] });
+      void client.invalidateQueries({ queryKey: ['question-sources'] });
+    }} disabled={query.isFetching}>
       <RefreshCw size={16} />Refresh
     </button>}>
     {!cfg || query.isError ? <AdminMessage loading={query.isLoading} error={query.isError} retry={query.refetch} /> :
@@ -43,6 +50,7 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
         </div>
+        <ReviewSettings />
       </div>}
   </AdminShell>;
 }

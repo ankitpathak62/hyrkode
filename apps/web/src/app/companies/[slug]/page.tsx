@@ -19,15 +19,17 @@ export async function generateMetadata({
 }
 
 export default async function CompanyDetailPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ prep?: string }>;
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
 
+  const { prep } = await searchParams;
   return (
     <PublicShell>
-      <CompanyDetailClient slug={slug} />
+      <CompanyDetailClient key={slug + prep} slug={slug} prep={prep} />
     </PublicShell>
   );
 }

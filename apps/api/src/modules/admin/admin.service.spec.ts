@@ -256,5 +256,23 @@ describe('AdminService & AdminAccessGuard', () => {
     expect(preview.validCount).toBe(1);
     expect(preview.invalidCount).toBe(1);
     expect(preview.rows[1]?.errors.join(' ')).toContain('Unknown company');
+    const row = { title: 'Garden area', statement: 'Determine the area of a rectangular garden.',
+      format: 'CODING', companies: [' Google '], topics: [' Arrays '], attributionText: 'Example credit' };
+    const result = await service.importQuestions(
+      { format: 'json', data: [row, row], dryRun: true }, { isDevBypass: true },
+    );
+    expect(result.rows[0]?.normalizedPayload?.attributionText).toBe('Example credit');
+    expect(result.duplicateCount).toBe(1);
+    expect(result.importedCount).toBe(0);
+  });
+
+  it('rejects invalid input before fetching or writing questions', async () => {
+    const service = new AdminService({} as PrismaService);
+    for (const data of ['{', '[null]', '[]', '[true]']) {
+      await expect(service.importQuestions({ format: 'json', data }, { isDevBypass: true }))
+        .rejects.toThrow(BadRequestException);
+    }
+    await expect(service.importQuestions({ format: 'csv', data: 'title,topics\n"unfinished' }, { isDevBypass: true }))
+      .rejects.toThrow(BadRequestException);
   });
 });

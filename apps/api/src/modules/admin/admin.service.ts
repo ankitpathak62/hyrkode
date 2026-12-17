@@ -30,6 +30,7 @@ export interface AdminActorContext {
 }
 
 export interface AdminQuestionsQuery {
+  source?: string;
   q?: string;
   company?: string;
   topic?: string;
@@ -214,12 +215,27 @@ export class AdminService {
     };
   }
 
+  async questionSources() {
+    const groups = await this.prisma.question.groupBy({
+      by: ['sourceName'], where: { verificationStatus: 'VERIFIED' },
+      _count: { _all: true, sourceUrl: true, attributionText: true },
+      orderBy: { _count: { id: 'desc' } },
+    });
+    return groups.map(row => ({
+      name: row.sourceName, total: row._count._all,
+      missingUrl: row._count._all - row._count.sourceUrl,
+      missingCredit: row._count._all - row._count.attributionText,
+    }));
+  }
+
   async listQuestions(query: AdminQuestionsQuery) {
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
     const qText = query.q?.trim();
 
     const andFilters: Array<Record<string, unknown>> = [];
+
+    if (query.source) andFilters.push({ sourceName: query.source === '__unnamed' ? null : query.source });
 
     if (qText) {
       const isUuid =
@@ -713,16 +729,20 @@ export class AdminService {
     },
     actor: AdminActorContext,
   ): Promise<BulkImportResponseDto> {
-    const rawRows: Array<Record<string, unknown>> =
-      payload.format === 'csv'
-        ? parseCsvRecords(typeof payload.data === 'string' ? payload.data : '')
-        : Array.isArray(payload.data)
-          ? payload.data
-          : JSON.parse(typeof payload.data === 'string' ? payload.data : '[]');
-
-    if (!Array.isArray(rawRows) || rawRows.length === 0) {
-      throw new BadRequestException('Import file contains zero rows');
+    let rawRows: Array<Record<string, unknown>>;
+    try {
+      rawRows = payload.format === 'csv'
+        ? parseCsvRecords(typeof payload.data === 'string' ? payload.data : '', true)
+        : Array.isArray(payload.data) ? payload.data : JSON.parse(payload.data.replace(/^\uFEFF/, ''));
+    } catch (error) {
+      throw new BadRequestException(payload.format === 'csv' && error instanceof Error
+        ? error.message : 'Invalid JSON. Provide an array of question objects.');
     }
+    if (!Array.isArray(rawRows) || rawRows.length === 0) {
+      throw new BadRequestException('Provide at least one question in a list.');
+    }
+    const invalid = rawRows.findIndex(row => !row || typeof row !== 'object' || Array.isArray(row));
+    if (invalid !== -1) throw new BadRequestException('Expected a question object on row ' + (invalid + 1));
 
     const [companies, topics, existingQuestions] = await Promise.all([
       this.prisma.company.findMany({ select: { slug: true, name: true, aliases: true } }),
@@ -761,7 +781,7 @@ export class AdminService {
       const categorySlug = String(r.categorySlug ?? 'dsa').trim();
 
       const rawCompanies = Array.isArray(r.companies)
-        ? r.companies.map(String)
+        ? r.companies.map(c => String(c).trim()).filter(Boolean)
         : String(r.companies ?? r.companySlugs ?? '')
             .split(/[;|,]/)
             .map((s) => s.trim())
@@ -775,7 +795,7 @@ export class AdminService {
       }
 
       const rawTopics = Array.isArray(r.topics)
-        ? r.topics.map(String)
+        ? r.topics.map(t => String(t).trim()).filter(Boolean)
         : String(r.topics ?? r.topic ?? '')
             .split(/[;|,]/)
             .map((s) => s.trim())
@@ -837,6 +857,7 @@ export class AdminService {
         options: Array.isArray(parsedOptions) ? parsedOptions : undefined,
         correctAnswer: r.correctAnswer ?? undefined,
         explanation: r.explanation ? String(r.explanation) : undefined,
+        attributionText: r.attributionText ? String(r.attributionText) : undefined,
         sourceName: r.sourceName ? String(r.sourceName) : undefined,
         sourceUrl: r.sourceUrl ? String(r.sourceUrl) : undefined,
         sourceType: String(r.sourceType ?? 'ADMIN_CREATED').toUpperCase(),
@@ -858,12 +879,16 @@ export class AdminService {
         try {
           await this.upsertQuestion(null, normalizedPayload, actor);
           importedCount++;
-          if (normalizedPayload.slug) existingSlugs.add(normalizedPayload.slug);
-          existingHashes.add(hash);
         } catch (err) {
           errors.push(err instanceof Error ? err.message : 'Database write failed');
           normalizedPayload = null;
         }
+      }
+
+      // A preview must detect duplicates within the file just like a committed import.
+      if (normalizedPayload) {
+        if (normalizedPayload.slug) existingSlugs.add(normalizedPayload.slug);
+        existingHashes.add(hash);
       }
 
       results.push({

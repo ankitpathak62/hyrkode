@@ -1,9 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  DifficultyLevel,
+  QuestionFormat,
   SUPPORTED_CODE_LANGUAGE_ORDER,
   type CodeLanguageConfigDto,
+  type PracticeQuestionDetail,
 } from '@hyrkode/shared';
+import { QuestionWorkspace } from '@/components/practice/question-workspace';
 import { Providers } from '@/components/providers';
 import { CodingWorkspace } from './coding-workspace';
 
@@ -121,6 +125,51 @@ describe('CodingWorkspace (10 Languages + Guest Execution Gate)', () => {
     pushMock.mockReset();
     apiFetchMock.mockClear();
     sessionStorage.clear();
+  });
+
+  it('keeps one editor and its draft across problem tabs, resize and focus mode', async () => {
+    const question: PracticeQuestionDetail = {
+      id: 'q-1', slug: 'two-sum-indices', format: QuestionFormat.CODING, title: 'Two Sum',
+      categorySlug: 'dsa', topicSlug: 'arrays', topicName: 'Arrays',
+      difficulty: DifficultyLevel.BEGINNER, tags: [], companySlugs: [],
+      statement: 'Problem text', options: null, shortPreview: null, explanation: null,
+      userStatus: 'UNSOLVED', isBookmarked: false, isDailyChallenge: false,
+      averageSolveSec: null, lastAttempt: null,
+      starterCode: { python: '# starter' }, acceptanceRate: null, solveCount: 0,
+      sampleCases: [{ input: 'A', output: 'B' }, { input: 'C', output: 'D' }],
+    };
+    render(
+      <Providers>
+        <QuestionWorkspace question={question} problem={<p>Problem text</p>} answer={null}
+          solveTime={() => 5} bookmarkPending={false} onBookmark={vi.fn()}>
+          {null}
+        </QuestionWorkspace>
+      </Providers>,
+    );
+    await screen.findByText('3.14.0');
+    const editor = screen.getByLabelText('Solution code editor');
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('Code');
+    fireEvent.change(editor, { target: { value: 'print(42)' } });
+    click('Problem');
+    click('Editorial');
+    expect(screen.getByText('Editorial locked')).toBeInTheDocument();
+    click('Description');
+    click('Code');
+    click('Case 2');
+    expect(screen.getByText('D')).toBeInTheDocument();
+    const splitter = screen.getByRole('separator', { name: 'Resize problem panel' });
+    fireEvent.keyDown(splitter, { key: 'ArrowRight' });
+    expect(splitter).toHaveAttribute('aria-valuenow', '48');
+    click('Expand editor');
+    click('Collapse test panel');
+    click('Show test panel');
+    click('Restore split view');
+    expect(screen.getByLabelText('Solution code editor')).toBe(editor);
+    expect(editor).toHaveValue('print(42)');
+    click('Run Code');
+    expect(await screen.findByText('Login Required')).toBeInTheDocument();
+    expect(apiFetchMock.mock.calls.some(([p]) => p === '/code/run')).toBe(false);
   });
 
   it('lists all 10 languages in exact order and preserves code across language switches', async () => {

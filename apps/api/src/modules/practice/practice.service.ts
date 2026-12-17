@@ -366,6 +366,7 @@ export class PracticeService {
     return {
       ...item,
       sourceName: row.sourceName,
+      attributionText: row.attributionText,
       topics: [{ name: row.topic.name, slug: row.topic.slug },
         ...(row.topics ?? []).map(entry => entry.topic).filter(topic => topic.slug !== row.topic.slug)],
       companies: (row.companies ?? []).map(entry => entry.company),

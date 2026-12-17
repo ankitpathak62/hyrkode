@@ -10,34 +10,10 @@ export default function PrivacyPage() {
             <CardTitle className="text-2xl">Privacy Policy</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-[var(--muted-foreground)]">
-            <p>
-              Hyrkode uses secure HTTPs-only cookies for session authentication, hashes
-              passwords with Argon2id, and allows learners to control public vs private
-              profile visibility.
-            </p>
-            <p>
-              This website is 100% free for everyone and will remain free forever.
-            </p>
-            <p>
-              We do not sell your data and we never will. We do not use your data for any
-              purpose other than to provide you with the services you request.
-            </p>
-            <p>
-              We use cookies to provide you with a better experience. By using our website,
-              you agree to our use of cookies.
-            </p>
-            <p>
-              If you have any query about our page you may ask in the post question tab for your query and with in 24 hours you will get your answer.  
-            </p>
-            <p>
-              In case of any query you may also ask in our instagram page @sunfiresensei and we will get back to you as soon as possible.  
-            </p>
-            <p>
-              Note: We do not store any of your personal information. Your data stored as long as you are a user of our website.  
-            </p>
-            <p>
-              
-            </p>
+            <p>Hyrkode uses account details, session cookies and a browser identifier to provide sign-in, saved questions, learning progress and test results. Activity such as submissions and job bookmarks can be saved in the platform database.</p>
+            <p>Interview files are read in your browser. Guided questions and answer checks run there too. If you enable AI, your interview settings, résumé text, submitted answers and previous questions go to our API and the configured provider for each turn. A router may forward these to a model provider. Their processing and retention policies apply.</p>
+            <p>The interview feature keeps no recording or transcript in the Hyrkode database. Hands-free mode submits a transcript on a pause. Browser voice features may send audio or text to a speech service. Use typed answers and mute voice to avoid speech processing. Notes you download stay on your device until you remove them.</p>
+            <p>Remove private contact details, confidential work information and identifiers before starting. Links to external jobs and career sites open services with their own privacy practices.</p>
           </CardContent>
         </Card>
       </section>

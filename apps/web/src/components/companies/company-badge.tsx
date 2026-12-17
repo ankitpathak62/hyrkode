@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { approvedLogo } from '@/lib/approved-logo';
 import { cn } from '@/lib/utils';
 
 type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -37,7 +38,7 @@ export function CompanyBadge({
     setHasFailed(!logoUrl);
   }, [logoUrl]);
 
-  if (src && !hasFailed) {
+  if (src && !hasFailed && logoUrl && approvedLogo(logoUrl) && src.split('?')[0] === logoUrl) {
     return (
       <span
         className={cn(
@@ -67,6 +68,8 @@ export function CompanyBadge({
     );
   }
 
+  const hue = Array.from(name.toLowerCase()).reduce((h, letter) => (h * 31 + letter.charCodeAt(0)) % 360, 0);
+  const color = brandColor || 'hsl(' + hue + ' 65% 50%)';
   const initials = name
     .split(/\s+/)
     .map((part) => part[0] ?? '')
@@ -80,9 +83,10 @@ export function CompanyBadge({
       className={cn(
         'inline-flex shrink-0 items-center justify-center font-bold text-white shadow-sm',
         CONTAINER_SIZES[size],
+        size === 'lg' && 'w-16 text-xl',
         className,
       )}
-      style={{ backgroundColor: brandColor ?? '#2563EB' }}
+      style={{ background: 'linear-gradient(140deg, color-mix(in srgb, ' + color + ' 72%, #172554), color-mix(in srgb, ' + color + ' 40%, #0f172a))' }}
     >
       {initials || name.slice(0, 2).toUpperCase()}
     </span>

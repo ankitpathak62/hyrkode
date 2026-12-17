@@ -12,3 +12,4 @@ export * from './wallet';
 export * from './admin';
 export * from './jobs';
 export * from './csv';
+export * from './interview';

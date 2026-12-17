@@ -1378,6 +1378,7 @@ export function QuestionEditor({
       <Card id="editor-source" className="pf-editor-card">
         <CardHeader>
           <CardTitle className="text-base">Source, attribution &amp; verification</CardTitle>
+          <p className="text-sm text-[var(--muted-foreground)]">Publish only original or permitted material. Include required public credits below and keep evidence of permission in internal notes. Use a draft while checking rights.</p>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>

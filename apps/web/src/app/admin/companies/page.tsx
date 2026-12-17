@@ -615,7 +615,7 @@ function AdminCompanyDirectoryConsole() {
                         <Badge
                           variant={company.logoVerified && company.logoUrl ? 'success' : 'warning'}
                         >
-                          {company.logoVerified && company.logoUrl ? 'Logo Verified' : 'Pending Logo'}
+                          {company.logoVerified && company.logoUrl ? 'File verified' : 'Pending Logo'}
                         </Badge>
                         {company.logoFormat ? (
                           <Badge variant="outline">{company.logoFormat.toUpperCase()}</Badge>

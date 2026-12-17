@@ -57,6 +57,11 @@ export class AdminController {
     return { data };
   }
 
+  @Get('question-sources')
+  async questionSources() {
+    return { data: await this.adminService.questionSources() };
+  }
+
   @Get('questions')
   @ApiOperation({ summary: 'Admin: Paginated & filtered question management list' })
   async listQuestions(
@@ -67,6 +72,7 @@ export class AdminController {
     @Query('format') format?: string,
     @Query('status') status?: string,
     @Query('tag') tag?: string,
+    @Query('source') source?: string,
     @Query('sort') sort?: AdminQuestionsQuery['sort'],
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -79,6 +85,7 @@ export class AdminController {
       format,
       status,
       tag,
+      source,
       sort,
       page: page ? Number(page) : 1,
       limit: limit ? Number(limit) : 20,

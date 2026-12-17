@@ -1,4 +1,3 @@
-import { AppShell } from '@/components/layout/app-shell';
 import { QuestionDetailClient } from '@/components/practice/question-detail-client';
 
 export default async function PracticeQuestionDetailPage({
@@ -8,9 +7,5 @@ export default async function PracticeQuestionDetailPage({
 }) {
   const { slug } = await params;
 
-  return (
-    <AppShell title="Practice Workspace" subtitle="Interactive question solver">
-      <QuestionDetailClient slug={slug} />
-    </AppShell>
-  );
+  return <QuestionDetailClient key={slug} slug={slug} />;
 }

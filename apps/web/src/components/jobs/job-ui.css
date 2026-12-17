@@ -81,23 +81,8 @@
   line-height: 1;
   padding: .06em;
 }
-.job-logo-indeed { width: calc(var(--size) * 1.58); align-self: center; }
 .job-logo > span { max-width: 100%; }
 .job-logo > span[aria-label$="badge"] { font-size: .3em; border-radius: .4em; }
-.job-g {
-  position: relative;
-  border-radius: 50%;
-  width: .68em;
-  height: .68em;
-  background: conic-gradient(from -45deg,#ea4335 25%,#4285f4 25% 51%,#34a853 51% 78%,#fbbc05 78% 91%,#ea4335 91%);
-  clip-path: polygon(0 0,100% 0,100% 1%,56% 42%,100% 42%,100% 100%,0 100%);
-}
-.job-g::before { content: ""; position: absolute; inset: 21%; background: white; border-radius: 50%; }
-.job-g::after { content: ""; position: absolute; top: 42%; left: 51%; width: 50%; height: 20%; background: #4285f4; }
-.job-ms { width: .72em; height: .72em; background: url('/logos/companies/microsoft.svg') left center/auto 100% no-repeat; }
-.job-am { position: relative; color: #121212; font: 800 .97em/.95 Arial,sans-serif; transform: translateY(-.12em); }
-.job-am::before { content: ""; position: absolute; width: 1.38em; height: .66em; border-bottom: .11em solid #ff9900; border-radius: 50%; bottom: -.02em; left: 50%; transform: translateX(-50%) scale(.58) translateY(.26em) rotate(6deg); }
-.job-am::after { content: ""; position: absolute; width: .14em; height: .14em; border-radius: .03em; border-top: .04em solid #ff9900; border-right: .04em solid #ff9900; right: -.15em; bottom: .07em; transform: rotate(10deg); }
 .job-filters { padding: 0 clamp(14px,1.3vw,24px) 14px; font-weight: 570; }
 .job-filter-head { min-height: 57px; border-bottom: 1px solid var(--line); }
 .job-filter-head h2 { font-size: 20px; display: flex; gap: 10px; align-items: center; }
