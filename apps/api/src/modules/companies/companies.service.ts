@@ -570,7 +570,7 @@ export class CompaniesService {
             topic: true,
             topics: { select: { topic: { select: { name: true, slug: true } } } },
           },
-          orderBy: { solveCount: 'desc' },
+          orderBy: [{ serialNumber: 'asc' }, { solveCount: 'desc' }],
         }),
         this.prisma.mockTest.findMany({
           where: { companyId: company.id, isPublished: true },
@@ -595,6 +595,7 @@ export class CompaniesService {
           : 'UNSOLVED';
       return {
         id: q.id,
+        serialNumber: q.serialNumber,
         slug: q.slug,
         title: q.title,
         shortPreview: q.shortPreview,

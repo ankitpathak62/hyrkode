@@ -316,6 +316,7 @@ model QuestionSource {
 
 model Question {
   id                 String             @id @default(uuid()) @db.Uuid
+  serialNumber       Int                @unique @default(autoincrement()) @map("serial_number")
   slug               String             @unique @db.VarChar(140)
   title              String             @db.VarChar(250)
   statement          String             @db.Text

@@ -172,8 +172,10 @@
 .pr-empty h2 { font-size: 16px; font-weight: 600; margin-bottom: 15px; }
 .pr-footer { padding: 18px 0; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; justify-content: center; font-size: 12px; color: var(--pr-dim); }
 .pr-footer nav { display: flex; flex-wrap: wrap; gap: 6px; }
-.pr-footer button { border-radius: 7px; background: var(--pr-control); width: 32px; height: 32px; }
+.pr-footer button { border-radius: 7px; background: var(--pr-control); min-width: 32px; height: 32px; padding: 0 8px; font-weight: 500; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
 .pr-footer button:hover { background: var(--pr-active); color: var(--pr-inverted); }
+.pr-footer button[aria-current="page"] { background: var(--pr-focus); color: #ffffff; font-weight: 700; box-shadow: 0 0 0 1px var(--pr-focus); }
+.dark .pr-footer button[aria-current="page"] { background: var(--pr-focus); color: #090d16; font-weight: 700; box-shadow: 0 0 0 1px var(--pr-focus); }
 .pr-up { position: fixed; z-index: 5; bottom: 30px; right: 22px; width: 42px; height: 42px; border: 1px solid var(--border); display: grid; place-items: center; background: var(--pr-control); box-shadow: 0 2px 10px #0001; border-radius: 50%; }
 .pr-up svg { width: 18px; }
 

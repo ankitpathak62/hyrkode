@@ -33,7 +33,7 @@ export function CodingProblem({ question: q, explanation }: {
     { ref: topics, items: topicTags, label: 'Topic Tags', key: 'topics' },
   ];
   return <article className="coding-problem">
-    <h1>{q.title}</h1>
+    <h1>{q.serialNumber != null ? `${q.serialNumber}. ` : ''}{q.title}</h1>
     <div className="problem-meta">
       <Badge variant={level}>{DIFFICULTY_LABELS[q.difficulty]}</Badge>
       <button onClick={() => show(topics.current)}><Tags />Topics</button>

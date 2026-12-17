@@ -50,7 +50,7 @@ export function PracticeQuestionCard({
                 href={`/practice/${question.slug}`}
                 className="text-base font-semibold text-[var(--foreground)] hover:text-[var(--primary)] hover:underline"
               >
-                {question.title}
+                {question.serialNumber != null ? `${question.serialNumber}. ` : ''}{question.title}
               </Link>
               {question.isDailyChallenge ? (
                 <Badge className="gap-1">

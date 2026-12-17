@@ -6,6 +6,7 @@ import { PracticePageClient } from './practice-page-client';
 const mockQuestions = [
   {
     id: '00000000-0000-0000-0000-000000000001',
+    serialNumber: 1,
     slug: 'two-sum-indices',
     title: 'Two Sum',
     shortPreview: 'Find two distinct array indices.',
@@ -25,6 +26,7 @@ const mockQuestions = [
   },
   {
     id: '00000000-0000-0000-0000-000000000002',
+    serialNumber: 2,
     slug: 'time-and-work-efficiency',
     title: 'Time and Work',
     shortPreview: 'Two-worker aptitude problem.',
@@ -124,12 +126,21 @@ describe('PracticePageClient', () => {
     await screen.findByLabelText('Bookmark Two Sum');
     expect(container.querySelectorAll('[data-slug]')).toHaveLength(1);
     act(() => { enter?.(); enter?.(); });
-    await screen.findByText('Time and Work');
+    await screen.findByText('2. Time and Work');
     expect(container.querySelectorAll('[data-slug]')).toHaveLength(2);
     expect(apiFetchMock.mock.calls.filter(([url]) => url.includes('category=dsa&limit=20&page=2'))).toHaveLength(1);
     expect(container.querySelectorAll('.pr-row[data-slug] .pr-time')[0]).toHaveTextContent('—');
     expect(container.querySelectorAll('.pr-row[data-slug] .pr-rate')[1]).toHaveTextContent('—');
     expect(screen.queryByText(/Load more questions/)).not.toBeInTheDocument();
+
+    const page1Btn = screen.getByRole('button', { name: 'Page 1' });
+    const page2Btn = screen.getByRole('button', { name: 'Page 2' });
+    expect(page1Btn).toHaveAttribute('aria-current', 'page');
+    expect(page2Btn).not.toHaveAttribute('aria-current');
+    fireEvent.click(page2Btn);
+    expect(page2Btn).toHaveAttribute('aria-current', 'page');
+    expect(page1Btn).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('status')).toHaveTextContent('2 of 2 questions · Page 2 of 2');
   });
 
   it('renders categories, filters, progress sidebar, and switches category tabs', async () => {
@@ -140,8 +151,9 @@ describe('PracticePageClient', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getAllByText('Two Sum').length).toBeGreaterThan(0);
-      expect(screen.getByText('Time and Work')).toBeInTheDocument();
+      expect(screen.getAllByText(/Two Sum/).length).toBeGreaterThan(0);
+      expect(screen.getByText('1. Two Sum')).toBeInTheDocument();
+      expect(screen.getByText('2. Time and Work')).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('tab', { name: /Aptitude/i }));

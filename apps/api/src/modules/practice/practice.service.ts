@@ -31,7 +31,7 @@ export interface PracticeQueryParams {
 }
 
 const listFields = {
-  id: true, slug: true, title: true, shortPreview: true, format: true, difficulty: true,
+  id: true, serialNumber: true, slug: true, title: true, shortPreview: true, format: true, difficulty: true,
   categorySlug: true, tags: true, companySlugs: true, acceptanceRate: true,
   solveCount: true, averageSolveSec: true, isDailyChallenge: true,
   topic: { select: { slug: true, name: true } },
@@ -87,6 +87,7 @@ export class PracticeService {
   ): PracticeQuestionItem {
     return {
       id: row.id,
+      serialNumber: row.serialNumber,
       slug: row.slug,
       title: row.title,
       shortPreview: row.shortPreview,
@@ -204,10 +205,14 @@ export class PracticeService {
     };
     const sort = query.sort ?? 'recommended';
     const orderBy: Prisma.QuestionOrderByWithRelationInput[] = [];
-    if (sort === 'recommended') orderBy.push({ isDailyChallenge: 'desc' });
-    if (sort === 'most_solved' || sort === 'recommended') orderBy.push({ solveCount: 'desc' });
-    if (sort === 'difficulty') orderBy.push({ difficulty: 'asc' });
-    orderBy.push({ createdAt: 'desc' }, { id: 'asc' });
+    if (sort === 'recommended') {
+      orderBy.push({ serialNumber: 'asc' }, { id: 'asc' });
+    } else if (sort === 'difficulty') {
+      orderBy.push({ difficulty: 'asc' }, { serialNumber: 'asc' }, { id: 'asc' });
+    } else {
+      if (sort === 'most_solved') orderBy.push({ solveCount: 'desc' });
+      orderBy.push({ createdAt: 'desc' }, { id: 'asc' });
+    }
 
     const [total, totalQuestions] = await Promise.all([
       this.prisma.question.count({ where }),

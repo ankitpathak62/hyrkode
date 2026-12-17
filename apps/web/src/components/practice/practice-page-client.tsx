@@ -50,12 +50,12 @@ function ProblemRow({ question: q, pending, bookmark }: {
   question: PracticeQuestionItem; pending: boolean; bookmark: () => void;
 }) {
   return <div className="pr-row" data-slug={q.slug}>
-    <Link prefetch={false} className="pr-problem" href={'/practice/' + q.slug} title={q.title}>
+    <Link prefetch={false} className="pr-problem" href={'/practice/' + q.slug} title={(q.serialNumber != null ? `${q.serialNumber}. ` : '') + q.title}>
       {q.userStatus === 'SOLVED' ? <Check aria-label="Solved" className="pr-success" />
         : q.userStatus === 'ATTEMPTED' ? <CircleDot aria-label="Attempted" className="pr-attempt" />
         : q.isDailyChallenge ? <CalendarDays className="pr-daily" aria-label="Daily challenge" />
         : <Circle aria-label="Unsolved" className="pr-open" />}
-      <strong>{q.title}</strong>
+      <strong>{q.serialNumber != null ? `${q.serialNumber}. ` : ''}{q.title}</strong>
       <span className="pr-topic-name">{q.topicName}</span>
       <span className="pr-rate" title={q.acceptanceRate == null ? 'No graded submissions yet' : 'Accepted submissions / graded submissions'}>
         <span className="sr-only">Acceptance </span>{acceptanceLabel(q.acceptanceRate)}
@@ -174,9 +174,50 @@ export function PracticePageClient() {
     },
   });
 
-  const pages = list.data?.pages ?? [];
+  const loadedPages = list.data?.pages;
+  const pages = loadedPages ?? [];
   const total = pages[0]?.meta.total ?? 0;
   const questions = [...new Map(pages.flatMap(p => p.data).map(item => [item.id, item])).values()];
+  const [activePage, setActivePage] = useState(1);
+  const manualPageJumpUntilRef = useRef(0);
+
+  useEffect(() => {
+    setActivePage(1);
+  }, [query]);
+
+  useEffect(() => {
+    if (!loadedPages || loadedPages.length < 2 || typeof IntersectionObserver === 'undefined') return;
+    const slugToPage = new Map<string, number>();
+    for (const p of loadedPages) {
+      const firstSlug = p.data[0]?.slug;
+      if (firstSlug) slugToPage.set(firstSlug, p.meta.page);
+    }
+    if (!slugToPage.size) return;
+
+    const visiblePages = new Set<number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < manualPageJumpUntilRef.current) return;
+        for (const entry of entries) {
+          const slug = entry.target?.getAttribute?.('data-slug');
+          const pageNum = slug ? slugToPage.get(slug) : undefined;
+          if (!pageNum) continue;
+          if (entry.isIntersecting) visiblePages.add(pageNum);
+          else visiblePages.delete(pageNum);
+        }
+        if (visiblePages.size > 0) {
+          setActivePage(Math.min(...visiblePages));
+        }
+      },
+      { rootMargin: '-80px 0px -35% 0px', threshold: 0.01 },
+    );
+
+    for (const slug of slugToPage.keys()) {
+      const el = document.querySelector(`[data-slug="${CSS.escape(slug)}"]`);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [loadedPages]);
   const shuffle = useMutation({
     mutationFn: async () => {
       const index = Math.floor(Math.random() * total);
@@ -305,12 +346,35 @@ export function PracticePageClient() {
             </div>
             <AutoPage query={list} />
             <div className="pr-footer">
-              <span role="status">{questions.length} of {total} questions</span>
+              <span role="status">
+                {questions.length} of {total} questions
+                {pages.length > 1 ? ` · Page ${activePage} of ${pages.length}` : ''}
+              </span>
               {pages.length > 1 && <nav aria-label="Jump to loaded page">
-                {pages.map(({ meta, data }) => <button key={meta.page} title={'Jump to page ' + meta.page}
-                  onClick={() => document.querySelector(`[data-slug="${CSS.escape(data[0]?.slug ?? '')}"]`)?.scrollIntoView()}>
-                  {meta.page}
-                </button>)}
+                {pages.map(({ meta, data }) => {
+                  const isCurrent = activePage === meta.page;
+                  return (
+                    <button
+                      key={meta.page}
+                      type="button"
+                      aria-current={isCurrent ? 'page' : undefined}
+                      aria-label={`Page ${meta.page}`}
+                      title={`Jump to page ${meta.page}`}
+                      onClick={() => {
+                        manualPageJumpUntilRef.current = Date.now() + 900;
+                        setActivePage(meta.page);
+                        const firstSlug = data[0]?.slug;
+                        if (firstSlug) {
+                          document
+                            .querySelector(`[data-slug="${CSS.escape(firstSlug)}"]`)
+                            ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+                        }
+                      }}
+                    >
+                      {meta.page}
+                    </button>
+                  );
+                })}
               </nav>}
             </div>
           </>}

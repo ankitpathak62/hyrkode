@@ -34,6 +34,7 @@ export interface PracticeCategoryCount {
 
 export interface PracticeQuestionItem {
   id: string;
+  serialNumber?: number;
   slug: string;
   title: string;
   shortPreview: string | null;
