@@ -279,6 +279,7 @@ describe('CodeExecutionAuthGuard & CodeExecutionService', () => {
       'user-1',
       {
         questionSlug: 'two-sum-indices',
+        activeSeconds: 112,
         language: 'python',
         sourceCode: 'class Solution:\n  def twoSum(self, nums, target): return [0,1]',
       },
@@ -287,6 +288,11 @@ describe('CodeExecutionAuthGuard & CodeExecutionService', () => {
     );
 
     expect(result.status).toBe('ACCEPTED');
+    expect(prisma.practiceAttempt.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        learnerKey: 'account:user-1', isCorrect: true, activeSeconds: 112,
+      }),
+    });
     expect(result.passedCount).toBe(2);
     expect(result.totalCount).toBe(2);
     expect(result.testResults[0]?.input).toContain('2 7 11 15');

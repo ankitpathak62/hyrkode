@@ -5,6 +5,7 @@ import { Building2, ChevronDown, CircleCheck, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { QuestionMetrics } from './question-metrics';
 import { DIFFICULTY_LABELS } from './practice-constants';
 import './coding-problem.css';
 
@@ -40,6 +41,7 @@ export function CodingProblem({ question: q, explanation }: {
       {q.userStatus === 'SOLVED' && <Badge variant="success"><CircleCheck />Solved</Badge>}
       {q.sourceName && <span className="problem-source">{q.sourceName}</span>}
     </div>
+    <QuestionMetrics question={q} />
     <div className="problem-text">
       {problem?.split('\n').filter(Boolean).map((line, i) =>
         <p key={i}>{line.split('`').map((part, k) => k % 2 ? <code key={k}>{part}</code> : part)}</p>)}

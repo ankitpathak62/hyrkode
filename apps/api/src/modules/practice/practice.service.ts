@@ -13,6 +13,7 @@ import {
   type SubmitPracticeAttemptInput,
   type SubmitPracticeAttemptResult,
 } from '@hyrkode/shared';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { XpLedgerService } from '../leaderboard/xp-ledger.service';
 
@@ -29,6 +30,13 @@ export interface PracticeQueryParams {
   limit?: number;
 }
 
+const listFields = {
+  id: true, slug: true, title: true, shortPreview: true, format: true, difficulty: true,
+  categorySlug: true, tags: true, companySlugs: true, acceptanceRate: true,
+  solveCount: true, averageSolveSec: true, isDailyChallenge: true,
+  topic: { select: { slug: true, name: true } },
+} satisfies Prisma.QuestionSelect;
+
 @Injectable()
 export class PracticeService {
   constructor(
@@ -44,15 +52,16 @@ export class PracticeService {
       .filter(Boolean);
   }
 
-  private async getLearnerState(learnerKey: string) {
+  private async getLearnerState(learnerKey: string, history = false) {
     const [bookmarks, attempts] = await Promise.all([
       this.prisma.questionBookmark.findMany({
-        where: { learnerKey },
+        where: { learnerKey, question: { verificationStatus: 'VERIFIED' } },
         select: { questionId: true },
       }),
       this.prisma.practiceAttempt.findMany({
-        where: { learnerKey },
-        orderBy: { createdAt: 'desc' },
+        where: { learnerKey, question: { verificationStatus: 'VERIFIED' } },
+        select: { questionId: true, isCorrect: true, status: true, createdAt: true, graded: true },
+        ...(history ? {} : { distinct: ['questionId', 'isCorrect'] as Prisma.PracticeAttemptScalarFieldEnum[] }),
       }),
     ]);
 
@@ -72,22 +81,7 @@ export class PracticeService {
   }
 
   private mapQuestionItem(
-    row: {
-      id: string;
-      slug: string;
-      title: string;
-      shortPreview: string | null;
-      format: string;
-      difficulty: string;
-      categorySlug: string;
-      tags: string[];
-      companySlugs: string[];
-      acceptanceRate: number;
-      solveCount: number;
-      timeEstimateSec: number;
-      isDailyChallenge: boolean;
-      topic: { slug: string; name: string };
-    },
+    row: Prisma.QuestionGetPayload<{ select: typeof listFields }>,
     bookmarkedSet: Set<string>,
     statusByQuestion: Map<string, PracticeStatus>,
   ): PracticeQuestionItem {
@@ -105,7 +99,7 @@ export class PracticeService {
       companySlugs: row.companySlugs,
       acceptanceRate: row.acceptanceRate,
       solveCount: row.solveCount,
-      timeEstimateSec: row.timeEstimateSec,
+      averageSolveSec: row.averageSolveSec,
       isDailyChallenge: row.isDailyChallenge,
       userStatus: statusByQuestion.get(row.id) ?? 'UNSOLVED',
       isBookmarked: bookmarkedSet.has(row.id),
@@ -130,140 +124,148 @@ export class PracticeService {
   }
 
   async getFilters() {
-    const select = { name: true, slug: true };
+    // Include secondary topics without double-counting the primary topic.
     const [topics, companies] = await Promise.all([
-      this.prisma.topic.findMany({ where: { isActive: true }, select, orderBy: { name: 'asc' } }),
-      this.prisma.company.findMany({ where: { isPublished: true }, select, orderBy: { name: 'asc' } }),
+      this.prisma.$queryRaw<{ slug: string; name: string; count: number }[]>`
+        WITH links AS (
+          SELECT id, topic_id FROM questions WHERE verification_status = 'VERIFIED'
+          UNION
+          SELECT q.id, qt.topic_id FROM question_topics qt
+          JOIN questions q ON q.id = qt.question_id WHERE q.verification_status = 'VERIFIED'
+        )
+        SELECT t.slug, t.name, count(l.id)::int AS count
+        FROM topics t LEFT JOIN links l ON l.topic_id = t.id
+        WHERE t.is_active GROUP BY t.id ORDER BY t.name`,
+      this.prisma.$queryRaw<{ slug: string; name: string; count: number; logoUrl: string | null }[]>`
+        WITH links AS (
+          SELECT id, unnest(company_slugs) AS slug FROM questions
+          WHERE verification_status = 'VERIFIED'
+        )
+        SELECT c.slug, c.name, c.logo_url AS "logoUrl", count(DISTINCT l.id)::int AS count
+        FROM companies c LEFT JOIN links l ON l.slug = c.slug
+        WHERE c.is_published GROUP BY c.id ORDER BY c.name`,
     ]);
     return { topics, companies };
   }
 
   async listQuestions(learnerKey: string, query: PracticeQueryParams) {
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(50, Math.max(1, Number(query.limit ?? 8)));
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 8, 50);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 2147483647 ||
+        !Number.isSafeInteger(limit) || limit < 1) {
+      throw new BadRequestException('Invalid page or limit');
+    }
     const difficulties = this.parseCsv(query.difficulty) as DifficultyLevel[];
     const topics = this.parseCsv(query.topics);
     const types = this.parseCsv(query.types) as QuestionFormat[];
     const companies = this.parseCsv(query.companies);
     const statuses = this.parseCsv(query.status);
-    const search = query.q?.trim().toLowerCase() ?? '';
-
-    const [{ bookmarkedSet, statusByQuestion }, allRows] = await Promise.all([
-      this.getLearnerState(learnerKey),
-      this.prisma.question.findMany({
-        where: {
-          verificationStatus: 'VERIFIED',
-          ...(query.category && query.category !== 'all'
-            ? { categorySlug: query.category }
-            : {}),
-          ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
-          ...(topics.length ? { OR: [
-            { topic: { slug: { in: topics } } },
-            { topics: { some: { topic: { slug: { in: topics } } } } },
-          ] } : {}),
-          ...(types.length ? { format: { in: types } } : {}),
-          ...(companies.length ? { companySlugs: { hasSome: companies } } : {}),
-        },
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-        include: { topic: true },
-      }),
-    ]);
-
-    let items = allRows.map((row) =>
-      this.mapQuestionItem(row, bookmarkedSet, statusByQuestion),
-    );
-
-    if (search) {
-      items = items.filter(
-        (item) =>
-          item.title.toLowerCase().includes(search) ||
-          (item.shortPreview ?? '').toLowerCase().includes(search) ||
-          item.topicName.toLowerCase().includes(search) ||
-          item.tags.some((t) => t.toLowerCase().includes(search)) ||
-          item.companySlugs.some((c) => c.toLowerCase().includes(search)),
-      );
+    const search = query.q?.trim().toLowerCase();
+    if (difficulties.some(d => !Object.values(DifficultyLevel).includes(d)) ||
+        types.some(t => !Object.values(QuestionFormat).includes(t))) {
+      throw new BadRequestException('Invalid difficulty or question type');
     }
 
+    const { bookmarkedSet, statusByQuestion } = await this.getLearnerState(learnerKey);
+    const solved = [...statusByQuestion].filter(([, s]) => s === 'SOLVED').map(([id]) => id);
+    const conditions: Prisma.QuestionWhereInput[] = [];
     if (statuses.length) {
-      items = items.filter((item) => {
-        if (statuses.includes('BOOKMARKED') && item.isBookmarked) return true;
-        return statuses.includes(item.userStatus);
-      });
+      const included = [...statusByQuestion].filter(([, s]) => statuses.includes(s)).map(([id]) => id);
+      if (statuses.includes('BOOKMARKED')) included.push(...bookmarkedSet);
+      conditions.push({ OR: [
+        { id: { in: included } },
+        ...(statuses.includes('UNSOLVED') ? [{ id: { notIn: [...statusByQuestion.keys()] } }] : []),
+      ] });
     }
-
-    const difficultyOrder: Record<DifficultyLevel, number> = {
-      BEGINNER: 1,
-      INTERMEDIATE: 2,
-      ADVANCED: 3,
+    if (search) {
+      const contains = { contains: search.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const };
+      const matches = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM questions WHERE verification_status = 'VERIFIED'
+        AND EXISTS (SELECT FROM unnest(tags || company_slugs) tag
+                    WHERE strpos(lower(tag), ${search}) > 0)`;
+      conditions.push({ OR: [
+        { title: contains }, { shortPreview: contains }, { topic: { name: contains } },
+        { topics: { some: { topic: { name: contains } } } },
+        { companies: { some: { company: { name: contains } } } },
+        { id: { in: matches.map(m => m.id) } },
+      ] });
+    }
+    const where: Prisma.QuestionWhereInput = {
+      verificationStatus: 'VERIFIED',
+      ...(query.category && query.category !== 'all' ? { categorySlug: query.category } : {}),
+      ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
+      ...(topics.length ? { OR: [
+        { topic: { slug: { in: topics } } },
+        { topics: { some: { topic: { slug: { in: topics } } } } },
+      ] } : {}),
+      ...(types.length ? { format: { in: types } } : {}),
+      ...(companies.length ? { companySlugs: { hasSome: companies } } : {}),
+      AND: conditions,
     };
-
     const sort = query.sort ?? 'recommended';
-    items.sort((a, b) => {
-      if (sort === 'most_solved') return b.solveCount - a.solveCount;
-      if (sort === 'difficulty') {
-        return difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty];
-      }
-      if (sort === 'newest') return 0;
-      // recommended: unsolved first, then daily challenge, then solveCount
-      const aSolved = a.userStatus === 'SOLVED' ? 1 : 0;
-      const bSolved = b.userStatus === 'SOLVED' ? 1 : 0;
-      if (aSolved !== bSolved) return aSolved - bSolved;
-      if (a.isDailyChallenge !== b.isDailyChallenge) {
-        return a.isDailyChallenge ? -1 : 1;
-      }
-      return b.solveCount - a.solveCount;
-    });
+    const orderBy: Prisma.QuestionOrderByWithRelationInput[] = [];
+    if (sort === 'recommended') orderBy.push({ isDailyChallenge: 'desc' });
+    if (sort === 'most_solved' || sort === 'recommended') orderBy.push({ solveCount: 'desc' });
+    if (sort === 'difficulty') orderBy.push({ difficulty: 'asc' });
+    orderBy.push({ createdAt: 'desc' }, { id: 'asc' });
 
-    const totalFiltered = items.length;
-    const totalPages = Math.max(1, Math.ceil(totalFiltered / limit));
+    const [total, totalQuestions] = await Promise.all([
+      this.prisma.question.count({ where }),
+      this.prisma.question.count({ where: { verificationStatus: 'VERIFIED' } }),
+    ]);
     const offset = (page - 1) * limit;
-    const paginated = items.slice(offset, offset + limit);
-
-    const totalQuestions = await this.prisma.question.count({
-      where: { verificationStatus: 'VERIFIED' },
-    });
-    const solvedQuestions = statusByQuestion.size
-      ? Array.from(statusByQuestion.values()).filter((s) => s === 'SOLVED').length
-      : 0;
-
+    const read = (filter: Prisma.QuestionWhereInput, skip: number, take: number) =>
+      this.prisma.question.findMany({ where: filter, select: listFields, orderBy, skip, take });
+    const items = [];
+    if (offset < total && sort === 'recommended' && solved.length) {
+      // Concatenate two ordered ranges, including pages crossing the boundary.
+      const remaining = { AND: [where, { id: { notIn: solved } }] };
+      const remainingCount = await this.prisma.question.count({ where: remaining });
+      if (offset < remainingCount) items.push(...await read(remaining, offset, limit));
+      if (items.length < limit && remainingCount < total) {
+        items.push(...await read({ AND: [where, { id: { in: solved } }] },
+          Math.max(0, offset - remainingCount), limit - items.length));
+      }
+    } else if (offset < total) {
+      items.push(...await read(where, offset, limit));
+    }
     return {
-      data: paginated,
+      data: items.map(row => this.mapQuestionItem(row, bookmarkedSet, statusByQuestion)),
       meta: {
-        page,
-        limit,
-        total: totalFiltered,
-        totalPages,
-        summary: {
-          totalQuestions,
-          solvedQuestions,
-          availableQuestions: totalFiltered,
-        },
+        page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)),
+        summary: { totalQuestions, solvedQuestions: solved.length, availableQuestions: total },
       },
     };
   }
 
   async getProgress(learnerKey: string): Promise<PracticeProgressSummary> {
-    const [{ bookmarkedSet, statusByQuestion, attempts }, rows] = await Promise.all([
-      this.getLearnerState(learnerKey),
-      this.prisma.question.findMany({
+    const [{ bookmarkedSet, statusByQuestion, attempts }, groups, daily] = await Promise.all([
+      this.getLearnerState(learnerKey, true),
+      this.prisma.question.groupBy({
+        by: ['difficulty'],
         where: { verificationStatus: 'VERIFIED' },
-        include: { topic: true },
-        orderBy: { solveCount: 'desc' },
+        _count: { _all: true },
+      }),
+      this.prisma.question.findFirst({
+        where: { verificationStatus: 'VERIFIED' },
+        select: listFields,
+        orderBy: [{ isDailyChallenge: 'desc' }, { solveCount: 'desc' }, { id: 'asc' }],
       }),
     ]);
+    const solvedIds = [...statusByQuestion].filter(([, s]) => s === 'SOLVED').map(([id]) => id);
+    const solved = solvedIds.length ? await this.prisma.question.findMany({
+      where: { id: { in: solvedIds }, verificationStatus: 'VERIFIED' },
+      select: { difficulty: true, topicId: true },
+    }) : [];
+    const solvedCount = solved.length;
+    const attemptedCount = statusByQuestion.size - solvedIds.length;
 
-    const items = rows.map((row) =>
-      this.mapQuestionItem(row, bookmarkedSet, statusByQuestion),
-    );
-
-    const solvedCount = items.filter((i) => i.userStatus === 'SOLVED').length;
-    const attemptedCount = items.filter((i) => i.userStatus === 'ATTEMPTED').length;
-
-    const totalAttempts = attempts.length;
-    const correctAttempts = attempts.filter((a) => a.isCorrect).length;
+    const graded = attempts.filter(a => a.graded);
+    const totalAttempts = graded.length;
+    const correctAttempts = graded.filter((a) => a.isCorrect).length;
     const overallAccuracy = totalAttempts
       ? Math.round((correctAttempts / totalAttempts) * 100)
-      : 0;
+      : null;
 
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const weeklySolvedQuestionIds = new Set(
@@ -280,7 +282,7 @@ export class PracticeService {
     );
     let dailyStreak = 0;
     const cursor = new Date();
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i <= solvedDayKeys.size; i++) {
       const key = cursor.toISOString().slice(0, 10);
       if (solvedDayKeys.has(key)) {
         dailyStreak += 1;
@@ -292,41 +294,37 @@ export class PracticeService {
       }
     }
 
+    const breakdown = (difficulty: DifficultyLevel) => ({
+      solved: solved.filter(q => q.difficulty === difficulty).length,
+      total: groups.find(g => g.difficulty === difficulty)?._count._all ?? 0,
+    });
     const byDifficulty = {
-      beginner: {
-        solved: items.filter((i) => i.difficulty === 'BEGINNER' && i.userStatus === 'SOLVED').length,
-        total: items.filter((i) => i.difficulty === 'BEGINNER').length,
-      },
-      intermediate: {
-        solved: items.filter((i) => i.difficulty === 'INTERMEDIATE' && i.userStatus === 'SOLVED').length,
-        total: items.filter((i) => i.difficulty === 'INTERMEDIATE').length,
-      },
-      advanced: {
-        solved: items.filter((i) => i.difficulty === 'ADVANCED' && i.userStatus === 'SOLVED').length,
-        total: items.filter((i) => i.difficulty === 'ADVANCED').length,
-      },
+      beginner: breakdown(DifficultyLevel.BEGINNER),
+      intermediate: breakdown(DifficultyLevel.INTERMEDIATE),
+      advanced: breakdown(DifficultyLevel.ADVANCED),
     };
+    const dailyChallenge = daily ? this.mapQuestionItem(daily, bookmarkedSet, statusByQuestion) : null;
 
-    const dailyChallenge = items.find((i) => i.isDailyChallenge) ?? items[0] ?? null;
-
-    // Recommend unsolved beginner/intermediate questions from topics not yet solved
-    const solvedTopics = new Set(
-      items.filter((i) => i.userStatus === 'SOLVED').map((i) => i.topicSlug),
-    );
-    const recommended = items
-      .filter((i) => i.userStatus !== 'SOLVED')
-      .sort((a, b) => {
-        const aWeak = solvedTopics.has(a.topicSlug) ? 1 : 0;
-        const bWeak = solvedTopics.has(b.topicSlug) ? 1 : 0;
-        return aWeak - bWeak || b.acceptanceRate - a.acceptanceRate;
-      })
-      .slice(0, 3);
+    // Only fetch the few recommendations shown in the sidebar.
+    const solvedTopics = [...new Set(solved.map(q => q.topicId))];
+    const suggest = (topicId: Prisma.UuidFilter<'Question'>, take: number) => this.prisma.question.findMany({
+      where: { verificationStatus: 'VERIFIED', id: { notIn: solvedIds }, topicId },
+      select: listFields,
+      orderBy: [{ acceptanceRate: { sort: 'desc', nulls: 'last' } }, { solveCount: 'desc' }, { id: 'asc' }],
+      take,
+    });
+    const suggestions = await suggest({ notIn: solvedTopics }, 3);
+    if (solvedTopics.length && suggestions.length < 3) {
+      suggestions.push(...await suggest({ in: solvedTopics }, 3 - suggestions.length));
+    }
+    const recommended = suggestions.map(row => this.mapQuestionItem(row, bookmarkedSet, statusByQuestion));
 
     return {
       dailyStreak,
+      solvedDays: [...solvedDayKeys].sort(),
       solvedCount,
       attemptedCount,
-      totalQuestions: items.length,
+      totalQuestions: groups.reduce((total, g) => total + g._count._all, 0),
       weeklyGoalTarget: 10,
       weeklySolvedCount: weeklySolvedQuestionIds.size,
       overallAccuracy,
@@ -340,12 +338,13 @@ export class PracticeService {
     learnerKey: string,
     slug: string,
   ): Promise<PracticeQuestionDetail> {
-    const [{ bookmarkedSet, statusByQuestion, attempts }, row] = await Promise.all([
+    const [{ bookmarkedSet, statusByQuestion }, row] = await Promise.all([
       this.getLearnerState(learnerKey),
       this.prisma.question.findFirst({
         where: { slug, verificationStatus: 'VERIFIED' },
         include: {
           topic: true,
+          attempts: { where: { learnerKey }, orderBy: { createdAt: 'desc' }, take: 1 },
           topics: { select: { topic: { select: { name: true, slug: true } } } },
           companies: { select: { company: { select: { name: true, slug: true } } } },
         },
@@ -357,7 +356,7 @@ export class PracticeService {
     }
 
     const item = this.mapQuestionItem(row, bookmarkedSet, statusByQuestion);
-    const lastAttempt = attempts.find((a) => a.questionId === row.id) ?? null;
+    const lastAttempt = row.attempts?.[0];
 
     return {
       ...item,
@@ -538,6 +537,9 @@ export class PracticeService {
       data: {
         learnerKey,
         questionId: question.id,
+        activeSeconds: input.activeSeconds,
+        graded: isChoiceQuestion || question.format === QuestionFormat.MSQ ||
+          question.format === QuestionFormat.FILL_BLANK,
         selectedAnswer: input.selectedAnswer ?? undefined,
         submittedCode: input.submittedCode ?? undefined,
         language: input.language ?? undefined,
@@ -545,13 +547,6 @@ export class PracticeService {
         status,
       },
     });
-
-    if (isCorrect) {
-      await this.prisma.question.update({
-        where: { id: question.id },
-        data: { solveCount: { increment: 1 } },
-      });
-    }
 
     if (authenticatedUserId && this.xpLedger) {
       await this.xpLedger.recordAttemptOutcome({

@@ -15,6 +15,16 @@ import {
   type PracticeFilterState,
 } from './practice-constants';
 
+export type PracticeFacet = { name: string; slug: string; count: number; logoUrl?: string | null };
+
+export function usePracticeFilters() {
+  return useQuery({
+    queryKey: ['practice-filters'],
+    queryFn: () => apiFetch<{ data: { topics: PracticeFacet[]; companies: PracticeFacet[] } }>('/practice/filters'),
+    staleTime: 60000,
+  });
+}
+
 function FilterGroup({
   title,
   options,
@@ -74,13 +84,8 @@ export function PracticeFiltersPanel({
   onClear: () => void;
   inDrawer?: boolean;
 }) {
-  type Option = { name: string; slug: string };
-  const filters = useQuery({
-    queryKey: ['practice-filters'],
-    queryFn: () => apiFetch<{ data: { topics: Option[]; companies: Option[] } }>('/practice/filters'),
-    staleTime: 60000,
-  });
-  const toOption = ({ name, slug }: Option) => ({ label: name, slug });
+  const filters = usePracticeFilters();
+  const toOption = ({ name, slug, count }: PracticeFacet) => ({ label: name + ' (' + count + ')', slug });
   const toggleItem = (key: keyof PracticeFilterState, val: string) => {
     const current = draft[key];
     const next = current.includes(val)
@@ -114,7 +119,7 @@ export function PracticeFiltersPanel({
         </button>
       </div>
 
-      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+      <div className="max-h-[min(56dvh,calc(100dvh-230px))] space-y-4 overflow-y-auto pr-1">
         <FilterGroup
           title="Difficulty"
           options={DIFFICULTY_OPTIONS}

@@ -5,18 +5,21 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Code2, Cpu, Play } from 'lucide-react';
 import Link from 'next/link';
 import { PracticeQuestionCard } from '@/components/practice/question-card';
+import { AutoPage } from '@/components/practice/auto-page';
 import { LanguageLogo } from './language-logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/hooks/use-auth';
 import { apiFetch } from '@/lib/api-client';
 
 export function CodingArenaClient() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const query = useInfiniteQuery({
-    queryKey: ['coding-arena-questions'],
+    queryKey: ['coding-arena-questions', user?.id],
     initialPageParam: 1,
     queryFn: ({ pageParam }) => apiFetch<{
       data: PracticeQuestionItem[]; meta: { page: number; totalPages: number; total: number };
@@ -39,6 +42,7 @@ export function CodingArenaClient() {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['coding-arena-questions'] });
+      void queryClient.invalidateQueries({ queryKey: ['practice-questions'] });
     },
   });
 
@@ -113,8 +117,7 @@ export function CodingArenaClient() {
           ))}
         </div>
       )}
-      {query.hasNextPage && <Button variant="outline" className="w-full" disabled={query.isFetchingNextPage}
-        onClick={() => void query.fetchNextPage()}>Load more challenges</Button>}
+      <AutoPage query={query} />
     </div>
   );
 }

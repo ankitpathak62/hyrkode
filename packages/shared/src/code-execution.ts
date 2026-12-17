@@ -50,6 +50,7 @@ export const RunCodeSchema = z.object({
 export type RunCodeInput = z.infer<typeof RunCodeSchema>;
 
 export const SubmitCodeSchema = z.object({
+  activeSeconds: z.number().int().min(1).max(21600).optional(),
   questionSlug: z.string().min(1, 'questionSlug is required').max(140),
   language: CodeLanguageKeySchema,
   sourceCode: z

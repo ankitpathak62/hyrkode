@@ -73,9 +73,10 @@ function formatTime(timeSec: number | null): string {
 interface CodingWorkspaceProps {
   question?: PracticeQuestionDetail | null;
   slug: string;
+  solveTime?: () => number | undefined;
 }
 
-export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
+export function CodingWorkspace({ question, slug, solveTime }: CodingWorkspaceProps) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
@@ -207,6 +208,13 @@ export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
     setExecError(null);
   };
 
+  const refreshSubmission = useCallback(() => {
+    for (const key of [
+      ['code-submission-history', slug], ['practice-question', slug], ['practice-questions'],
+      ['practice-progress'], ['coding-arena-questions'], ['leaderboard'], ['wallet-summary'], ['wallet-transactions'], ['wallet-rewards'],
+    ]) void queryClient.invalidateQueries({ queryKey: key });
+  }, [queryClient, slug]);
+
   const pollSubmission = useCallback(
     async (submissionId: string) => {
       try {
@@ -232,22 +240,7 @@ export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
         }
 
         if (sub.executionType === 'SUBMIT') {
-          void queryClient.invalidateQueries({
-            queryKey: ['code-submission-history', slug],
-          });
-          void queryClient.invalidateQueries({
-            queryKey: ['practice-question', slug],
-          });
-          void queryClient.invalidateQueries({
-            queryKey: ['practice-questions'],
-          });
-          void queryClient.invalidateQueries({
-            queryKey: ['practice-progress'],
-          });
-          void queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
-          void queryClient.invalidateQueries({ queryKey: ['wallet-summary'] });
-          void queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] });
-          void queryClient.invalidateQueries({ queryKey: ['wallet-rewards'] });
+          refreshSubmission();
         }
       } catch (err) {
         setExecError(
@@ -255,7 +248,7 @@ export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
         );
       }
     },
-    [queryClient, slug],
+    [refreshSubmission],
   );
 
   const runMutation = useMutation({
@@ -315,6 +308,7 @@ export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
         method: 'POST',
         body: JSON.stringify({
           questionSlug: slug,
+          activeSeconds: solveTime?.(),
           language: selectedLang,
           sourceCode: currentCode,
         }),
@@ -328,6 +322,8 @@ export function CodingWorkspace({ question, slug }: CodingWorkspaceProps) {
       setActiveOutputTab('test-results');
       if (res.data.status === 'PROCESSING') {
         void pollSubmission(res.data.id);
+      } else {
+        refreshSubmission();
       }
     },
     onError: (err) => {

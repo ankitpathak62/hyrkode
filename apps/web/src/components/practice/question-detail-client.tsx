@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   Bookmark,
   CheckCircle2,
-  Clock,
   Code2,
   Database,
   Lock,
@@ -21,6 +20,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LoginRequiredModal } from '@/components/auth/login-required-modal';
+import { QuestionMetrics } from './question-metrics';
+import { useSolveTime } from './use-solve-time';
 import { CodingProblem } from './coding-problem';
 import { CodingWorkspace } from '@/components/coding/coding-workspace';
 import { Badge } from '@/components/ui/badge';
@@ -38,7 +39,7 @@ import { DIFFICULTY_LABELS, FORMAT_LABELS } from './practice-constants';
 export function QuestionDetailClient({ slug }: { slug: string }) {
   const queryClient = useQueryClient();
   const pathname = usePathname();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string>('');
   const [language, setLanguage] = useState<string>('javascript');
@@ -47,12 +48,13 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
     useState<SubmitPracticeAttemptResult | null>(null);
 
   const detailQuery = useQuery({
-    queryKey: ['practice-question', slug],
+    queryKey: ['practice-question', slug, user?.id],
     queryFn: () =>
       apiFetch<{ data: PracticeQuestionDetail }>(`/practice/questions/${slug}`),
   });
 
   const question = detailQuery.data?.data;
+  const solveTime = useSolveTime(question?.slug);
 
   useEffect(() => {
     if (!question) return;
@@ -97,6 +99,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['practice-question', slug] });
       void queryClient.invalidateQueries({ queryKey: ['practice-questions'] });
+      void queryClient.invalidateQueries({ queryKey: ['coding-arena-questions'] });
     },
   });
 
@@ -111,13 +114,14 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
         `/practice/questions/${slug}/attempt`,
         {
           method: 'POST',
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, activeSeconds: solveTime() }),
         },
       ),
     onSuccess: (res) => {
       setSubmissionResult(res.data);
       void queryClient.invalidateQueries({ queryKey: ['practice-question', slug] });
       void queryClient.invalidateQueries({ queryKey: ['practice-questions'] });
+      void queryClient.invalidateQueries({ queryKey: ['coding-arena-questions'] });
       void queryClient.invalidateQueries({ queryKey: ['practice-progress'] });
     },
   });
@@ -210,13 +214,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
             <Badge>{FORMAT_LABELS[question.format]}</Badge>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-            <span>{question.acceptanceRate}% Acceptance</span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {Math.max(1, Math.round(question.timeEstimateSec / 60))}m
-            </span>
-          </div>
+          <QuestionMetrics question={question} />
         </div>
         <CardTitle className="mt-2 text-xl">{question.title}</CardTitle>
       </CardHeader>
@@ -315,7 +313,7 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
   );
 
   const InteractionPanel = isCoding ? (
-    <CodingWorkspace question={question} slug={slug} />
+    <CodingWorkspace question={question} slug={slug} solveTime={solveTime} />
   ) : (
     <Card className="h-full">
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">

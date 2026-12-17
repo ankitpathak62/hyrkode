@@ -49,11 +49,12 @@ export function AppShell({
   const { wallet } = useWallet();
 
   const innerContent = (
-    <div className="flex min-h-screen bg-[var(--background)]">
+    <div className={cn("flex min-h-screen bg-[var(--background)]", pathname === '/practice' && 'practice-shell')}>
       <aside
         aria-label="Workspace sidebar"
         className={cn(
           'hidden shrink-0 flex-col border-r border-[var(--border)] bg-[var(--card)] transition-all md:flex',
+          pathname === '/practice' && 'sticky top-0 h-dvh',
           sidebarCollapsed ? 'w-[72px]' : 'w-64',
         )}
       >
@@ -231,7 +232,7 @@ export function AppShell({
           </div>
         ) : null}
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main className={cn('mx-auto w-full flex-1 p-4 sm:p-6', pathname === '/practice' ? 'max-w-[1472px]' : 'max-w-7xl')}>
           {children}
         </main>
       </div>

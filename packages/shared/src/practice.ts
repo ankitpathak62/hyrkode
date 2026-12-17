@@ -45,9 +45,9 @@ export interface PracticeQuestionItem {
   topics?: { name: string; slug: string }[];
   tags: string[];
   companySlugs: string[];
-  acceptanceRate: number;
+  acceptanceRate: number | null;
   solveCount: number;
-  timeEstimateSec: number;
+  averageSolveSec: number | null;
   isDailyChallenge: boolean;
   userStatus: PracticeStatus;
   isBookmarked: boolean;
@@ -86,7 +86,8 @@ export interface PracticeProgressSummary {
   totalQuestions: number;
   weeklyGoalTarget: number;
   weeklySolvedCount: number;
-  overallAccuracy: number;
+  overallAccuracy: number | null;
+  solvedDays: string[];
   byDifficulty: {
     beginner: { solved: number; total: number };
     intermediate: { solved: number; total: number };
@@ -100,6 +101,7 @@ export const SubmitPracticeAttemptSchema = z.object({
   selectedAnswer: z.string().optional(),
   submittedCode: z.string().max(65536).optional(),
   language: z.string().max(32).optional(),
+  activeSeconds: z.number().int().min(1).max(21600).optional(),
   markSolved: z.boolean().optional(),
 });
 

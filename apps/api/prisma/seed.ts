@@ -347,8 +347,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['arrays']!,
       companySlugs: ['google', 'amazon', 'microsoft', 'tcs'],
-      acceptanceRate: 85,
-      solveCount: 14200,
       tags: ['Arrays', 'Hash Map'],
       starterCode: {
         javascript: 'function twoSum(nums, target) {\n  // Write your code here\n  \n}',
@@ -373,8 +371,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['strings']!,
       companySlugs: ['tcs', 'infosys', 'wipro', 'accenture'],
-      acceptanceRate: 91,
-      solveCount: 16800,
       tags: ['Strings', 'Two Pointers'],
       starterCode: {
         javascript: 'function reverseString(s) {\n  // Write your code here\n  \n}',
@@ -396,8 +392,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['arrays']!,
       companySlugs: ['amazon', 'microsoft', 'cognizant', 'hcltech'],
-      acceptanceRate: 72,
-      solveCount: 9400,
       tags: ['Arrays', 'Bit Manipulation', 'Math'],
       starterCode: {
         javascript: 'function missingNumber(nums) {\n  // Write your code here\n  \n}',
@@ -419,8 +413,6 @@ async function main() {
       categorySlug: 'database-sql',
       topicId: topicMap['dbms']!,
       companySlugs: ['tcs', 'infosys', 'cognizant', 'amazon'],
-      acceptanceRate: 68,
-      solveCount: 8300,
       tags: ['SQL', 'Database', 'Subquery'],
       starterCode: {
         sql: '-- Write your SQL query below\nSELECT \nFROM Employees;',
@@ -441,8 +433,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['dynamic-programming']!,
       companySlugs: ['google', 'microsoft', 'amazon', 'accenture'],
-      acceptanceRate: 64,
-      solveCount: 11200,
       tags: ['Dynamic Programming', 'Kadane'],
       starterCode: {
         javascript: 'function maxSubArray(nums) {\n  // Write your code here\n  \n}',
@@ -464,8 +454,6 @@ async function main() {
       categorySlug: 'programming',
       topicId: topicMap['oop']!,
       companySlugs: ['tcs', 'infosys', 'wipro', 'hcltech'],
-      acceptanceRate: 81,
-      solveCount: 7900,
       tags: ['Java', 'Strings', 'Programming'],
       options: [
         { id: 'A', text: 'Hyrkode | Hyrkode' },
@@ -489,8 +477,6 @@ async function main() {
       categorySlug: 'aptitude',
       topicId: topicMap['aptitude']!,
       companySlugs: ['tcs', 'wipro', 'accenture', 'cognizant'],
-      acceptanceRate: 74,
-      solveCount: 6400,
       tags: ['Aptitude', 'Time & Work'],
       options: [
         { id: 'A', text: '6 days' },
@@ -513,8 +499,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['linked-lists']!,
       companySlugs: ['amazon', 'microsoft', 'infosys'],
-      acceptanceRate: 79,
-      solveCount: 8100,
       tags: ['Linked Lists', 'Two Pointers'],
       starterCode: {
         javascript: 'function hasCycle(head) {\n  // Write your code here\n  \n}',
@@ -534,8 +518,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['stack-queue']!,
       companySlugs: ['google', 'amazon', 'tcs'],
-      acceptanceRate: 83,
-      solveCount: 10500,
       tags: ['Stack & Queue', 'Strings'],
       starterCode: {
         javascript: 'function isValid(s) {\n  // Write your code here\n  \n}',
@@ -555,8 +537,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['trees']!,
       companySlugs: ['google', 'microsoft', 'amazon'],
-      acceptanceRate: 67,
-      solveCount: 5200,
       tags: ['Trees', 'BST'],
       starterCode: {
         javascript: 'function lowestCommonAncestor(root, p, q) {\n  // Write your code here\n  \n}',
@@ -576,8 +556,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['graphs']!,
       companySlugs: ['google', 'amazon', 'microsoft'],
-      acceptanceRate: 49,
-      solveCount: 3100,
       tags: ['Graphs', 'Shortest Path', 'Heap'],
       starterCode: {
         javascript: 'function dijkstra(n, adj, src) {\n  // Write your code here\n  \n}',
@@ -597,8 +575,6 @@ async function main() {
       categorySlug: 'dsa',
       topicId: topicMap['searching-sorting']!,
       companySlugs: ['microsoft', 'amazon', 'hcltech'],
-      acceptanceRate: 61,
-      solveCount: 6800,
       tags: ['Searching & Sorting', 'Binary Search'],
       starterCode: {
         javascript: 'function search(nums, target) {\n  // Write your code here\n  \n}',
@@ -619,8 +595,6 @@ async function main() {
       categorySlug: 'programming',
       topicId: topicMap['recursion']!,
       companySlugs: ['accenture', 'cognizant', 'infosys'],
-      acceptanceRate: 76,
-      solveCount: 4100,
       tags: ['Recursion', 'Debugging'],
       options: [
         { id: 'A', text: 'If n < 0, invert x = 1/x and negate n, then square half = fastPow(x, Math.floor(n/2))' },
@@ -643,8 +617,6 @@ async function main() {
       categorySlug: 'logical-reasoning',
       topicId: topicMap['reasoning']!,
       companySlugs: ['infosys', 'tcs', 'wipro'],
-      acceptanceRate: 70,
-      solveCount: 5300,
       tags: ['Logical Reasoning', 'Puzzles'],
       options: [
         { id: 'A', text: 'T' },
@@ -667,8 +639,6 @@ async function main() {
       categorySlug: 'verbal-ability',
       topicId: topicMap['verbal']!,
       companySlugs: ['wipro', 'tcs', 'accenture'],
-      acceptanceRate: 84,
-      solveCount: 5900,
       tags: ['Verbal Ability', 'Grammar'],
       options: [
         { id: 'A', text: 'Neither the API logs nor the database metric were updated.' },
@@ -691,8 +661,6 @@ async function main() {
       categorySlug: 'cs-fundamentals',
       topicId: topicMap['operating-systems']!,
       companySlugs: ['tcs', 'hcltech', 'microsoft', 'amazon'],
-      acceptanceRate: 82,
-      solveCount: 7200,
       tags: ['Operating Systems', 'Concurrency'],
       options: [
         { id: 'A', text: 'Mutual Exclusion' },
@@ -715,8 +683,6 @@ async function main() {
       categorySlug: 'cs-fundamentals',
       topicId: topicMap['computer-networks']!,
       companySlugs: ['cognizant', 'hcltech', 'amazon'],
-      acceptanceRate: 88,
-      solveCount: 6100,
       tags: ['Computer Networks', 'TCP'],
       options: [
         { id: 'A', text: 'SYN -> SYN-ACK -> ACK' },
@@ -740,8 +706,6 @@ async function main() {
       categorySlug: 'system-design',
       topicId: topicMap['system-design']!,
       companySlugs: ['google', 'amazon', 'microsoft'],
-      acceptanceRate: 54,
-      solveCount: 2800,
       tags: ['System Design', 'Caching', 'Scaling'],
       explanation: 'Key rubric: (1) Read-heavy ratio (100:1) justifies Redis LRU cache in front of DB; (2) Unique 64-bit ID generator (Snowflake/range allocator) encoded to Base62 avoids hash collisions; (3) HTTP 302 vs 301 trade-off for click analytics; (4) Async queue for analytics writes.',
       isDailyChallenge: false,
@@ -758,8 +722,6 @@ async function main() {
       categorySlug: 'technical-interview',
       topicId: topicMap['oop']!,
       companySlugs: ['amazon', 'google', 'accenture', 'tcs'],
-      acceptanceRate: 78,
-      solveCount: 3900,
       tags: ['Technical Interview', 'STAR Method'],
       explanation: 'Strong answers use STAR: state the concrete technical options, compare measurable metrics (latency, complexity, deadline risk), show willingness to prototype or compromise, and highlight the team outcome without blaming.',
       isDailyChallenge: false,

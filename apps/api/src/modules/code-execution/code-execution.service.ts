@@ -1,3 +1,4 @@
+import { accountKey } from '../practice/learner-key';
 import {
   BadRequestException,
   ForbiddenException,
@@ -345,6 +346,7 @@ export class CodeExecutionService {
       userId,
       lang,
       executionType: 'SUBMIT',
+      activeSeconds: input.activeSeconds,
       rawSourceCode: input.sourceCode,
       compiledSourceCode: compiledSource,
       customInput: null,
@@ -361,6 +363,7 @@ export class CodeExecutionService {
     userId: string;
     lang: ResolvedLanguageRuntime;
     executionType: 'RUN' | 'SUBMIT';
+    activeSeconds?: number;
     rawSourceCode: string;
     compiledSourceCode: string;
     customInput: string | null;
@@ -437,6 +440,7 @@ export class CodeExecutionService {
       userId: params.userId,
       lang: params.lang,
       executionType: params.executionType,
+      activeSeconds: params.activeSeconds,
       rawSourceCode: params.rawSourceCode,
       tokens,
       cases: params.cases,
@@ -485,6 +489,7 @@ export class CodeExecutionService {
     userId: string;
     lang: ResolvedLanguageRuntime;
     executionType: 'RUN' | 'SUBMIT';
+    activeSeconds?: number;
     rawSourceCode: string;
     tokens: string[];
     cases: ExecutionCaseSpec[];
@@ -631,11 +636,13 @@ export class CodeExecutionService {
 
     let xpAwarded = 0;
     let walletPointsAwarded = 0;
-    if (params.executionType === 'SUBMIT' && params.question) {
+    if (params.executionType === 'SUBMIT' && params.question &&
+        overallStatus !== 'INTERNAL_ERROR' && overallStatus !== 'PROCESSING') {
       const isAccepted = overallStatus === 'ACCEPTED';
       await this.prisma.practiceAttempt.create({
         data: {
-          learnerKey: params.userId,
+          learnerKey: accountKey(params.userId),
+          activeSeconds: params.activeSeconds,
           questionId: params.question.id,
           submittedCode: params.rawSourceCode,
           language: params.lang.key,
@@ -644,10 +651,6 @@ export class CodeExecutionService {
         },
       });
       if (isAccepted) {
-        await this.prisma.question.update({
-          where: { id: params.question.id },
-          data: { solveCount: { increment: 1 } },
-        });
         if (this.walletService) {
           const walletRes = await this.walletService.awardFirstSolveReward({
             userId: params.userId,

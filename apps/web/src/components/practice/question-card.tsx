@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { QuestionMetrics } from './question-metrics';
 import { DIFFICULTY_LABELS, FORMAT_LABELS } from './practice-constants';
 
 const DIFFICULTY_BADGE_VARIANT = {
@@ -29,8 +30,6 @@ export function PracticeQuestionCard({
   onToggleBookmark: (slug: string) => void;
   bookmarkPending?: boolean;
 }) {
-  const estMins = Math.max(1, Math.round(question.timeEstimateSec / 60));
-
   return (
     <Card className="p-4 transition hover:border-[var(--primary)] hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
@@ -108,11 +107,7 @@ export function PracticeQuestionCard({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5 text-xs text-[var(--muted-foreground)]">
-        <div className="flex flex-wrap items-center gap-4">
-          {(question.acceptanceRate > 0 || question.solveCount > 0) && <span>{question.acceptanceRate}% Acceptance</span>}
-          <span>~{estMins} min</span>
-          <span>{question.solveCount.toLocaleString()} solves</span>
-        </div>
+        <QuestionMetrics question={question} />
         <Link
           href={`/practice/${question.slug}`}
           className="font-semibold text-[var(--primary)] hover:underline"

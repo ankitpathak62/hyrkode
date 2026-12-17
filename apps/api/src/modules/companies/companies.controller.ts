@@ -16,6 +16,7 @@ import type { Request } from 'express';
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
 import { XpLedgerService } from '../leaderboard/xp-ledger.service';
+import { practiceLearner } from '../practice/learner-key';
 import { CompaniesService } from './companies.service';
 import { CompanyTestsService } from './company-tests.service';
 
@@ -83,11 +84,11 @@ export class CompaniesController {
   @ApiOperation({ summary: 'List featured top placement companies' })
   @ApiQuery({ name: 'limit', required: false })
   async featured(
-    @Headers('x-learner-key') learnerHeader?: string,
+    @Req() req: Request,
     @Query('limit') limit?: string,
   ) {
     const data = await this.companiesService.getFeatured(
-      this.resolveLearnerKey(learnerHeader),
+      practiceLearner(req, this.authService),
       limit ? Number(limit) : 12,
     );
     return { data };
@@ -194,7 +195,7 @@ export class CompaniesController {
   @ApiQuery({ name: 'limit', required: false })
   @ApiOkResponse({ description: 'Paginated company preparation cards' })
   async list(
-    @Headers('x-learner-key') learnerHeader?: string,
+    @Req() req: Request,
     @Query('category') category?: string,
     @Query('companyType') companyType?: string,
     @Query('businessModel') businessModel?: string,
@@ -211,7 +212,7 @@ export class CompaniesController {
       throw new BadRequestException('Invalid company sort parameter');
     }
 
-    return this.companiesService.findAll(this.resolveLearnerKey(learnerHeader), {
+    return this.companiesService.findAll(practiceLearner(req, this.authService), {
       category,
       companyType,
       businessModel,
@@ -229,11 +230,13 @@ export class CompaniesController {
   @ApiOperation({ summary: 'Get full company preparation hub by slug' })
   async getBySlug(
     @Param('slug') slug: string,
+    @Req() req: Request,
     @Headers('x-learner-key') learnerHeader?: string,
   ) {
     const data = await this.companiesService.findBySlug(
       slug,
       this.resolveLearnerKey(learnerHeader),
+      practiceLearner(req, this.authService),
     );
     return { data };
   }

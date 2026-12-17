@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Providers } from '@/components/providers';
 import { PracticePageClient } from './practice-page-client';
 
@@ -18,7 +18,7 @@ const mockQuestions = [
     companySlugs: ['google', 'tcs'],
     acceptanceRate: 85,
     solveCount: 14200,
-    timeEstimateSec: 900,
+    averageSolveSec: null,
     isDailyChallenge: true,
     userStatus: 'UNSOLVED',
     isBookmarked: false,
@@ -35,9 +35,9 @@ const mockQuestions = [
     topicName: 'Quantitative Ability',
     tags: ['Aptitude'],
     companySlugs: ['tcs'],
-    acceptanceRate: 74,
-    solveCount: 6400,
-    timeEstimateSec: 150,
+    acceptanceRate: null,
+    solveCount: 0,
+    averageSolveSec: null,
     isDailyChallenge: false,
     userStatus: 'SOLVED',
     isBookmarked: true,
@@ -45,6 +45,15 @@ const mockQuestions = [
 ];
 
 const apiFetchMock = vi.fn().mockImplementation((path: string) => {
+  if (path === '/auth/me') return Promise.resolve({ data: null });
+  if (path === '/practice/filters') return Promise.resolve({ data: { topics: [], companies: [] } });
+  if (path.includes('category=dsa')) {
+    const second = path.includes('page=2');
+    return Promise.resolve({
+      data: [mockQuestions[second ? 1 : 0]],
+      meta: { page: second ? 2 : 1, limit: 1, total: 2, totalPages: 2 },
+    });
+  }
   if (path === '/practice/categories') {
     return Promise.resolve({
       data: [
@@ -94,6 +103,35 @@ vi.mock('@/lib/api-client', () => ({
 }));
 
 describe('PracticePageClient', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/practice');
+    apiFetchMock.mockClear();
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('appends the next page once when the end enters view, keeping the active category', async () => {
+    let enter: (() => void) | undefined;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        enter = () => callback([{ isIntersecting: true }]);
+      }
+      observe() {}
+      disconnect() {}
+    });
+    window.history.replaceState(null, '', '/practice?category=dsa');
+    const { container } = render(<Providers><PracticePageClient /></Providers>);
+    await screen.findByLabelText('Bookmark Two Sum');
+    expect(container.querySelectorAll('[data-slug]')).toHaveLength(1);
+    act(() => { enter?.(); enter?.(); });
+    await screen.findByText('Time and Work');
+    expect(container.querySelectorAll('[data-slug]')).toHaveLength(2);
+    expect(apiFetchMock.mock.calls.filter(([url]) => url.includes('category=dsa&limit=20&page=2'))).toHaveLength(1);
+    expect(container.querySelectorAll('.pr-row[data-slug] .pr-time')[0]).toHaveTextContent('—');
+    expect(container.querySelectorAll('.pr-row[data-slug] .pr-rate')[1]).toHaveTextContent('—');
+    expect(screen.queryByText(/Load more questions/)).not.toBeInTheDocument();
+  });
+
   it('renders categories, filters, progress sidebar, and switches category tabs', async () => {
     render(
       <Providers>
@@ -127,6 +165,7 @@ describe('PracticePageClient', () => {
     });
 
     fireEvent.click(screen.getByLabelText('Bookmark Two Sum'));
+    expect(await screen.findByLabelText('Remove bookmark for Two Sum')).toHaveAttribute('aria-pressed', 'true');
 
     await waitFor(() => {
       expect(apiFetchMock).toHaveBeenCalledWith(

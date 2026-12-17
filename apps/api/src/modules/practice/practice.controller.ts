@@ -3,7 +3,6 @@ import {
   Body,
   Controller,
   Get,
-  Headers,
   Param,
   Post,
   Query,
@@ -22,21 +21,17 @@ import {
 } from '@hyrkode/shared';
 import type { AuthenticatedRequest } from '../auth/auth.guard';
 import { CodeExecutionAuthGuard } from '../auth/code-execution-auth.guard';
+import { AuthService } from '../auth/auth.service';
+import { accountKey, practiceLearner } from './learner-key';
 import { PracticeService } from './practice.service';
 
 @ApiTags('practice')
 @Controller('practice')
 export class PracticeController {
-  constructor(private readonly practiceService: PracticeService) {}
-
-  private resolveLearnerKey(headerKey?: string): string {
-    if (!headerKey) return 'guest-default';
-    const cleaned = headerKey.trim();
-    if (!/^[a-zA-Z0-9_-]{6,80}$/.test(cleaned)) {
-      return 'guest-default';
-    }
-    return cleaned;
-  }
+  constructor(
+    private readonly practiceService: PracticeService,
+    private readonly authService: AuthService,
+  ) {}
 
   @Get('categories')
   @ApiOperation({ summary: 'Get practice categories with live question counts' })
@@ -54,7 +49,7 @@ export class PracticeController {
   @Get('questions')
   @ApiOperation({ summary: 'Filter, search, sort, and paginate practice questions' })
   async listQuestions(
-    @Headers('x-learner-key') learnerHeader?: string,
+    @Req() req: AuthenticatedRequest,
     @Query('category') category?: string,
     @Query('q') q?: string,
     @Query('difficulty') difficulty?: string,
@@ -71,7 +66,7 @@ export class PracticeController {
       throw new BadRequestException('Invalid sort option');
     }
 
-    return this.practiceService.listQuestions(this.resolveLearnerKey(learnerHeader), {
+    return this.practiceService.listQuestions(practiceLearner(req, this.authService), {
       category,
       q,
       difficulty,
@@ -88,10 +83,10 @@ export class PracticeController {
   @Get('progress')
   @ApiOperation({ summary: 'Get learner progress, daily challenge, and weak-topic recommendations' })
   async progress(
-    @Headers('x-learner-key') learnerHeader?: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<{ data: PracticeProgressSummary }> {
     const data = await this.practiceService.getProgress(
-      this.resolveLearnerKey(learnerHeader),
+      practiceLearner(req, this.authService),
     );
     return { data };
   }
@@ -100,10 +95,10 @@ export class PracticeController {
   @ApiOperation({ summary: 'Get question detail (without leaking answer key)' })
   async detail(
     @Param('slug') slug: string,
-    @Headers('x-learner-key') learnerHeader?: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<{ data: PracticeQuestionDetail }> {
     const data = await this.practiceService.getQuestionDetail(
-      this.resolveLearnerKey(learnerHeader),
+      practiceLearner(req, this.authService),
       slug,
     );
     return { data };
@@ -113,10 +108,10 @@ export class PracticeController {
   @ApiOperation({ summary: 'Toggle bookmark state for a practice question' })
   async toggleBookmark(
     @Param('slug') slug: string,
-    @Headers('x-learner-key') learnerHeader?: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<{ data: { isBookmarked: boolean } }> {
     const data = await this.practiceService.toggleBookmark(
-      this.resolveLearnerKey(learnerHeader),
+      practiceLearner(req, this.authService),
       slug,
     );
     return { data };
@@ -129,7 +124,6 @@ export class PracticeController {
     @Param('slug') slug: string,
     @Body() body: unknown,
     @Req() req: AuthenticatedRequest,
-    @Headers('x-learner-key') learnerHeader?: string,
   ): Promise<{ data: SubmitPracticeAttemptResult }> {
     if (!req.user?.sub) {
       throw new UnauthorizedException({
@@ -143,7 +137,7 @@ export class PracticeController {
       throw new BadRequestException(parsed.error.issues[0]?.message ?? 'Invalid payload');
     }
     const data = await this.practiceService.submitAttempt(
-      this.resolveLearnerKey(learnerHeader),
+      accountKey(req.user.sub),
       slug,
       parsed.data,
       req.user.sub,

@@ -526,7 +526,7 @@ export function CompanyDetailClient({ slug }: { slug: string }) {
                         <span>·</span>
                         <span>{FORMAT_LABELS[q.format]}</span>
                         <span>·</span>
-                        <span>{q.solveCount.toLocaleString()} attempts</span>
+                        <span>{q.solveCount.toLocaleString()} {q.solveCount === 1 ? 'solve' : 'solves'}</span>
                       </div>
                     </div>
 

@@ -17,7 +17,7 @@ describe('PracticeService', () => {
     companySlugs: ['tcs'],
     acceptanceRate: 74,
     solveCount: 6400,
-    timeEstimateSec: 150,
+    averageSolveSec: null,
     isDailyChallenge: false,
     options: [
       { id: 'A', text: '6 days' },
@@ -53,9 +53,14 @@ describe('PracticeService', () => {
 
     const result = await service.submitAttempt('guest-1', 'time-and-work-efficiency', {
       selectedAnswer: 'B',
+      activeSeconds: 37,
     });
     expect(result.isCorrect).toBe(true);
     expect(result.status).toBe('SOLVED');
+    expect(mockPrisma.practiceAttempt.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ graded: true, activeSeconds: 37, isCorrect: true }),
+    });
+    expect(mockPrisma.question.update).not.toHaveBeenCalled();
     expect(result.explanation).toBe('B alone takes 8 days.');
   });
 
@@ -85,12 +90,29 @@ describe('PracticeService', () => {
     expect(res.meta.summary.totalQuestions).toBe(19);
   });
 
+  it('pages the filtered results in the database with a stable tie breaker and no answer payload', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const service = new PracticeService({
+      questionBookmark: { findMany: jest.fn().mockResolvedValue([]) },
+      practiceAttempt: { findMany: jest.fn().mockResolvedValue([]) },
+      question: { findMany, count: jest.fn().mockResolvedValue(97) },
+    } as unknown as PrismaService);
+    const { meta } = await service.listQuestions('guest-1', { page: 3, limit: 20, sort: 'most_solved' });
+    expect(meta.totalPages).toBe(5);
+    expect(findMany.mock.calls[0][0]).toMatchObject({
+      skip: 40, take: 20, orderBy: [{ solveCount: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
+    });
+    expect(findMany.mock.calls[0][0].select.correctAnswer).toBeUndefined();
+    expect(findMany.mock.calls[0][0].select.statement).toBeUndefined();
+    await expect(service.listQuestions('guest-1', { page: NaN })).rejects.toThrow('Invalid page');
+  });
+
   it('includes secondary topics when combining a topic and company filter', async () => {
     const findMany = jest.fn().mockResolvedValue([]);
     const service = new PracticeService({
       questionBookmark: { findMany: jest.fn().mockResolvedValue([]) },
       practiceAttempt: { findMany: jest.fn().mockResolvedValue([]) },
-      question: { findMany, count: jest.fn().mockResolvedValue(0) },
+      question: { findMany, count: jest.fn().mockResolvedValue(1) },
     } as unknown as PrismaService);
     await service.listQuestions('guest-1', { topics: 'recursion', companies: 'infosys' });
     expect(findMany.mock.calls[0][0].where).toMatchObject({

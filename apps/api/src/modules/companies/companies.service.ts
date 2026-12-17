@@ -545,6 +545,7 @@ export class CompaniesService {
   async findBySlug(
     slug: string,
     learnerKey = 'guest-default',
+    practiceKey = learnerKey,
   ): Promise<CompanyDetailDto> {
     let company = await this.prisma.company.findFirst({
       where: { slug, isPublished: true },
@@ -583,7 +584,7 @@ export class CompaniesService {
           where: { learnerKey, status: { in: ['SUBMITTED', 'EXPIRED'] } },
           orderBy: { submittedAt: 'desc' },
         }),
-        this.getSolvedQuestionIds(learnerKey),
+        this.getSolvedQuestionIds(practiceKey),
       ]);
 
     const mappedQuestions: PracticeQuestionItem[] = questions.map((q) => {
@@ -607,7 +608,7 @@ export class CompaniesService {
         companySlugs: q.companySlugs,
         acceptanceRate: q.acceptanceRate,
         solveCount: q.solveCount,
-        timeEstimateSec: q.timeEstimateSec,
+        averageSolveSec: q.averageSolveSec,
         isDailyChallenge: q.isDailyChallenge,
         userStatus,
         isBookmarked: learnerState.bookmarkedSet.has(q.id),

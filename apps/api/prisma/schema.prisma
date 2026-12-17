@@ -348,7 +348,8 @@ model Question {
   roleTags           String[]           @default([]) @map("role_tags")
   hiringYear         Int?               @map("hiring_year")
   hiringDrive        String?            @map("hiring_drive") @db.VarChar(120)
-  acceptanceRate     Float              @default(75) @map("acceptance_rate")
+  acceptanceRate     Float?             @map("acceptance_rate")
+  averageSolveSec    Int?               @map("average_solve_sec")
   solveCount         Int                @default(0) @map("solve_count")
   options            Json?
   correctAnswer      Json?              @map("correct_answer")
@@ -433,6 +434,8 @@ model PracticeAttempt {
   submittedCode  String?  @map("submitted_code") @db.Text
   language       String?  @db.VarChar(32)
   isCorrect      Boolean  @default(false) @map("is_correct")
+  graded         Boolean  @default(true)
+  activeSeconds  Int?     @map("active_seconds")
   status         String   @default("ATTEMPTED") @db.VarChar(24)
   createdAt      DateTime @default(now()) @map("created_at")
 
@@ -440,6 +443,7 @@ model PracticeAttempt {
 
   @@index([learnerKey, questionId])
   @@index([learnerKey, createdAt])
+  @@index([questionId, learnerKey, createdAt])
   @@map("practice_attempts")
 }
 

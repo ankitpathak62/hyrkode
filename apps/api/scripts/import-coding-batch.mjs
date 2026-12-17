@@ -98,7 +98,7 @@ async function run(tx) {
         sourceName: q.sourceName, sourceType: 'OTHER', attributionText: q.sourceName,
         contentType: 'CANDIDATE_REPORTED', format: 'CODING', categorySlug: 'dsa', difficulty: levels[q.level],
         topicId: topicIds[0], normalizedHash: q.normalizedHash, publishedAt: new Date(), verificationStatus: 'VERIFIED',
-        acceptanceRate: 0, executionMode: 'STDIN_STDOUT',
+        executionMode: 'STDIN_STDOUT',
         inputFormat: 'Read one line in the format shown in the examples, including the variable names.',
         outputFormat: 'Print the result as shown in the examples.',
         codeTestCases: { create: q.sampleCases.map(({ input, output, explanation }, orderIndex) =>
