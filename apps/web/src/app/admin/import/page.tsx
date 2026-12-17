@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminOverview } from '@/components/admin/admin-overview';
+
 import type { BulkImportResponseDto } from '@hyrkode/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -54,7 +56,8 @@ function downloadFile(filename: string, content: string, mime: string) {
 export default function AdminBulkImportPage() {
   const queryClient = useQueryClient();
   const [format, setFormat] = useState<'csv' | 'json'>('csv');
-  const [rawText, setRawText] = useState('');
+  const [rawText, setText] = useState('');
+  const setRawText = (text: string) => { setText(text); setReport(null); };
   const [report, setReport] = useState<BulkImportResponseDto | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
@@ -107,8 +110,8 @@ export default function AdminBulkImportPage() {
 
   return (
     <AdminShell
-      title="Bulk Import Questions"
-      subtitle="Validate CSV or JSON question batches, check duplicates & company/topic tags, and safely import"
+      title="Import Questions"
+      subtitle="Upload CSV or JSON, check for duplicates and review validation results."
     >
       <div className="space-y-6">
         <AdminToastBanner
@@ -119,7 +122,7 @@ export default function AdminBulkImportPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">1. Templates &amp; File Upload</CardTitle>
+            <CardTitle className="text-base">Templates &amp; file upload</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-xs">
             <div className="flex flex-wrap gap-2">
@@ -164,7 +167,7 @@ export default function AdminBulkImportPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 font-medium hover:bg-[var(--muted)]">
+              <label className="pf-file-zone inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 font-medium hover:bg-[var(--muted)]">
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>Upload .CSV or .JSON File</span>
                 <input
@@ -179,7 +182,7 @@ export default function AdminBulkImportPage() {
                 <span>Format:</span>
                 <button
                   type="button"
-                  onClick={() => setFormat('csv')}
+                  onClick={() => { setFormat('csv'); setReport(null); }}
                   className={`rounded-lg border px-3 py-1.5 font-semibold cursor-pointer ${
                     format === 'csv'
                       ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
@@ -190,7 +193,7 @@ export default function AdminBulkImportPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFormat('json')}
+                  onClick={() => { setFormat('json'); setReport(null); }}
                   className={`rounded-lg border px-3 py-1.5 font-semibold cursor-pointer ${
                     format === 'json'
                       ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
@@ -207,7 +210,7 @@ export default function AdminBulkImportPage() {
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder="Paste CSV or JSON question data here..."
-              className="font-mono text-xs"
+              className="pf-import-text font-mono text-xs" aria-label="Question data"
             />
 
             <div className="flex flex-wrap gap-2">
@@ -256,24 +259,12 @@ export default function AdminBulkImportPage() {
               ) : null}
             </CardHeader>
             <CardContent className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-lg border border-[var(--border)] p-3">
-                  <p className="text-[var(--muted-foreground)]">Total Rows</p>
-                  <p className="text-lg font-bold">{report.totalRows}</p>
-                </div>
-                <div className="rounded-lg border border-[var(--border)] p-3">
-                  <p className="text-[var(--muted-foreground)]">Valid Rows</p>
-                  <p className="text-lg font-bold text-emerald-600">{report.validCount}</p>
-                </div>
-                <div className="rounded-lg border border-[var(--border)] p-3">
-                  <p className="text-[var(--muted-foreground)]">Duplicates</p>
-                  <p className="text-lg font-bold text-amber-600">{report.duplicateCount}</p>
-                </div>
-                <div className="rounded-lg border border-[var(--border)] p-3">
-                  <p className="text-[var(--muted-foreground)]">Imported</p>
-                  <p className="text-lg font-bold text-[var(--primary)]">{report.importedCount}</p>
-                </div>
-              </div>
+              <AdminOverview items={[
+                ['Total rows', report.totalRows, 'Layers'],
+                ['Valid rows', report.validCount, 'CircleCheck'],
+                ['Duplicates', report.duplicateCount, 'AlertTriangle'],
+                ['Imported', report.importedCount, 'CheckCheck'],
+              ]} />
 
               <div className="space-y-2">
                 {report.rows.map((row) => (

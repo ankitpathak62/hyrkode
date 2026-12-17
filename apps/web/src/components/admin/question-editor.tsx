@@ -504,15 +504,21 @@ export function QuestionEditor({
   };
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="pf-editor space-y-5">
+      <nav className="pf-jump" aria-label="Question sections">
+        {[
+          ['basics', 'Basics'], ['companies', 'Companies (' + selectedCompanies.length + ')'],
+          ['topics', 'Topics (' + selectedTopicIds.length + ')'], ['content', 'Question content'], ['source', 'Source'],
+        ].map(([id, name], i) => <a href={'#editor-' + id} key={id}><b>{i + 1}</b>{name}</a>)}
+      </nav>
       <AdminToastBanner
         message={toast?.msg ?? null}
         type={toast?.type}
         onClose={() => setToast(null)}
       />
 
-      {/* A. Basic Information */}
-      <Card>
+      {/* Basic information */}
+      <Card id="editor-basics" className="pf-editor-card">
         <CardHeader>
           <CardTitle className="text-base">A. Basic Information</CardTitle>
         </CardHeader>
@@ -660,14 +666,14 @@ export function QuestionEditor({
       </Card>
 
       {/* B. Multi-Company Tagging */}
-      <Card>
+      <Card id="editor-companies" className="pf-editor-card">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div>
             <CardTitle className="text-base">
-              B. Company Tagging (Multi-Company Mapping)
+              Company tagging
             </CardTitle>
             <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
-              Stored once in the database and linked automatically to every selected company&apos;s preparation page.
+              Select the companies where students can find this question.
             </p>
           </div>
           <Link href="/admin/companies" className="text-xs font-semibold text-[var(--primary)] hover:underline">
@@ -774,10 +780,10 @@ export function QuestionEditor({
       </Card>
 
       {/* C. Multi-Topic Tagging & D. Additional Tags */}
-      <Card>
+      <Card id="editor-topics" className="pf-editor-card">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle className="text-base">C. Topic Tagging &amp; D. Additional Tags</CardTitle>
+            <CardTitle className="text-base">Topics &amp; tags</CardTitle>
             <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
               Assign one or more database topics and discovery tags.
             </p>
@@ -902,10 +908,10 @@ export function QuestionEditor({
       </Card>
 
       {/* E. Question-Type-Specific Fields */}
-      <Card>
+      <Card id="editor-content" className="pf-editor-card">
         <CardHeader>
           <CardTitle className="text-base">
-            E. Type-Specific Configuration (
+            Question content (
             {ADMIN_QUESTION_TYPES.find((t) => t.value === format)?.label ?? format})
           </CardTitle>
         </CardHeader>
@@ -1369,9 +1375,9 @@ export function QuestionEditor({
       </Card>
 
       {/* F. Source & Verification */}
-      <Card>
+      <Card id="editor-source" className="pf-editor-card">
         <CardHeader>
-          <CardTitle className="text-base">F. Source, Attribution &amp; Verification</CardTitle>
+          <CardTitle className="text-base">Source, attribution &amp; verification</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
@@ -1451,7 +1457,7 @@ export function QuestionEditor({
       </Card>
 
       {/* Sticky Save / Preview / Publish Footer */}
-      <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 p-3 shadow-lg backdrop-blur">
+      <div className="pf-editor-actions sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 p-3 shadow-lg backdrop-blur">
         <Button type="button" variant="outline" size="sm" onClick={() => setPreviewOpen(true)}>
           <Eye className="h-4 w-4" aria-hidden="true" />
           <span>Preview Student View</span>

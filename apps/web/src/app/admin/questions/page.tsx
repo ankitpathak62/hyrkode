@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminOverview, AdminMessage } from '@/components/admin/admin-overview';
+
 import {
   ADMIN_QUESTION_TYPES,
   DifficultyLevel,
@@ -11,6 +13,7 @@ import {
 } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useAdminDashboard } from '@/components/admin/use-admin-dashboard';
 import { useSearchParams } from 'next/navigation';
 import {
   CheckCircle2,
@@ -199,7 +202,13 @@ function QuestionsManagerInner() {
     }
   };
 
+  const stats = useAdminDashboard().data?.data.stats;
   const rows = questionsQuery.data?.data ?? [];
+  const reset = () => {
+    setSearchInput(''); setDebouncedQ(''); setCompanyFilter('all'); setTopicFilter('all');
+    setDifficultyFilter('all'); setFormatFilter('all'); setStatusFilter('all'); setSort('newest'); setPage(1);
+    window.history.replaceState(null, '', '/admin/questions');
+  };
   const meta = questionsQuery.data?.meta;
 
   return (
@@ -210,7 +219,12 @@ function QuestionsManagerInner() {
         onClose={() => setToast(null)}
       />
 
-      {/* Search + Multi-Filter Bar */}
+      <AdminOverview ready={!!stats} items={[
+        ['All questions', stats?.totalQuestions, 'FileQuestion', '/admin/questions'],
+        ['Published', stats?.publishedQuestions, 'CircleCheck', '/admin/questions?status=VERIFIED'],
+        ['Drafts', stats?.draftQuestions, 'FileEdit', '/admin/questions?status=DRAFT'],
+        ['Pending review', stats?.pendingReview, 'Clock', '/admin/questions?status=PENDING_REVIEW'],
+      ]} />
       <Card className="space-y-3 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-md">
@@ -221,20 +235,18 @@ function QuestionsManagerInner() {
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search questions by title, slug, or UUID..."
+              aria-label="Search questions" placeholder="Search by title, slug or ID"
               className="pl-9"
             />
           </div>
 
-          <Link href="/admin/questions/new">
-            <Button size="sm" className="w-full sm:w-auto">
-              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-              <span>Add New Question</span>
-            </Button>
-          </Link>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-[var(--pf-quiet)]">{meta && meta.total + (meta.total === 1 ? ' result' : ' results')}</span>
+            <Button size="sm" variant="outline" onClick={reset}>Reset filters</Button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="pf-question-filters grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           <select
             aria-label="Filter by company"
             value={companyFilter}
@@ -330,7 +342,7 @@ function QuestionsManagerInner() {
         </div>
       </Card>
 
-      {questionsQuery.isLoading ? (
+      {questionsQuery.isError ? <AdminMessage error loading={false} retry={questionsQuery.refetch} /> : questionsQuery.isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-20 w-full rounded-xl" />
@@ -338,12 +350,14 @@ function QuestionsManagerInner() {
         </div>
       ) : rows.length === 0 ? (
         <Card className="p-8 text-center text-sm text-[var(--muted-foreground)]">
-          No questions matched the active filters.
+          <FilePlus2 size={26} className="mx-auto mb-3 text-[var(--pf-accent)]" />
+          <h2 className="font-semibold text-[var(--pf-ink)]">{statusFilter === 'PENDING_REVIEW' ? 'No questions awaiting review' : statusFilter === 'DRAFT' ? 'No drafts found' : 'No matching questions'}</h2>
+          <button className="mt-3 text-[var(--pf-accent)]" onClick={reset}>View all questions →</button>
         </Card>
       ) : (
         <>
           {/* Desktop Table */}
-          <Card className="hidden overflow-x-auto lg:block">
+          <Card className="pf-question-table hidden overflow-x-auto xl:block">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--muted)]/40 text-[var(--muted-foreground)]">
@@ -363,7 +377,7 @@ function QuestionsManagerInner() {
                     <td className="max-w-[260px] p-3">
                       <Link
                         href={`/admin/questions/${q.id}/edit`}
-                        className="block truncate font-semibold text-[var(--foreground)] hover:text-[var(--primary)]"
+                        className="block font-semibold text-[var(--foreground)] hover:text-[var(--primary)]"
                       >
                         {q.title}
                       </Link>
@@ -480,7 +494,7 @@ function QuestionsManagerInner() {
           </Card>
 
           {/* Mobile & Tablet Card Listing */}
-          <div className="grid grid-cols-1 gap-3 lg:hidden">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:hidden">
             {rows.map((q) => (
               <Card key={q.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -496,7 +510,7 @@ function QuestionsManagerInner() {
                     </p>
                   </div>
                   <Badge variant={q.verificationStatus === 'VERIFIED' ? 'success' : 'warning'}>
-                    {q.verificationStatus === 'VERIFIED' ? 'Published' : q.verificationStatus}
+                    {q.verificationStatus === 'VERIFIED' ? 'Published' : q.verificationStatus === 'DRAFT' ? 'Draft' : 'Review'}
                   </Badge>
                 </div>
 
@@ -538,7 +552,7 @@ function QuestionsManagerInner() {
                   <Button size="sm" variant="outline" onClick={() => duplicateMutation.mutate(q.id)}>
                     Duplicate
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => setDeleteTarget(q)}>
+                  <Button size="sm" variant="outline" aria-label="Delete" onClick={() => setDeleteTarget(q)}>
                     <Trash2 className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
                   </Button>
                 </div>
@@ -616,8 +630,12 @@ function QuestionsManagerInner() {
 export default function AdminQuestionsPage() {
   return (
     <AdminShell
-      title="Question Management"
-      subtitle="Search, filter, preview, publish, duplicate, and edit Hyrkode questions"
+      title="Question Bank"
+      subtitle="Search, edit and publish practice questions."
+      actions={<>
+        <Link className="pf-action" href="/admin/import">Import Questions</Link>
+        <Link className="pf-action pf-primary" href="/admin/questions/new"><FilePlus2 size={17} />Add New Question</Link>
+      </>}
     >
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <QuestionsManagerInner />
