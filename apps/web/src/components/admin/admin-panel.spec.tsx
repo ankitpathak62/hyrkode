@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Providers } from '@/components/providers';
 import AdminDashboardPage from '@/app/admin/page';
@@ -85,10 +85,31 @@ describe('PrepForge Admin Panel UI', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Admin Dashboard')).toBeInTheDocument();
-      expect(screen.getByText(/Development Mode: Direct password-free Admin Panel/i)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Development mode.*password-free/i })).toHaveAttribute('href', '/admin/settings');
       expect(screen.getByText('160')).toBeInTheDocument();
       expect(screen.getByText('Questions by Difficulty')).toBeInTheDocument();
     });
+  });
+
+  it('shows a recoverable API error instead of inventing zero counts', async () => {
+    apiFetchMock.mockRejectedValueOnce(new Error('Offline'));
+    render(<Providers><AdminDashboardPage /></Providers>);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dashboard data is unavailable');
+    expect(screen.queryByLabelText('Platform statistics')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Development mode/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    const metrics = await screen.findByLabelText('Platform statistics');
+    expect(within(metrics).getByText('160')).toBeInTheDocument();
+    expect(within(metrics).getAllByText('0')).toHaveLength(2);
+  });
+
+  it('drills into the correct question filters and switches to activity', async () => {
+    render(<Providers><AdminDashboardPage /></Providers>);
+    expect(await screen.findByRole('link', { name: /MCQ.*10 questions/ })).toHaveAttribute('href', '/admin/questions?format=MCQ');
+    expect(screen.getByRole('link', { name: /Google.*6 questions/ })).toHaveAttribute('href', '/admin/questions?company=google');
+    expect(screen.getByRole('link', { name: /Easy.*14/ })).toHaveAttribute('href', '/admin/questions?difficulty=BEGINNER');
+    fireEvent.click(screen.getByRole('button', { name: 'Last 14 days' }));
+    expect(screen.getByRole('heading', { name: 'Questions Added' })).toBeInTheDocument();
   });
 
   it('supports multi-company tagging with logos, type switching (MCQ -> Coding), and mobile/desktop preview', async () => {

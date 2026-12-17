@@ -55,12 +55,14 @@ function QuestionsManagerInner() {
   const searchParams = useSearchParams();
   const urlStatus = searchParams.get('status') ?? 'all';
   const urlFormat = searchParams.get('format') ?? 'all';
+  const urlCompany = searchParams.get('company') ?? 'all';
+  const urlDifficulty = searchParams.get('difficulty') ?? 'all';
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQ, setDebouncedQ] = useState('');
-  const [companyFilter, setCompanyFilter] = useState('all');
+  const [companyFilter, setCompanyFilter] = useState(urlCompany);
   const [topicFilter, setTopicFilter] = useState('all');
-  const [difficultyFilter, setDifficultyFilter] = useState('all');
+  const [difficultyFilter, setDifficultyFilter] = useState(urlDifficulty);
   const [formatFilter, setFormatFilter] = useState(urlFormat);
   const [statusFilter, setStatusFilter] = useState(urlStatus);
   const [sort, setSort] = useState<'newest' | 'oldest' | 'most_solved' | 'difficulty'>('newest');
@@ -70,6 +72,12 @@ function QuestionsManagerInner() {
   const [deleteTarget, setDeleteTarget] = useState<AdminQuestionListItemDto | null>(null);
   const [previewData, setPreviewData] = useState<PreviewQuestionData | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+
+  useEffect(() => {
+    setCompanyFilter(urlCompany);
+    setDifficultyFilter(urlDifficulty);
+    setPage(1);
+  }, [urlCompany, urlDifficulty]);
 
   useEffect(() => {
     setStatusFilter(urlStatus);
