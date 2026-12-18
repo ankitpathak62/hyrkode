@@ -4,6 +4,7 @@ import type { PracticeQuestionDetail } from '@hyrkode/shared';
 import { Building2, ChevronDown, CircleCheck, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
+import { CompanyBadge } from '@/components/companies/company-badge';
 import { Badge } from '@/components/ui/badge';
 import { DIFFICULTY_LABELS } from './practice-constants';
 import './coding-problem.css';
@@ -21,9 +22,9 @@ export function CodingProblem({ question: q }: { question: PracticeQuestionDetai
   const examples = q.sampleCases ?? [];
   const problem = examples.length ? q.statement.split(/\n\n\*\*Example:\*\*\s*\n/)[0] : q.statement;
   const topicTags = q.topics?.length ? q.topics : [{ slug: q.topicSlug, name: q.topicName }];
-  const companyTags = q.companySlugs.map(slug => ({
-    slug, name: q.companies?.find(c => c.slug === slug)?.name ?? slug.split('-').join(' '),
-  }));
+  const companyTags = q.companySlugs.map(slug =>
+    q.companies?.find(c => c.slug === slug) ?? { slug, name: slug.split('-').join(' '), logoUrl: null },
+  );
   const level = q.difficulty === 'BEGINNER' ? 'success' : q.difficulty === 'INTERMEDIATE' ? 'warning' : 'danger';
   const groups = [
     { ref: companies, items: companyTags, label: 'Company Tags', key: 'companies' },
@@ -65,7 +66,10 @@ export function CodingProblem({ question: q }: { question: PracticeQuestionDetai
     {groups.map(group => group.items.length > 0 && <details open ref={group.ref} key={group.key}>
       <summary>{group.label}<ChevronDown /></summary>
       <div className="problem-tags">
-        {group.items.map(item => <Link key={item.slug} href={'/practice?' + group.key + '=' + encodeURIComponent(item.slug)}>{item.name}</Link>)}
+        {group.items.map(item => <Link key={item.slug} href={'/practice?' + group.key + '=' + encodeURIComponent(item.slug)} className="inline-flex items-center gap-2">
+          {'logoUrl' in item && typeof item.logoUrl === 'string' && <CompanyBadge name={item.name} logoUrl={item.logoUrl} size="xs" />}
+          {item.name}
+        </Link>)}
       </div>
     </details>)}
     {(q.inputFormat || q.outputFormat) && <details>

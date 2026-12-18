@@ -55,7 +55,7 @@ export interface PracticeQuestionItem {
 }
 
 export interface PracticeQuestionDetail extends PracticeQuestionItem {
-  companies?: { name: string; slug: string }[];
+  companies?: { name: string; slug: string; logoUrl?: string | null }[];
   sourceName?: string | null;
   attributionText?: string | null;
   statement: string;

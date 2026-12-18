@@ -25,6 +25,12 @@ export class JobsController {
     return { data: await this.jobs.list(false) };
   }
 
+  @Get('indeed')
+  @Header('Cache-Control', 'no-store')
+  async indeed() {
+    return { data: await this.jobs.indeed() };
+  }
+
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @Header('Cache-Control', 'private, no-store')

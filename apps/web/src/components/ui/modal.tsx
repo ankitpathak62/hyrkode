@@ -50,7 +50,7 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full max-w-lg rounded-t-xl border border-[var(--border)] bg-[var(--surface)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-xl sm:pb-5',
+          'max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto overscroll-contain [overflow-wrap:anywhere] rounded-t-xl sm:max-h-[calc(100dvh-2rem)] border border-[var(--border)] bg-[var(--surface)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-xl sm:pb-5',
           className,
         )}
         onClick={(event) => event.stopPropagation()}
@@ -70,7 +70,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--ring)] cursor-pointer"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--ring)] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

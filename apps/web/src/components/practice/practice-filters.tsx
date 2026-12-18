@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { SlidersHorizontal } from 'lucide-react';
+import { CompanyBadge } from '@/components/companies/company-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -32,7 +33,7 @@ function FilterGroup({
   onToggle,
 }: {
   title: string;
-  options: ReadonlyArray<{ value?: string; slug?: string; label: string }>;
+  options: ReadonlyArray<{ value?: string; slug?: string; label: string; logoUrl?: string | null }>;
   selected: string[];
   onToggle: (val: string) => void;
 }) {
@@ -54,7 +55,7 @@ function FilterGroup({
           return (
             <label
               key={val}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 text-sm text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+              className="flex max-sm:min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 text-sm text-[var(--foreground)] transition hover:bg-[var(--muted)]"
             >
               <input
                 type="checkbox"
@@ -62,6 +63,7 @@ function FilterGroup({
                 onChange={() => onToggle(val)}
                 className="h-4 w-4 rounded border-[var(--border)] accent-[var(--primary)]"
               />
+              {opt.logoUrl && <CompanyBadge name={opt.label} logoUrl={opt.logoUrl} size="xs" />}
               <span className="text-xs font-medium">{opt.label}</span>
             </label>
           );
@@ -85,7 +87,7 @@ export function PracticeFiltersPanel({
   inDrawer?: boolean;
 }) {
   const filters = usePracticeFilters();
-  const toOption = ({ name, slug, count }: PracticeFacet) => ({ label: name + ' (' + count + ')', slug });
+  const toOption = ({ name, slug, count, logoUrl }: PracticeFacet) => ({ logoUrl, label: name + ' (' + count + ')', slug });
   const toggleItem = (key: keyof PracticeFilterState, val: string) => {
     const current = draft[key];
     const next = current.includes(val)

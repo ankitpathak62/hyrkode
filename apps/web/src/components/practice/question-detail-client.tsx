@@ -22,6 +22,7 @@ import { QuestionMetrics } from './question-metrics';
 import { useSolveTime } from './use-solve-time';
 import { CodingProblem } from './coding-problem';
 import { QuestionWorkspace } from './question-workspace';
+import { CompanyBadge } from '@/components/companies/company-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -288,11 +289,15 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
         {question.companySlugs.length ? (
           <div className="flex flex-wrap items-center gap-1.5 pt-2">
             <span className="text-xs text-[var(--muted-foreground)]">Companies:</span>
-            {question.companySlugs.map((c) => (
-              <Badge key={c} variant="outline" className="uppercase text-[10px]">
-                {c}
-              </Badge>
-            ))}
+            {question.companySlugs.map(slug => {
+              const company = question.companies?.find(c => c.slug === slug);
+              return (
+                <Badge key={slug} variant="outline" className="gap-1 text-xs">
+                  {company?.logoUrl && <CompanyBadge name={company.name} logoUrl={company.logoUrl} size="xs" />}
+                  {company?.name ?? slug}
+                </Badge>
+              );
+            })}
           </div>
         ) : null}
 

@@ -156,17 +156,18 @@ export function CompanyDetailClient({ slug, prep }: { slug: string; prep?: strin
           <Card>
             <CardHeader>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-4">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                   <CompanyBadge
                     name={company.name}
                     brandColor={company.brandColor}
                     logoUrl={company.logoUrl}
                     size="lg"
+                    className="max-sm:h-12 max-sm:w-20 max-sm:p-2"
                     priority
                   />
-                  <div>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                      <h1 className="text-xl font-bold tracking-tight sm:text-3xl">
                         {company.name} Preparation
                       </h1>
                       <Badge variant="outline">{company.industry}</Badge>

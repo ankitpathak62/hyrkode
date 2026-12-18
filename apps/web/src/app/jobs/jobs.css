@@ -252,3 +252,28 @@
 .jp-prep-links a:hover { background:var(--accent); text-decoration:underline; }
 .jp-prep-links svg { flex-shrink:0; }
 @media(min-width:1161px) and (max-height:750px) { .jp-prep-links { grid-template-columns:repeat(2,1fr); font-size:13px; } }
+.jp-search-only { padding-top:12px; }
+.jp-search-only .jp-banner { height:auto; min-height:150px; padding-inline:clamp(20px,5vw,80px); }
+.jp-search-only .jp-art { min-height:136px; width:min(25vw,280px); }
+.jp-finder { max-width:1000px; margin:clamp(26px,6vw,80px) auto 24px; padding:clamp(20px,3vw,38px); }
+.jp-finder-heading { display:flex; gap:16px; align-items:center; margin-bottom:26px; }
+.jp-finder-heading span { background:var(--pale); color:var(--primary-job); border-radius:14px; padding:14px; }
+.jp-finder h2,.jp-publisher h2 { font-size:23px; }
+.jp-finder p,.jp-publisher p { font-size:14px; color:var(--subtle); margin-top:5px; }
+.jp-finder form { display:grid; grid-template-columns:1.15fr 1fr auto; align-items:end; gap:14px; }
+.jp-finder label { min-width:0; font-weight:650; font-size:14px; }
+.jp-finder .jp-input { width:100%; margin-top:8px; height:50px; }
+.jp-finder .jp-input input { min-width:0; font-size:15px; }
+.jp-finder button { height:50px; }
+.jp-open-indeed { display:inline-flex; align-items:center; color:var(--primary-job); gap:5px; margin-top:18px; }
+.jp-publisher { margin:32px auto; max-width:700px; }
+.jp-publisher h2 { margin-bottom:20px; }
+@media(max-width:800px) {
+  .jp-finder form { grid-template-columns:1fr; }
+  .jp-finder .jp-input { height:48px; }
+  .jp-finder .jp-input input { font-size:16px; }
+  .jp-search-only .jp-banner { padding-inline:18px; }
+  .jp-search-only .jp-art { width:33%; min-height:0; }
+  .jp-finder-heading { gap:12px; }
+  .jp-finder h2 { font-size:20px; }
+}

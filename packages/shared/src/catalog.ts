@@ -55,6 +55,7 @@ export const MockTestSummarySchema = z.object({
   description: z.string(),
   companyName: z.string().nullable(),
   companySlug: z.string().nullable(),
+  companyLogoUrl: z.string().nullable().optional(),
   durationMinutes: z.number().int(),
   totalQuestions: z.number().int(),
   totalMarks: z.number().int(),

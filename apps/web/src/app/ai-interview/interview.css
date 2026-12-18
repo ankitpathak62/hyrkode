@@ -89,3 +89,7 @@
   .iv-pane,.iv-pane fieldset { gap:14px; }
   .iv .iv-row { flex-wrap:wrap; gap:6px; }
 }
+@media(max-width:420px) {
+  .iv-fields, .iv-fields.three { grid-template-columns:minmax(0,1fr); }
+  .iv-fields.three label:first-child { grid-column:auto; }
+}

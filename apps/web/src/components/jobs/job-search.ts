@@ -35,10 +35,9 @@ export function filterGroups(rows: JobSummary[], admin = false): Group[] {
       option('5+ years', job => job.maxYears >= 5),
     ] },
   ];
-  groups.unshift({ key: 'source', label: 'Job Source', all: 'All Sources', open: true, options: [
+  if (admin || rows.some(row => !row.indeedUrl)) groups.unshift({ key: 'source', label: 'Job Source', all: 'All Sources', open: true, options: [
     option('Indeed', job => !!job.indeedUrl),
     option('Hyrkode', job => !job.indeedUrl && !job.sample),
-    ...(rows.some(job => job.sample) ? [option('Sample', job => job.sample)] : []),
   ] });
   if (admin) {
     groups.unshift(
@@ -82,8 +81,6 @@ export function filterJobs<T extends JobSummary>(rows: T[], groups: Group[], par
       filters.every(group => group.some(item => item.match(job)));
   });
 
-  // Keep live openings ahead of local development fixtures.
-  results.sort((a, b) => Number(a.sample) - Number(b.sample));
   switch (params.get('sort')) {
     case 'salary': return results.sort((a, b) => (b.maxLpa ?? 0) - (a.maxLpa ?? 0));
     case 'recent': return results.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));

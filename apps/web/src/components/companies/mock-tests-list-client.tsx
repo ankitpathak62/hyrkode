@@ -1,5 +1,7 @@
 'use client';
 
+import { CompanyBadge } from './company-badge';
+
 import type { DifficultyLevel } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -18,6 +20,7 @@ interface MockTestListItem {
   description: string;
   companySlug: string | null;
   companyName: string | null;
+  companyLogoUrl: string | null;
   durationMinutes: number;
   totalQuestions: number;
   totalMarks: number;
@@ -62,8 +65,11 @@ export function MockTestsListClient() {
           {tests.map((test) => (
             <Card key={test.id} className="flex flex-col justify-between">
               <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge>{test.companyName ?? 'General'}</Badge>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex min-w-0 items-center gap-2 text-xs font-semibold">
+                  {test.companyName && <CompanyBadge name={test.companyName} logoUrl={test.companyLogoUrl} size="sm" />}
+                  {test.companyName ?? 'General'}
+                </span>
                   <Badge variant="outline">{DIFFICULTY_LABELS[test.difficulty]}</Badge>
                 </div>
                 <CardTitle className="mt-2 text-base">{test.title}</CardTitle>

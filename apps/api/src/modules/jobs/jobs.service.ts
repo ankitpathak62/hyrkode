@@ -2,7 +2,7 @@ import {
   BadRequestException, ConflictException, Injectable, NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { ListingInput, ListingStatus } from '@hyrkode/shared';
+import { ListingInputSchema, type ListingInput, type ListingStatus } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const company = { id: true, name: true, slug: true, logoUrl: true } as const;
@@ -18,9 +18,46 @@ export class JobsService {
 
   private visible(admin: boolean): Prisma.JobListingWhereInput {
     return {
-      ...(process.env.NODE_ENV === 'development' ? {} : { sample: false }),
+      sample: false,
       ...(admin ? {} : { status: 'ACTIVE', company: { isPublished: true } }),
     };
+  }
+
+  // Only a current provider response can supply the content of a public job card.
+  // Local records supply identifiers for bookmarks, moderation and company preparation.
+  async indeed() {
+    const endpoint = process.env.INDEED_FEED_URL?.trim();
+    if (!endpoint || !URL.canParse(endpoint)) return [];
+    const url = new URL(endpoint);
+    if (url.protocol !== 'https:' || url.username || url.password) return [];
+    const token = process.env.INDEED_FEED_TOKEN?.trim();
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      redirect: 'error', signal: AbortSignal.timeout(6000),
+    }).catch(() => null);
+    if (!response?.ok) return [];
+    const data: unknown = await response.json().catch(() => null);
+    if (!Array.isArray(data)) return [];
+
+    const live = new Map<string, ListingInput & { createdAt: Date }>();
+    for (const row of data) {
+      if (!row || typeof row.postedAt !== 'string') continue;
+      const { postedAt, ...listing } = row;
+      const createdAt = new Date(postedAt);
+      const parsed = ListingInputSchema.safeParse(listing);
+      if (!parsed.success || !parsed.data.indeedUrl || parsed.data.status !== 'ACTIVE' ||
+          !Number.isFinite(createdAt.getTime()) || createdAt.getTime() > Date.now()) continue;
+      live.set(parsed.data.indeedUrl, { ...parsed.data, createdAt });
+    }
+    if (!live.size) return [];
+    const records = await this.db.jobListing.findMany({
+      where: { ...this.visible(false), indeedUrl: { in: [...live.keys()] } },
+      select: { id: true, number: true, indeedUrl: true, company: { select: { ...company, overview: true } } },
+    });
+    return records.flatMap(({ indeedUrl, ...record }) => {
+      const job = indeedUrl && live.get(indeedUrl);
+      return job && job.companyId === record.company.id ? [{ ...record, ...job, sample: false }] : [];
+    }).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   list(admin: boolean) {
@@ -134,7 +171,6 @@ export class JobsService {
       if (id) {
         const existing = await tx.jobListing.findFirst({ where: { id, ...this.visible(true) } });
         if (!existing) throw new NotFoundException('Job not found.');
-        if (existing.sample && input.indeedUrl) throw new BadRequestException('Create a separate job for this Indeed link.');
         if (existing.indeedUrl && !input.indeedUrl) {
           throw new BadRequestException('An Indeed listing must keep its direct link.');
         }

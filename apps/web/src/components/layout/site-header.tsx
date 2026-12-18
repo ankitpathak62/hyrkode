@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Bot,
   ChevronDown,
   Coins,
   LayoutDashboard,
@@ -30,6 +31,7 @@ export function SiteHeader() {
   const { wallet } = useWallet();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const focusSearch = useRef(false);
   const wasOpenRef = useRef(false);
 
   const jobs = pathname === '/jobs';
@@ -49,15 +51,20 @@ export function SiteHeader() {
       };
       window.addEventListener('keydown', onKeyDown);
 
+      const desktop = window.matchMedia(fullAccount ? '(min-width: 1480px)' : '(min-width: 1230px)');
+      const close = () => setMobileNavOpen(false);
+      desktop.addEventListener('change', close);
+
       // Move focus inside drawer for keyboard/screen-reader accessibility
       requestAnimationFrame(() => {
         const firstFocusable = drawerRef.current?.querySelector<HTMLElement>(
-          'input, a[href], button:not([disabled])',
+          focusSearch.current ? 'input' : 'a[href]',
         );
-        firstFocusable?.focus();
+        firstFocusable?.focus({ preventScroll: true });
       });
 
       return () => {
+        desktop.removeEventListener('change', close);
         document.body.style.overflow = prevOverflow;
         window.removeEventListener('keydown', onKeyDown);
       };
@@ -68,7 +75,7 @@ export function SiteHeader() {
       menuButtonRef.current?.focus();
     }
     return undefined;
-  }, [mobileNavOpen, setMobileNavOpen]);
+  }, [mobileNavOpen, setMobileNavOpen, fullAccount]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--navbar-background)]">
@@ -125,7 +132,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            onClick={() => setMobileNavOpen(true)}
+            onClick={() => { focusSearch.current = true; setMobileNavOpen(true); }}
             aria-label="Open search and navigation"
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:hidden cursor-pointer"
           >
@@ -218,7 +225,7 @@ export function SiteHeader() {
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+            onClick={() => { focusSearch.current = false; setMobileNavOpen(!mobileNavOpen); }}
             aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileNavOpen}
             aria-controls="mobile-navigation-drawer"
@@ -249,13 +256,13 @@ export function SiteHeader() {
             aria-modal="true"
             aria-label="Mobile navigation drawer"
             onClick={(e) => e.stopPropagation()}
-            className="h-full w-full overflow-y-auto border-t border-[var(--border)] bg-[var(--surface)] p-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:ml-auto sm:max-w-sm sm:border-l"
+            className="h-full w-full overflow-y-auto overscroll-contain border-t border-[var(--border)] bg-[var(--surface)] p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:ml-auto sm:max-w-sm sm:border-l"
           >
             <div className="space-y-5">
-              <GlobalSearchBar className="w-full" />
+              <GlobalSearchBar className="w-full" onSelect={() => setMobileNavOpen(false)} />
 
               <nav aria-label="Mobile menu" className="grid grid-cols-1 gap-1.5">
-                {PRIMARY_NAV_ITEMS.map((item) => {
+                {[...PRIMARY_NAV_ITEMS, { href: '/ai-interview', label: 'AI Interview', icon: Bot }].map((item) => {
                   const Icon = item.icon;
                   const active =
                     item.href === '/'

@@ -751,7 +751,7 @@ export function CompaniesPageClient() {
                         size="md"
                       />
                       <div className="min-w-0">
-                        <CardTitle className="truncate text-base">
+                        <CardTitle className="text-base [overflow-wrap:anywhere]">
                           {company.name}
                         </CardTitle>
                         <p className="truncate text-xs text-[var(--muted-foreground)]">

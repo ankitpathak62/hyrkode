@@ -10,9 +10,9 @@ export type AdminView = keyof typeof viewNames;
 export function ProviderDialog({ close }: { close: () => void }) {
   return <Dialog title="Job providers and help" close={close}>
     <h3>Indeed</h3>
-    <p>Add a direct job link in Create Job or import a CSV or JSON file. Candidates complete their application on Indeed. Listings are managed here manually.</p>
+    <p>Import or add direct Indeed links to match companies to the live feed. Only active matches from an authorized feed appear as Hyrkode job cards. Without a feed, candidates can search Indeed directly.</p>
     <h3>Internal jobs</h3>
-    <p>Choose internal applications only for jobs your team manages. Open a preview to see applications and reports. Local samples are for preview only.</p>
+    <p>Internal records stay in management. Open a preview to see applications and reports.</p>
     <p>Publish or expire selected listings using Bulk Actions.</p>
     <a className="job-btn primary" target="_blank" rel="noopener noreferrer" href={indeedSearch()}>Open Indeed search ↗</a>
   </Dialog>;

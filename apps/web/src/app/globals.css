@@ -137,3 +137,17 @@ h4 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep touch fields readable without triggering automatic zoom on iOS. */
+@media (max-width: 767px) and (pointer: coarse) {
+  body :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"],
+    input[type="password"], input[type="url"], input[type="tel"], input[type="number"],
+    select, textarea):not(.monaco-editor *) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+
+  html {
+    scroll-padding-block: 4.5rem calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}

@@ -24,12 +24,12 @@ function ProfileDetails() {
   if (!user) return null;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-6 [overflow-wrap:anywhere]">
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary)] text-lg font-bold text-white">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-lg font-bold text-white">
                 {user.fullName.slice(0, 1).toUpperCase()}
               </span>
               <div>
@@ -58,7 +58,7 @@ function ProfileDetails() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
             <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
               <UserCircle2 className="h-4 w-4" aria-hidden="true" />
               Member since {new Date(user.createdAt).toLocaleDateString()}
@@ -73,7 +73,7 @@ function ProfileDetails() {
 
       {/* Permanent Reward Points Wallet Summary */}
       <Card>
-        <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <Wallet className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
             <span>Permanent Reward Wallet</span>

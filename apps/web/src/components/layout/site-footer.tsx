@@ -20,7 +20,7 @@ const COMPANY_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--footer-background)] pb-20 md:pb-0">
+    <footer className="border-t border-[var(--border)] bg-[var(--footer-background)] pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="page-container py-8 sm:py-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="space-y-3 md:col-span-5">

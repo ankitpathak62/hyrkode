@@ -29,6 +29,7 @@ describe('Job search', () => {
   });
   it('filters by source along with location, work mode and skill', () => {
     const row = { ...base, indeedUrl: 'https://in.indeed.com/viewjob?jk=0123456789abcdef' };
+    expect(filterGroups([row]).some(group => group.key === 'source')).toBe(false);
     const data = [...jobs, row];
     expect(filterJobs(data, filterGroups(data), new URLSearchParams('source=Indeed&where=Noida&mode=Hybrid&skill=React'))).toEqual([row]);
     expect(filterJobs(data, filterGroups(data, true), new URLSearchParams('source=Indeed&type=Internship'))).toEqual([]);

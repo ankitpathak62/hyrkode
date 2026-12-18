@@ -43,6 +43,7 @@ export function CompanyBadge({
       <span
         className={cn(
           'inline-flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-white shadow-2xs',
+          (logoUrl === '/logos/companies/directi.svg' || logoUrl === '/logos/companies/point72.png') && 'bg-slate-900',
           CONTAINER_SIZES[size],
           className,
         )}
@@ -62,7 +63,7 @@ export function CompanyBadge({
               setHasFailed(true);
             }
           }}
-          className="max-h-full max-w-full object-contain"
+          className="h-full w-full object-contain"
         />
       </span>
     );

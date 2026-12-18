@@ -81,6 +81,7 @@ export class DashboardService {
       description: row.description,
       companyName: row.company?.name ?? null,
       companySlug: row.company?.slug ?? null,
+      companyLogoUrl: row.company?.logoUrl ?? null,
       durationMinutes: row.durationMinutes,
       totalQuestions: row.totalQuestions,
       totalMarks: row.totalMarks,

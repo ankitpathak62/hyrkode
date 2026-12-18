@@ -50,12 +50,12 @@ const LEADERBOARD_TABS: Array<{ key: LeaderboardScope; label: string }> = [
 ];
 
 const FALLBACK_COMPANY_OPTIONS = [
-  { slug: 'tcs', name: 'TCS', logoUrl: null as string | null, brandColor: '#2563EB' },
-  { slug: 'infosys', name: 'Infosys', logoUrl: null as string | null, brandColor: '#007CC3' },
-  { slug: 'wipro', name: 'Wipro', logoUrl: null as string | null, brandColor: '#7C3AED' },
-  { slug: 'google', name: 'Google', logoUrl: null as string | null, brandColor: '#2563EB' },
-  { slug: 'microsoft', name: 'Microsoft', logoUrl: null as string | null, brandColor: '#0284C7' },
-  { slug: 'amazon', name: 'Amazon', logoUrl: null as string | null, brandColor: '#D97706' },
+  { slug: 'tcs', name: 'TCS', logoUrl: '/logos/companies/tcs.svg', brandColor: '#2563EB' },
+  { slug: 'infosys', name: 'Infosys', logoUrl: '/logos/companies/infosys.svg', brandColor: '#007CC3' },
+  { slug: 'wipro', name: 'Wipro', logoUrl: '/logos/companies/wipro.svg', brandColor: '#7C3AED' },
+  { slug: 'google', name: 'Google', logoUrl: '/logos/companies/google.svg', brandColor: '#2563EB' },
+  { slug: 'microsoft', name: 'Microsoft', logoUrl: '/logos/companies/microsoft.svg', brandColor: '#0284C7' },
+  { slug: 'amazon', name: 'Amazon', logoUrl: '/logos/companies/amazon.svg', brandColor: '#D97706' },
 ];
 
 function RankMovement({ change }: { change: number }) {

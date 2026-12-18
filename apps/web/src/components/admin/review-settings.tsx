@@ -44,7 +44,7 @@ export function ReviewSettings() {
               <td className="p-2">{s.total}</td><td className="p-2">{s.missingUrl}</td><td className="p-2">{s.missingCredit}</td>
             </tr>)}</tbody>
           </table></div>}
-        <p>Company badges use initials by default. Only list reviewed filenames in NEXT_PUBLIC_APPROVED_LOGOS. A successful logo download checks the file only.</p>
+        <p>Local company logos are visible by default. Set NEXT_PUBLIC_APPROVED_LOGOS to restrict displayed files. Review brand permissions before public use.</p>
       </CardContent>
     </Card>
   </>;

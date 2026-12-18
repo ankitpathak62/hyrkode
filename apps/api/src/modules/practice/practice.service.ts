@@ -351,7 +351,7 @@ export class PracticeService {
           topic: true,
           attempts: { where: { learnerKey }, orderBy: { createdAt: 'desc' }, take: 1 },
           topics: { select: { topic: { select: { name: true, slug: true } } } },
-          companies: { select: { company: { select: { name: true, slug: true } } } },
+          companies: { select: { company: { select: { name: true, slug: true, logoUrl: true } } } },
         },
       }),
     ]);

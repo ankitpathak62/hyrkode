@@ -1,5 +1,7 @@
 'use client';
 
+import { CompanyBadge } from './company-badge';
+
 import type { CompanyTestAttemptDto } from '@hyrkode/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -27,6 +29,7 @@ interface MockTestPreview {
   instructions: string;
   companySlug: string | null;
   companyName: string | null;
+  companyLogoUrl: string | null;
   durationMinutes: number;
   totalQuestions: number;
   totalMarks: number;
@@ -174,7 +177,10 @@ export function MockTestRunnerClient({ slug }: { slug: string }) {
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge>{preview.companyName ?? 'Assessment'}</Badge>
+              <span className="inline-flex min-w-0 items-center gap-2 text-xs font-semibold">
+                  {preview.companyName && <CompanyBadge name={preview.companyName} logoUrl={preview.companyLogoUrl} size="sm" />}
+                  {preview.companyName ?? 'Assessment'}
+                </span>
               <Badge variant="outline">{preview.difficulty}</Badge>
             </div>
             <CardTitle className="mt-2 text-2xl">{preview.title}</CardTitle>

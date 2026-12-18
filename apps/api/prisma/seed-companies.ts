@@ -1,6 +1,5 @@
 import { createHash } from 'crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+import { bundledCompanyLogo } from './company-logos';
 import {
   ContentType,
   DifficultyLevel,
@@ -535,7 +534,6 @@ export async function seedCompanyPreparation(prisma: PrismaClient) {
     },
   ];
 
-  const logosDir = path.resolve(__dirname, '../../web/public/logos/companies');
   const richBySlug = new Map(companiesData.map((c) => [c.slug, c]));
 
   const seenSlugs = new Set<string>();
@@ -550,18 +548,6 @@ export async function seedCompanyPreparation(prisma: PrismaClient) {
     seenNames.add(normName);
 
     const rich = richBySlug.get(item.slug);
-    let logoDefaults: Record<string, unknown> = {};
-    for (const ext of ['svg', 'png', 'webp']) {
-      if (fs.existsSync(path.join(logosDir, `${item.slug}.${ext}`))) {
-        logoDefaults = {
-          logoUrl: `/logos/companies/${item.slug}.${ext}`,
-          logoFormat: ext,
-          logoVerified: true,
-        };
-        break;
-      }
-    }
-
     const payload = {
       slug: item.slug,
       name: item.name,
@@ -593,7 +579,7 @@ export async function seedCompanyPreparation(prisma: PrismaClient) {
       ...(rich && 'roadmapTemplates' in rich && rich.roadmapTemplates
         ? { roadmapTemplates: rich.roadmapTemplates }
         : {}),
-      ...logoDefaults,
+      ...bundledCompanyLogo(item.slug),
     };
 
     await prisma.company.upsert({

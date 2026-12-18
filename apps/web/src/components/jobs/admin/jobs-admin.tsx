@@ -100,7 +100,7 @@ export function JobsAdmin() {
     onSuccess: () => done('Job status updated.'),
   });
 
-  return <AdminShell title="Jobs Management" subtitle="Publish openings and send candidates directly to Indeed."
+  return <AdminShell title="Jobs Management" subtitle="Manage job records. The Jobs page only shows openings supplied by Indeed."
     actions={<>
       <button className="pf-icon-btn" aria-label="Job providers and help" title="Job providers and help" onClick={() => setDrawer('providers')}><CircleHelp size={19} /></button>
       <button className="pf-action" disabled={!query.data} onClick={() => setDrawer('import')}><FileUp size={17} />Import Indeed jobs</button>

@@ -26,7 +26,7 @@ export function MobileBottomNav() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--ring)]',
+                  'flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] min-[360px]:text-[11px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--ring)]',
                   active
                     ? 'font-semibold text-[var(--primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',

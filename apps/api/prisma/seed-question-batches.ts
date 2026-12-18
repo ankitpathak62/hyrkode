@@ -1,3 +1,4 @@
+import { bundledCompanyLogo } from './company-logos';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
@@ -349,6 +350,7 @@ async function main() {
     const created = await prisma.topic.create({
       data: {
         slug: targetSlug,
+        ...bundledCompanyLogo(targetSlug),
         name: targetName,
         category: mapTopicCategory(targetSlug),
         isActive: true,

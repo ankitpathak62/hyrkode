@@ -14,7 +14,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AuthGuard } from '@/components/auth/auth-guard';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -42,9 +42,25 @@ export function AppShell({
   const {
     sidebarCollapsed,
     setSidebarCollapsed,
-    mobileNavOpen,
-    setMobileNavOpen,
   } = useUiStore();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const menu = menuRef.current;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const close = () => setMobileNavOpen(false);
+    desktop.addEventListener('change', close);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menu?.showModal();
+    return () => {
+      menu?.close();
+      document.body.style.overflow = overflow;
+      desktop.removeEventListener('change', close);
+    };
+  }, [mobileNavOpen]);
   const { user, isAuthenticated, logout, isLoggingOut } = useAuth();
   const { wallet } = useWallet();
 
@@ -127,14 +143,16 @@ export function AppShell({
         ) : null}
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-8">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)]/95 px-4 backdrop-blur-md sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border)] bg-[var(--card)]/95 px-3 backdrop-blur-md sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
               aria-label="Toggle workspace menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] md:hidden"
+              aria-expanded={mobileNavOpen}
+              aria-haspopup="dialog"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] md:hidden"
             >
               {mobileNavOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -143,7 +161,7 @@ export function AppShell({
               )}
             </button>
 
-            <GlobalSearchBar className="w-full max-w-md" />
+            <GlobalSearchBar compact className="w-full max-w-md" />
 
             {title ? (
               <div className="hidden xl:block">
@@ -162,7 +180,7 @@ export function AppShell({
             <Link
               href="/practice"
               aria-label="Practice updates"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+              className="hidden h-10 w-10 sm:inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -181,12 +199,13 @@ export function AppShell({
               <>
                 <Link
                   href="/profile"
+                  aria-label="My Profile"
                   className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-semibold hover:bg-[var(--muted)]"
                 >
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--primary)] text-[11px] font-bold text-white">
                     {(user.fullName || user.username || 'U').slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="hidden sm:inline">{user.username}</span>
+                  <span className="hidden max-w-28 truncate sm:inline">{user.username}</span>
                 </Link>
                 <Button
                   variant="ghost"
@@ -202,6 +221,7 @@ export function AppShell({
             ) : (
               <Link
                 href="/login"
+                aria-label="Login"
                 className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-semibold hover:bg-[var(--muted)]"
               >
                 <User className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
@@ -212,8 +232,18 @@ export function AppShell({
         </header>
 
         {mobileNavOpen ? (
-          <div className="border-b border-[var(--border)] bg-[var(--card)] p-3 md:hidden">
-            <nav className="grid grid-cols-2 gap-2">
+          <dialog
+            ref={menuRef}
+            aria-label="Workspace menu"
+            onCancel={() => setMobileNavOpen(false)}
+            onClick={event => { if (event.target === event.currentTarget) setMobileNavOpen(false); }}
+            className="fixed inset-x-0 top-0 bottom-auto m-0 max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain rounded-b-2xl bg-[var(--card)] text-[var(--foreground)] backdrop:bg-black/50"
+          >
+            <div className="flex items-center justify-between p-3">
+              <Link href="/" onClick={() => setMobileNavOpen(false)}><BrandLogo size="md" /></Link>
+              <button type="button" aria-label="Close workspace menu" className="grid size-11 place-items-center" onClick={() => setMobileNavOpen(false)}><X size={20} /></button>
+            </div>
+            <nav className="grid grid-cols-2 gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
               {DASHBOARD_SIDEBAR_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -221,15 +251,20 @@ export function AppShell({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileNavOpen(false)}
-                    className="flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--muted)]"
+                    aria-current={pathname === item.href ? 'page' : undefined}
+                    className="flex min-h-[44px] aria-[current=page]:bg-[var(--secondary)] items-center gap-2 rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--muted)]"
                   >
                     <Icon className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
+              {isAuthenticated && <Button variant="outline" className="min-h-11" disabled={isLoggingOut}
+                onClick={() => { setMobileNavOpen(false); logout(); }}>
+                <LogOut size={16} /> Logout
+              </Button>}
             </nav>
-          </div>
+          </dialog>
         ) : null}
 
         <main className={cn('mx-auto w-full flex-1 p-4 sm:p-6', pathname === '/practice' ? 'max-w-[1472px]' : 'max-w-7xl')}>

@@ -12,7 +12,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CompanyBadge } from '@/components/companies/company-badge';
 import { apiFetch } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
@@ -25,7 +25,12 @@ const TYPE_ICONS: Record<GlobalSearchResultItem['type'], typeof Search> = {
   mock_test: ClipboardCheck,
 };
 
-export function GlobalSearchBar({ className }: { className?: string }) {
+export function GlobalSearchBar({ className, compact, onSelect }: {
+  className?: string;
+  compact?: boolean;
+  onSelect?: () => void;
+}) {
+  const listId = useId();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -46,6 +51,7 @@ export function GlobalSearchBar({ className }: { className?: string }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        if (!inputRef.current?.getClientRects().length) return;
         event.preventDefault();
         inputRef.current?.focus();
         setOpen(true);
@@ -82,6 +88,7 @@ export function GlobalSearchBar({ className }: { className?: string }) {
   const handleSelect = (item: GlobalSearchResultItem) => {
     setOpen(false);
     setValue('');
+    onSelect?.();
     router.push(item.href);
   };
 
@@ -107,7 +114,7 @@ export function GlobalSearchBar({ className }: { className?: string }) {
   };
 
   return (
-    <div ref={containerRef} className={cn('relative', className)}>
+    <div ref={containerRef} className={cn('relative min-w-0', compact && 'max-md:static', className)}>
       <div className="relative flex items-center">
         <Search
           className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--muted-foreground)]"
@@ -123,13 +130,13 @@ export function GlobalSearchBar({ className }: { className?: string }) {
             setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Search questions, companies, topics..."
+          placeholder={compact ? 'Search' : 'Search questions, companies, topics...'}
           aria-label="Search questions, companies, topics, coding problems, and mock tests"
           aria-expanded={open && debounced.length >= 1}
-          aria-controls="global-search-listbox"
+          aria-controls={listId}
           role="combobox"
           autoComplete="off"
-          className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] pl-9 pr-14 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-hover)] focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/20"
+          className="h-10 w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] pl-9 pr-8 placeholder-shown:pr-2 sm:placeholder-shown:pr-14 text-xs [&::-webkit-search-cancel-button]:hidden text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-hover)] focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/20"
         />
 
         {value ? (
@@ -141,7 +148,7 @@ export function GlobalSearchBar({ className }: { className?: string }) {
               setDebounced('');
               inputRef.current?.focus();
             }}
-            className="absolute right-2 inline-flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="absolute right-0 inline-flex h-9 w-9 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -154,9 +161,12 @@ export function GlobalSearchBar({ className }: { className?: string }) {
 
       {open && debounced.length >= 1 ? (
         <div
-          id="global-search-listbox"
+          id={listId}
           role="listbox"
-          className="absolute left-0 right-0 top-11 z-50 max-h-80 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
+          className={cn(
+            'absolute inset-x-0 top-11 z-50 max-h-[min(46dvh,20rem)] overflow-y-auto overscroll-contain rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg',
+            compact && 'max-md:inset-x-3 max-md:top-full',
+          )}
         >
           {searchQuery.isLoading ? (
             <p className="px-3 py-4 text-center text-xs text-[var(--text-secondary)]">

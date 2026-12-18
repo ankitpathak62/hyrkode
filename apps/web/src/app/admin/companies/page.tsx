@@ -756,14 +756,14 @@ function AdminCompanyDirectoryConsole() {
         description="Configure official metadata, multi-select classifications, aliases, and visibility."
         className="max-w-3xl"
       >
-        <div className="max-h-[75vh] space-y-5 overflow-y-auto pr-1 text-xs">
+        <div className="space-y-5 pr-1 text-xs">
           {/* Live Company Card Preview */}
           <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-3">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
               Live Directory Card Preview
             </p>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <CompanyBadge
                   name={form.name || 'Company'}
                   brandColor={form.brandColor}
@@ -777,7 +777,7 @@ function AdminCompanyDirectoryConsole() {
                   </p>
                 </div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 <Badge variant="outline">{form.companyType}</Badge>
                 <Badge variant="default">{DIFFICULTY_LABELS[form.difficulty]}</Badge>
               </div>

@@ -201,8 +201,19 @@ describe('Company Preparation Views', () => {
     });
   });
 
-  it('shows initials until a logo has been approved', () => {
+  it('shows local logos by default and rejects remote or unsafe image paths', () => {
     vi.stubEnv('NEXT_PUBLIC_APPROVED_LOGOS', '');
+    const { rerender } = render(<CompanyBadge name="Google" logoUrl="/logos/companies/google.svg" />);
+    expect(screen.getByRole('img', { name: 'Google logo' })).toBeInTheDocument();
+    for (const path of ['https://example.org/logo.svg','/logos/companies/../../index.svg','/logos/companies/test.html']) {
+      rerender(<CompanyBadge name="Google" logoUrl={path} />);
+      expect(screen.queryByRole('img', { name: 'Google logo' })).toBeNull();
+    }
+    vi.unstubAllEnvs();
+  });
+
+  it('respects a restricted logo list when one is configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_APPROVED_LOGOS', 'google');
     render(<CompanyBadge name="TCS" logoUrl="/logos/companies/tcs.svg" />);
     expect(screen.queryByRole('img', { name: 'TCS logo' })).toBeNull();
     vi.unstubAllEnvs();

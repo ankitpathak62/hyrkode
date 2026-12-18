@@ -2,7 +2,7 @@
 
 import type { DashboardOverview } from '@hyrkode/shared';
 import { useQuery } from '@tanstack/react-query';
-import Image from 'next/image';
+import { InterviewBot } from '@/components/interview/bot';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -100,8 +100,8 @@ export function DashboardExperience() {
   return (
     <div className="space-y-6">
       {/* Row 1: Hero Banner + Your Progress */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Card className="relative overflow-hidden border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 lg:col-span-8">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <Card className="relative overflow-hidden border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 xl:col-span-8">
           <CardContent className="grid grid-cols-1 items-center gap-5 p-6 sm:grid-cols-12">
             <div className="space-y-3 sm:col-span-7">
               <ApiStatusBadge />
@@ -125,20 +125,15 @@ export function DashboardExperience() {
               </div>
             </div>
 
-            <div className="relative mx-auto aspect-[4/3] w-full max-w-[260px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm sm:col-span-5">
-              <Image
-                src="/images/hero-coder.jpg"
-                alt="Student practicing placement coding problems"
-                fill
-                sizes="260px"
-                className="object-cover"
-              />
-            </div>
+            <Link href="/ai-interview" className="mx-auto flex w-full max-w-[260px] flex-col items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-blue-900 to-slate-950 p-4 text-sm font-semibold text-white sm:col-span-5">
+              <div className="w-28"><InterviewBot state="Ready" /></div>
+              <span className="inline-flex items-center gap-2">Mock interview <ArrowRight size={16} /></span>
+            </Link>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-4">
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+        <Card className="xl:col-span-4">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-3">
             <CardTitle className="text-base">Your Progress</CardTitle>
             <Link
               href="/login"
@@ -147,9 +142,9 @@ export function DashboardExperience() {
               Sign in to sync →
             </Link>
           </CardHeader>
-          <CardContent className="flex items-center gap-4">
+          <CardContent className="flex flex-wrap items-center gap-4">
             <ReadinessRing percent={0} />
-            <div className="flex-1 space-y-2.5">
+            <div className="min-w-32 flex-1 space-y-2.5">
               {PROGRESS_CATEGORIES.map((cat) => (
                 <div key={cat.label} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
@@ -252,13 +247,13 @@ export function DashboardExperience() {
         </div>
 
         {isLoading ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-10">
+          <div className="mt-4 grid grid-cols-2 gap-3 min-[460px]:grid-cols-3 sm:grid-cols-5 xl:grid-cols-10">
             {Array.from({ length: 10 }).map((_, idx) => (
               <Skeleton key={idx} className="h-16 w-full" />
             ))}
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5 lg:grid-cols-10">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 min-[460px]:grid-cols-3 sm:grid-cols-5 xl:grid-cols-10">
             {companies.slice(0, 10).map((company) => (
               <Link
                 key={company.id}
@@ -279,10 +274,10 @@ export function DashboardExperience() {
       </Card>
 
       {/* Row 4: Career Paths + Practice Problems + Take a Mock Test */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Choose a Career Path */}
-        <Card className="lg:col-span-4">
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+        <Card className="xl:col-span-4">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-3">
             <div>
               <CardTitle className="text-base">Choose a Career Path</CardTitle>
               <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
@@ -326,8 +321,8 @@ export function DashboardExperience() {
         </Card>
 
         {/* Practice Problems */}
-        <Card className="lg:col-span-5">
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+        <Card className="xl:col-span-5">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-3">
             <div>
               <CardTitle className="text-base">Practice Problems</CardTitle>
               <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
@@ -392,8 +387,8 @@ export function DashboardExperience() {
         </Card>
 
         {/* Take a Mock Test */}
-        <Card className="lg:col-span-3">
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+        <Card className="xl:col-span-3">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-3">
             <div>
               <CardTitle className="text-base">Take a Mock Test</CardTitle>
               <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
@@ -413,9 +408,9 @@ export function DashboardExperience() {
             ) : featuredMockTest ? (
               <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                    {featuredMockTest.companyName ?? 'TEST'}
-                  </span>
+                  {featuredMockTest.companyName && (
+                    <CompanyBadge name={featuredMockTest.companyName} logoUrl={featuredMockTest.companyLogoUrl} size="sm" />
+                  )}
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-bold">
                       {featuredMockTest.title}
@@ -451,9 +446,9 @@ export function DashboardExperience() {
       </div>
 
       {/* Row 5: Recent Activity + Leaderboard + Daily Challenge */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Card className="lg:col-span-4">
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <Card className="xl:col-span-4">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-3">
             <CardTitle className="text-base">Recent Activity</CardTitle>
             <Link
               href="/login"
@@ -476,8 +471,8 @@ export function DashboardExperience() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-4">
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+        <Card className="xl:col-span-4">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-3">
             <div className="flex items-center gap-2">
               <Trophy className="h-4 w-4 text-amber-500" aria-hidden="true" />
               <CardTitle className="text-base">Leaderboard</CardTitle>
@@ -488,7 +483,7 @@ export function DashboardExperience() {
                   key={tab}
                   type="button"
                   onClick={() => setLeaderboardTab(tab)}
-                  className={`rounded-md px-2 py-1 capitalize transition cursor-pointer ${
+                  className={`rounded-md px-2 py-1 max-sm:min-h-10 capitalize transition cursor-pointer ${
                     leaderboardTab === tab
                       ? 'bg-[var(--secondary)] font-semibold text-[var(--primary)]'
                       : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
@@ -512,7 +507,7 @@ export function DashboardExperience() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-0 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white lg:col-span-4">
+        <Card className="overflow-hidden border-0 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white xl:col-span-4">
           <CardContent className="flex h-full items-center justify-between gap-4 p-6">
             <div className="space-y-2.5">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-amber-300">
