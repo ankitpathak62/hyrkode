@@ -6,6 +6,7 @@ import type {
   CodeLanguageKey,
   CodeSubmissionDto,
   CodeSubmissionHistoryItem,
+  DailyChallengeCompletionPayload,
   PracticeQuestionDetail,
 } from '@hyrkode/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,6 +31,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { DailyChallengeModal } from '@/components/practice/daily-challenge-modal';
 import { WorkspaceSplitter } from '@/components/practice/workspace-splitter';
 import { SampleCases } from './sample-cases';
 import { usePathname } from 'next/navigation';
@@ -101,9 +103,15 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
   const [collapsed, setCollapsed] = useState(false);
   const [activeSubmission, setActiveSubmission] =
     useState<CodeSubmissionDto | null>(null);
+  const [potdCelebration, setPotdCelebration] = useState<{
+    completion: DailyChallengeCompletionPayload;
+    walletPointsAwarded?: number;
+    xpAwarded?: number;
+  } | null>(null);
   const [execError, setExecError] = useState<string | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initializedSlugRef = useRef<string | null>(null);
+  const pendingSubmitIdRef = useRef<string | null>(null);
 
   const languagesQuery = useQuery({
     queryKey: ['code-languages'],
@@ -223,9 +231,27 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
   const refreshSubmission = useCallback(() => {
     for (const key of [
       ['code-submission-history', slug], ['practice-question', slug], ['practice-questions'],
-      ['practice-progress'], ['coding-arena-questions'], ['leaderboard'], ['wallet-summary'], ['wallet-transactions'], ['wallet-rewards'],
+      ['practice-progress'], ['coding-arena-questions'], ['dashboard-overview'], ['leaderboard'], ['wallet-summary'], ['wallet-transactions'], ['wallet-rewards'],
     ]) void queryClient.invalidateQueries({ queryKey: key });
   }, [queryClient, slug]);
+
+  const maybeTriggerPotdModal = useCallback((sub: CodeSubmissionDto) => {
+    if (
+      pendingSubmitIdRef.current === sub.id &&
+      sub.executionType === 'SUBMIT' &&
+      sub.status === 'ACCEPTED' &&
+      sub.dailyChallengeCompleted
+    ) {
+      pendingSubmitIdRef.current = null;
+      setPotdCelebration({
+        completion: sub.dailyChallengeCompleted,
+        walletPointsAwarded: sub.walletPointsAwarded,
+        xpAwarded: sub.xpAwarded,
+      });
+    } else if (sub.status !== 'PROCESSING' && pendingSubmitIdRef.current === sub.id) {
+      pendingSubmitIdRef.current = null;
+    }
+  }, []);
 
   const pollSubmission = useCallback(
     async (submissionId: string) => {
@@ -253,6 +279,7 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
 
         if (sub.executionType === 'SUBMIT') {
           refreshSubmission();
+          maybeTriggerPotdModal(sub);
         }
       } catch (err) {
         setExecError(
@@ -260,7 +287,7 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
         );
       }
     },
-    [refreshSubmission],
+    [maybeTriggerPotdModal, refreshSubmission],
   );
 
   const runMutation = useMutation({
@@ -332,12 +359,14 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
       setExecError(null);
     },
     onSuccess: (res) => {
+      pendingSubmitIdRef.current = res.data.id;
       setActiveSubmission(res.data);
       setActiveOutputTab('test-results');
       if (res.data.status === 'PROCESSING') {
         void pollSubmission(res.data.id);
       } else {
         refreshSubmission();
+        maybeTriggerPotdModal(res.data);
       }
     },
     onError: (err) => {
@@ -726,6 +755,15 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
     />
   );
 
+  const potdModal = (
+    <DailyChallengeModal
+      completion={potdCelebration?.completion ?? null}
+      walletPointsAwarded={potdCelebration?.walletPointsAwarded}
+      xpAwarded={potdCelebration?.xpAwarded}
+      onClose={() => setPotdCelebration(null)}
+    />
+  );
+
   const messages = (
     <>
       {activeLangConfig && !activeLangConfig.isEnabled ? (
@@ -774,6 +812,7 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
           </button>
         </section>
         {login}
+        {potdModal}
       </div>
     );
   }
@@ -818,6 +857,7 @@ export function CodingWorkspace({ question, slug, solveTime, layout }: CodingWor
         {output}
       </CardContent>
       {login}
+      {potdModal}
     </Card>
   );
 }

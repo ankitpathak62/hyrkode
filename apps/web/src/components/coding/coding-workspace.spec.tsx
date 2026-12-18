@@ -343,4 +343,109 @@ describe('CodingWorkspace (10 Languages + Guest Execution Gate)', () => {
       apiFetchMock.mock.calls.some(([p]) => p === '/code/submit'),
     ).toBe(false);
   });
+
+  it('opens DailyChallengeModal with spinning coin when polled SUBMIT completes today POTD', async () => {
+    mockAuthUser = {
+      id: 'u-1',
+      email: 'ankit@example.com',
+      username: 'ankit',
+      fullName: 'Ankit',
+      role: 'STUDENT',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    };
+
+    apiFetchMock.mockImplementation((path: string) => {
+      if (path === '/auth/me') return Promise.resolve({ data: mockAuthUser });
+      if (path === '/code/languages') return Promise.resolve({ data: SAMPLE_LANGUAGES });
+      if (path.startsWith('/code/submissions/history')) return Promise.resolve({ data: [] });
+      if (path === '/code/submit') {
+        return Promise.resolve({
+          data: {
+            id: 'sub-potd-1',
+            questionSlug: 'two-sum-indices',
+            questionTitle: 'Two Sum',
+            language: 'python',
+            languageName: 'Python',
+            compilerVersion: '3.14.0',
+            executionType: 'SUBMIT',
+            status: 'PROCESSING',
+            stdout: null,
+            stderr: null,
+            compileOutput: null,
+            executionTimeSec: null,
+            memoryKb: null,
+            passedCount: 0,
+            totalCount: 2,
+            testResults: [],
+            createdAt: '2026-12-18T00:00:00.000Z',
+            completedAt: null,
+          },
+        });
+      }
+      if (path === '/code/submissions/sub-potd-1') {
+        return Promise.resolve({
+          data: {
+            id: 'sub-potd-1',
+            questionSlug: 'two-sum-indices',
+            questionTitle: 'Two Sum',
+            language: 'python',
+            languageName: 'Python',
+            compilerVersion: '3.14.0',
+            executionType: 'SUBMIT',
+            status: 'ACCEPTED',
+            stdout: '[0,1]',
+            stderr: null,
+            compileOutput: null,
+            executionTimeSec: 0.03,
+            memoryKb: 12000,
+            passedCount: 2,
+            totalCount: 2,
+            testResults: [],
+            createdAt: '2026-12-18T00:00:00.000Z',
+            completedAt: '2026-12-18T00:00:01.000Z',
+            walletPointsAwarded: 10,
+            dailyChallengeCompleted: {
+              dateKey: '2026-12-18',
+              streakCount: 1,
+              coinsAwarded: 10,
+              questionTitle: 'Two Sum',
+            },
+          },
+        });
+      }
+      return Promise.resolve({ data: {} });
+    });
+
+    render(
+      <Providers>
+        <CodingWorkspace
+          slug="two-sum-indices"
+          question={
+            {
+              id: 'q-1',
+              slug: 'two-sum-indices',
+              title: 'Two Sum',
+              isDailyChallenge: true,
+              starterCode: { python: '# starter' },
+            } as never
+          }
+        />
+      </Providers>,
+    );
+
+    await screen.findAllByText('3.14.0');
+    const editor = screen.getByLabelText('Solution code editor');
+    fireEvent.change(editor, { target: { value: 'print("[0,1]")' } });
+
+    const submitBtn = screen.getByRole('button', { name: /Submit Solution/i });
+    await waitFor(() => expect(submitBtn).not.toBeDisabled());
+    fireEvent.click(submitBtn);
+
+    expect(
+      await screen.findByText('Daily Coding Challenge Completed!'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1 Day/)).toBeInTheDocument();
+    expect(screen.getByTestId('potd-spinning-coin')).toBeInTheDocument();
+    expect(screen.getByText(/\+10 POTD Bonus Coins/)).toBeInTheDocument();
+  });
 });

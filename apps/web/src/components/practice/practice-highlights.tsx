@@ -1,5 +1,5 @@
 import type { PracticeQuestionItem } from '@hyrkode/shared';
-import { ArrowRight, Bookmark, CalendarDays, Layers } from 'lucide-react';
+import { ArrowRight, Bookmark, CalendarDays, CheckCircle2, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -69,16 +69,23 @@ function SavedArt() {
   </svg>;
 }
 
-export function PracticeHighlights({ daily, saved, onSaved }: {
+export function PracticeHighlights({ daily, completedToday, saved, onSaved }: {
   daily?: PracticeQuestionItem | null;
+  completedToday?: boolean;
   saved: boolean;
   onSaved: () => void;
 }) {
+  const dailySolved = daily
+    ? (completedToday ?? daily.dailyChallengeCompleted ?? daily.userStatus === 'SOLVED')
+    : false;
   return <section className="pr-highlights no-scrollbar" aria-label="Practice shortcuts">
     {daily ? <Link href={'/practice/' + daily.slug} className="pr-feature pr-today">
-      <span><CalendarDays />{daily.isDailyChallenge ? 'Daily challenge' : 'Featured problem'}</span>
+      <span>
+        {dailySolved ? <CheckCircle2 aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}
+        {daily.isDailyChallenge ? (dailySolved ? 'Daily challenge · Solved' : 'Daily challenge') : 'Featured problem'}
+      </span>
       <strong title={daily.title}>{daily.title}</strong>
-      <small>{daily.userStatus === 'SOLVED' ? 'Review' : 'Solve now'} <ArrowRight /></small>
+      <small>{dailySolved ? 'Review' : 'Solve now'} <ArrowRight /></small>
       <CodeArt />
     </Link> : daily === null ? <Link href="/coding" className="pr-feature pr-today">
       <span><CalendarDays />Coding</span><strong>Coding Arena</strong><small>Explore <ArrowRight /></small><CodeArt />

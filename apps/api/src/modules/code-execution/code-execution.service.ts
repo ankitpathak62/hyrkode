@@ -7,6 +7,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -16,6 +17,7 @@ import type {
   CodeSubmissionDto,
   CodeSubmissionHistoryItem,
   CodeTestCaseResultDto,
+  DailyChallengeCompletionPayload,
   DifficultyLevel,
   RunCodeInput,
   SubmitCodeInput,
@@ -23,6 +25,7 @@ import type {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { XpLedgerService } from '../leaderboard/xp-ledger.service';
+import { DailyChallengeService } from '../practice/daily-challenge.service';
 import { WalletService } from '../wallet/wallet.service';
 import { CodeHarnessService } from './code-harness.service';
 import {
@@ -82,7 +85,8 @@ export class CodeExecutionService {
     private readonly harnessService: CodeHarnessService,
     private readonly judge0: Judge0ClientService,
     private readonly xpLedger: XpLedgerService,
-    private readonly walletService?: WalletService,
+    @Optional() private readonly walletService?: WalletService,
+    @Optional() private readonly dailyChallengeService?: DailyChallengeService,
   ) {}
 
   private async enforceRateLimit(userId: string, ipAddress?: string): Promise<void> {
@@ -342,6 +346,10 @@ export class CodeExecutionService {
       comparisonMode: tc.comparisonMode,
     }));
 
+    const assignedDaily = this.dailyChallengeService
+      ? await this.dailyChallengeService.getOrAssignDailyChallenge()
+      : null;
+
     return this.dispatchExecution({
       userId,
       lang,
@@ -352,6 +360,9 @@ export class CodeExecutionService {
       customInput: null,
       question: {
         ...question,
+        isDailyChallenge: assignedDaily
+          ? assignedDaily.questionId === question.id
+          : question.isDailyChallenge,
         difficulty: question.difficulty as DifficultyLevel,
       },
       cases,
@@ -636,6 +647,7 @@ export class CodeExecutionService {
 
     let xpAwarded = 0;
     let walletPointsAwarded = 0;
+    let dailyChallengeCompleted: DailyChallengeCompletionPayload | undefined;
     if (params.executionType === 'SUBMIT' && params.question &&
         overallStatus !== 'INTERNAL_ERROR' && overallStatus !== 'PROCESSING') {
       const isAccepted = overallStatus === 'ACCEPTED';
@@ -659,6 +671,22 @@ export class CodeExecutionService {
           });
           walletPointsAwarded = walletRes.pointsAwarded;
         }
+        if (this.dailyChallengeService) {
+          const potdOutcome = await this.dailyChallengeService.recordCompletion({
+            learnerKey: accountKey(params.userId),
+            userId: params.userId,
+            questionId: params.question.id,
+            submissionId: updated.id,
+          });
+          if (potdOutcome.newlyCompleted) {
+            dailyChallengeCompleted = {
+              dateKey: potdOutcome.dateKey,
+              streakCount: potdOutcome.streakCount,
+              coinsAwarded: potdOutcome.coinsAwarded,
+              questionTitle: params.question.title,
+            };
+          }
+        }
       }
       const xpRes = await this.xpLedger.recordAttemptOutcome({
         userId: params.userId,
@@ -679,6 +707,7 @@ export class CodeExecutionService {
       testResults,
       xpAwarded,
       walletPointsAwarded,
+      dailyChallengeCompleted,
     );
   }
 
@@ -724,6 +753,7 @@ export class CodeExecutionService {
     testResults: CodeTestCaseResultDto[],
     xpAwarded = 0,
     walletPointsAwarded = 0,
+    dailyChallengeCompleted?: DailyChallengeCompletionPayload,
   ): CodeSubmissionDto {
     return {
       id: row.id,
@@ -749,6 +779,7 @@ export class CodeExecutionService {
         : {}),
       ...(xpAwarded > 0 ? { xpAwarded } : {}),
       ...(walletPointsAwarded > 0 ? { walletPointsAwarded } : {}),
+      ...(dailyChallengeCompleted ? { dailyChallengeCompleted } : {}),
     };
   }
 
@@ -772,6 +803,34 @@ export class CodeExecutionService {
       where: { key: row.languageKey },
     });
 
+    let walletPointsAwarded = 0;
+    let dailyChallengeCompleted: DailyChallengeCompletionPayload | undefined;
+    if (row.status === 'ACCEPTED' && row.executionType === 'SUBMIT') {
+      const [rewardRow, completionRow] = await Promise.all([
+        this.prisma.userQuestionReward?.findFirst
+          ? this.prisma.userQuestionReward.findFirst({
+              where: { submissionId: row.id },
+              select: { pointsAwarded: true },
+            })
+          : Promise.resolve(null),
+        this.prisma.dailyChallengeCompletion?.findUnique
+          ? this.prisma.dailyChallengeCompletion.findUnique({
+              where: { submissionId: row.id },
+              select: { dateKey: true, streakCount: true, coinsAwarded: true },
+            })
+          : Promise.resolve(null),
+      ]);
+      walletPointsAwarded = rewardRow?.pointsAwarded ?? 0;
+      if (completionRow) {
+        dailyChallengeCompleted = {
+          dateKey: completionRow.dateKey,
+          streakCount: completionRow.streakCount,
+          coinsAwarded: completionRow.coinsAwarded,
+          questionTitle: row.question?.title ?? '',
+        };
+      }
+    }
+
     return this.toDto(
       row,
       {
@@ -781,6 +840,9 @@ export class CodeExecutionService {
       },
       row.question,
       this.redactStoredTestResults(row.testResults),
+      0,
+      walletPointsAwarded,
+      dailyChallengeCompleted,
     );
   }
 

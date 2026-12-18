@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type {
   CompanySummary,
   DashboardOverview,
@@ -7,6 +7,7 @@ import type {
 } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { CareerService } from '../career/career.service';
+import { DailyChallengeService } from '../practice/daily-challenge.service';
 import { QuestionsService } from '../questions/questions.service';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class DashboardService {
     private readonly prisma: PrismaService,
     private readonly careerService: CareerService,
     private readonly questionsService: QuestionsService,
+    @Optional() private readonly dailyChallengeService?: DailyChallengeService,
   ) {}
 
   async getOverview(): Promise<DashboardOverview> {
@@ -72,7 +74,39 @@ export class DashboardService {
       questionsByTopic[q.topicSlug] = bucket;
     }
 
-    const dailyChallenge = questions.find((q) => q.isDailyChallenge) ?? questions[0] ?? null;
+    const assignedDaily = this.dailyChallengeService
+      ? await this.dailyChallengeService.getOrAssignDailyChallenge()
+      : null;
+
+    let dailyChallenge =
+      (assignedDaily
+        ? questions.find((q) => q.id === assignedDaily.questionId)
+        : questions.find((q) => q.isDailyChallenge)) ?? null;
+
+    if (!dailyChallenge && assignedDaily) {
+      const potdRow = await this.prisma.question.findFirst({
+        where: { id: assignedDaily.questionId, verificationStatus: 'VERIFIED' },
+        include: { topic: true },
+      });
+      if (potdRow) {
+        dailyChallenge = {
+          id: potdRow.id,
+          slug: potdRow.slug,
+          title: potdRow.title,
+          shortPreview: potdRow.shortPreview,
+          format: potdRow.format as QuestionPreview['format'],
+          difficulty: potdRow.difficulty as QuestionPreview['difficulty'],
+          topicSlug: potdRow.topic.slug,
+          topicName: potdRow.topic.name,
+          tags: potdRow.tags,
+          isDailyChallenge: true,
+        };
+      }
+    }
+
+    if (!dailyChallenge) {
+      dailyChallenge = questions[0] ?? null;
+    }
 
     const mockTests: MockTestSummary[] = mockTestRows.map((row) => ({
       id: row.id,

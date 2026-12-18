@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   DifficultyLevel,
   PRACTICE_CATEGORY_DEFINITIONS,
   QuestionFormat,
+  type DailyChallengeCompletionPayload,
   type PracticeCategoryCount,
   type PracticeProgressSummary,
   type PracticeQuestionDetail,
@@ -16,6 +17,7 @@ import {
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { XpLedgerService } from '../leaderboard/xp-ledger.service';
+import { DailyChallengeService } from './daily-challenge.service';
 
 export interface PracticeQueryParams {
   category?: string;
@@ -41,8 +43,25 @@ const listFields = {
 export class PracticeService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly xpLedger?: XpLedgerService,
+    @Optional() private readonly xpLedger?: XpLedgerService,
+    @Optional() private readonly dailyChallengeService?: DailyChallengeService,
   ) {}
+
+  private async resolveDailyContext(learnerKey: string) {
+    if (!this.dailyChallengeService) {
+      return null;
+    }
+    const [assigned, completion] = await Promise.all([
+      this.dailyChallengeService.getOrAssignDailyChallenge(),
+      this.dailyChallengeService.getCompletionState(learnerKey),
+    ]);
+    return {
+      potdQuestionId: assigned?.questionId ?? null,
+      solvedToday: completion.solvedToday,
+      potdSolvedDays: completion.potdSolvedDays,
+      currentStreak: completion.currentStreak,
+    };
+  }
 
   private parseCsv(raw?: string): string[] {
     if (!raw) return [];
@@ -84,7 +103,12 @@ export class PracticeService {
     row: Prisma.QuestionGetPayload<{ select: typeof listFields }>,
     bookmarkedSet: Set<string>,
     statusByQuestion: Map<string, PracticeStatus>,
+    dailyContext?: { potdQuestionId: string | null; solvedToday: boolean } | null,
   ): PracticeQuestionItem {
+    const isDailyChallenge = dailyContext
+      ? Boolean(dailyContext.potdQuestionId && row.id === dailyContext.potdQuestionId)
+      : row.isDailyChallenge;
+
     return {
       id: row.id,
       serialNumber: row.serialNumber,
@@ -101,7 +125,10 @@ export class PracticeService {
       acceptanceRate: row.acceptanceRate,
       solveCount: row.solveCount,
       averageSolveSec: row.averageSolveSec,
-      isDailyChallenge: row.isDailyChallenge,
+      isDailyChallenge,
+      ...(isDailyChallenge && dailyContext
+        ? { dailyChallengeCompleted: dailyContext.solvedToday }
+        : {}),
       userStatus: statusByQuestion.get(row.id) ?? 'UNSOLVED',
       isBookmarked: bookmarkedSet.has(row.id),
     };
@@ -167,7 +194,10 @@ export class PracticeService {
       throw new BadRequestException('Invalid difficulty or question type');
     }
 
-    const { bookmarkedSet, statusByQuestion } = await this.getLearnerState(learnerKey);
+    const [{ bookmarkedSet, statusByQuestion }, dailyContext] = await Promise.all([
+      this.getLearnerState(learnerKey),
+      this.resolveDailyContext(learnerKey),
+    ]);
     const solved = [...statusByQuestion].filter(([, s]) => s === 'SOLVED').map(([id]) => id);
     const conditions: Prisma.QuestionWhereInput[] = [];
     if (statuses.length) {
@@ -214,28 +244,39 @@ export class PracticeService {
       orderBy.push({ createdAt: 'desc' }, { id: 'asc' });
     }
 
-    const [total, totalQuestions] = await Promise.all([
+    const [total, totalQuestions, potdRow] = await Promise.all([
       this.prisma.question.count({ where }),
       this.prisma.question.count({ where: { verificationStatus: 'VERIFIED' } }),
+      sort === 'recommended' && !search && dailyContext?.potdQuestionId
+        ? this.prisma.question.findFirst({
+            where: { AND: [where, { id: dailyContext.potdQuestionId }] },
+            select: listFields,
+          })
+        : Promise.resolve(null),
     ]);
     const offset = (page - 1) * limit;
     const read = (filter: Prisma.QuestionWhereInput, skip: number, take: number) =>
       this.prisma.question.findMany({ where: filter, select: listFields, orderBy, skip, take });
-    const items = [];
-    if (offset < total && sort === 'recommended' && solved.length) {
-      // Concatenate two ordered ranges, including pages crossing the boundary.
-      const remaining = { AND: [where, { id: { notIn: solved } }] };
-      const remainingCount = await this.prisma.question.count({ where: remaining });
-      if (offset < remainingCount) items.push(...await read(remaining, offset, limit));
-      if (items.length < limit && remainingCount < total) {
-        items.push(...await read({ AND: [where, { id: { in: solved } }] },
-          Math.max(0, offset - remainingCount), limit - items.length));
+    const items: Prisma.QuestionGetPayload<{ select: typeof listFields }>[] = [];
+    if (offset < total) {
+      if (potdRow) {
+        const restWhere: Prisma.QuestionWhereInput = {
+          AND: [where, { id: { not: potdRow.id } }],
+        };
+        if (page === 1) {
+          items.push(potdRow);
+          if (limit > 1) {
+            items.push(...(await read(restWhere, 0, limit - 1)));
+          }
+        } else {
+          items.push(...(await read(restWhere, offset - 1, limit)));
+        }
+      } else {
+        items.push(...(await read(where, offset, limit)));
       }
-    } else if (offset < total) {
-      items.push(...await read(where, offset, limit));
     }
     return {
-      data: items.map(row => this.mapQuestionItem(row, bookmarkedSet, statusByQuestion)),
+      data: items.map(row => this.mapQuestionItem(row, bookmarkedSet, statusByQuestion, dailyContext)),
       meta: {
         page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)),
         summary: { totalQuestions, solvedQuestions: solved.length, availableQuestions: total },
@@ -244,6 +285,7 @@ export class PracticeService {
   }
 
   async getProgress(learnerKey: string): Promise<PracticeProgressSummary> {
+    const dailyContext = await this.resolveDailyContext(learnerKey);
     const [{ bookmarkedSet, statusByQuestion, attempts }, groups, daily] = await Promise.all([
       this.getLearnerState(learnerKey, true),
       this.prisma.question.groupBy({
@@ -251,11 +293,16 @@ export class PracticeService {
         where: { verificationStatus: 'VERIFIED' },
         _count: { _all: true },
       }),
-      this.prisma.question.findFirst({
-        where: { verificationStatus: 'VERIFIED' },
-        select: listFields,
-        orderBy: [{ isDailyChallenge: 'desc' }, { solveCount: 'desc' }, { id: 'asc' }],
-      }),
+      dailyContext?.potdQuestionId
+        ? this.prisma.question.findFirst({
+            where: { id: dailyContext.potdQuestionId, verificationStatus: 'VERIFIED' },
+            select: listFields,
+          })
+        : this.prisma.question.findFirst({
+            where: { verificationStatus: 'VERIFIED' },
+            select: listFields,
+            orderBy: [{ isDailyChallenge: 'desc' }, { solveCount: 'desc' }, { id: 'asc' }],
+          }),
     ]);
     const solvedIds = [...statusByQuestion].filter(([, s]) => s === 'SOLVED').map(([id]) => id);
     const solved = solvedIds.length ? await this.prisma.question.findMany({
@@ -308,7 +355,9 @@ export class PracticeService {
       intermediate: breakdown(DifficultyLevel.INTERMEDIATE),
       advanced: breakdown(DifficultyLevel.ADVANCED),
     };
-    const dailyChallenge = daily ? this.mapQuestionItem(daily, bookmarkedSet, statusByQuestion) : null;
+    const dailyChallenge = daily
+      ? this.mapQuestionItem(daily, bookmarkedSet, statusByQuestion, dailyContext)
+      : null;
 
     // Only fetch the few recommendations shown in the sidebar.
     const solvedTopics = [...new Set(solved.map(q => q.topicId))];
@@ -322,11 +371,17 @@ export class PracticeService {
     if (solvedTopics.length && suggestions.length < 3) {
       suggestions.push(...await suggest({ in: solvedTopics }, 3 - suggestions.length));
     }
-    const recommended = suggestions.map(row => this.mapQuestionItem(row, bookmarkedSet, statusByQuestion));
+    const recommended = suggestions.map(row =>
+      this.mapQuestionItem(row, bookmarkedSet, statusByQuestion, dailyContext),
+    );
 
     return {
-      dailyStreak,
+      dailyStreak: dailyContext ? dailyContext.currentStreak : dailyStreak,
       solvedDays: [...solvedDayKeys].sort(),
+      potdSolvedDays: dailyContext ? dailyContext.potdSolvedDays : [],
+      dailyChallengeCompletedToday: dailyContext
+        ? dailyContext.solvedToday
+        : dailyChallenge?.userStatus === 'SOLVED',
       solvedCount,
       attemptedCount,
       totalQuestions: groups.reduce((total, g) => total + g._count._all, 0),
@@ -343,7 +398,7 @@ export class PracticeService {
     learnerKey: string,
     slug: string,
   ): Promise<PracticeQuestionDetail> {
-    const [{ bookmarkedSet, statusByQuestion }, row] = await Promise.all([
+    const [{ bookmarkedSet, statusByQuestion }, row, dailyContext] = await Promise.all([
       this.getLearnerState(learnerKey),
       this.prisma.question.findFirst({
         where: { slug, verificationStatus: 'VERIFIED' },
@@ -354,13 +409,14 @@ export class PracticeService {
           companies: { select: { company: { select: { name: true, slug: true, logoUrl: true } } } },
         },
       }),
+      this.resolveDailyContext(learnerKey),
     ]);
 
     if (!row) {
       throw new NotFoundException(`Question "${slug}" not found`);
     }
 
-    const item = this.mapQuestionItem(row, bookmarkedSet, statusByQuestion);
+    const item = this.mapQuestionItem(row, bookmarkedSet, statusByQuestion, dailyContext);
     const lastAttempt = row.attempts?.[0];
 
     return {
@@ -554,6 +610,13 @@ export class PracticeService {
       },
     });
 
+    const assignedDaily = this.dailyChallengeService
+      ? await this.dailyChallengeService.getOrAssignDailyChallenge()
+      : null;
+    const isDailyChallenge = assignedDaily
+      ? assignedDaily.questionId === question.id
+      : question.isDailyChallenge;
+
     if (authenticatedUserId && this.xpLedger) {
       await this.xpLedger.recordAttemptOutcome({
         userId: authenticatedUserId,
@@ -563,9 +626,26 @@ export class PracticeService {
         isCoding:
           question.format === QuestionFormat.CODING ||
           question.format === QuestionFormat.SQL_QUERY,
-        isDailyChallenge: question.isDailyChallenge,
+        isDailyChallenge,
         companySlugs: question.companySlugs,
       });
+    }
+
+    let dailyChallengeCompleted: DailyChallengeCompletionPayload | undefined;
+    if (isCorrect && isDailyChallenge && this.dailyChallengeService) {
+      const potdOutcome = await this.dailyChallengeService.recordCompletion({
+        learnerKey,
+        userId: authenticatedUserId,
+        questionId: question.id,
+      });
+      if (potdOutcome.newlyCompleted) {
+        dailyChallengeCompleted = {
+          dateKey: potdOutcome.dateKey,
+          streakCount: potdOutcome.streakCount,
+          coinsAwarded: potdOutcome.coinsAwarded,
+          questionTitle: question.title,
+        };
+      }
     }
 
     return {
@@ -574,6 +654,7 @@ export class PracticeService {
       explanation: question.explanation,
       correctAnswer: isChoiceQuestion ? String(question.correctAnswer ?? '') : null,
       feedback,
+      ...(dailyChallengeCompleted ? { dailyChallengeCompleted } : {}),
     };
   }
 }

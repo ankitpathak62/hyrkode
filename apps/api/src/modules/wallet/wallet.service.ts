@@ -94,6 +94,81 @@ export class WalletService {
   }
 
   /**
+   * Awards a once-per-UTC-day Problem of the Day bonus coin reward.
+   * Idempotent per (userId, dateKey) via wallet_transactions.idempotency_key.
+   */
+  async awardDailyChallengeBonus(params: {
+    userId: string;
+    questionId: string;
+    questionTitle: string;
+    dateKey: string;
+  }): Promise<{ coinsAwarded: number; alreadyAwarded: boolean }> {
+    const idempotencyKey = `daily-challenge:${params.userId}:${params.dateKey}`;
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.walletTransaction.findUnique({
+            where: { idempotencyKey },
+            select: { id: true },
+          });
+          if (existing) {
+            return { coinsAwarded: 0, alreadyAwarded: true };
+          }
+
+          const coinSetting = await tx.systemSetting.findUnique({
+            where: { key: 'gamification.coin_rewards' },
+          });
+          const rawDaily = (
+            coinSetting?.value as { dailyChallenge?: unknown } | null
+          )?.dailyChallenge;
+          const coins =
+            typeof rawDaily === 'number' &&
+            Number.isFinite(rawDaily) &&
+            rawDaily >= 0
+              ? Math.floor(rawDaily)
+              : 10;
+          if (coins <= 0) {
+            return { coinsAwarded: 0, alreadyAwarded: false };
+          }
+
+          await this.ensureWallet(params.userId, tx);
+          const updatedWallet = await tx.userWallet.update({
+            where: { userId: params.userId },
+            data: {
+              totalEarned: { increment: coins },
+              availableBalance: { increment: coins },
+            },
+          });
+
+          await tx.walletTransaction.create({
+            data: {
+              userId: params.userId,
+              type: 'CODING_REWARD',
+              points: coins,
+              balanceAfter: updatedWallet.availableBalance,
+              description: `Daily Coding Challenge: ${params.questionTitle} (${params.dateKey})`,
+              relatedQuestionId: params.questionId,
+              idempotencyKey,
+              metadata: {
+                kind: 'DAILY_CHALLENGE_BONUS',
+                dateKey: params.dateKey,
+              },
+            },
+          });
+
+          return { coinsAwarded: coins, alreadyAwarded: false };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (err) {
+      if (isPrismaUniqueError(err)) {
+        return { coinsAwarded: 0, alreadyAwarded: true };
+      }
+      throw err;
+    }
+  }
+
+  /**
    * Awards first-solve permanent points inside a Serializable/atomic transaction.
    * Independently verifies that the referenced submission exists, belongs to userId,
    * matches questionId, and has status === 'ACCEPTED'.

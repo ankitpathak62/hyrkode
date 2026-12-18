@@ -1,5 +1,6 @@
 import { DifficultyLevel, QuestionFormat } from '@hyrkode/shared';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import type { DailyChallengeService } from './daily-challenge.service';
 import { PracticeService } from './practice.service';
 
 describe('PracticeService', () => {
@@ -148,5 +149,68 @@ describe('PracticeService', () => {
         submittedCode: 'function twoSum(nums, target) {\n  // Write your code here\n  \n}',
       }),
     ).rejects.toThrow('Please write your solution inside the starter template before submitting.');
+  });
+
+  it('pins today POTD at the top on recommended sort and keeps solved questions in place', async () => {
+    const potdRow = {
+      ...sampleRow,
+      id: '00000000-0000-0000-0000-000000000999',
+      serialNumber: 42,
+      slug: 'coin-change-potd',
+      title: 'Coin Change',
+      format: QuestionFormat.CODING,
+      isDailyChallenge: true,
+    };
+    const regularSolved = {
+      ...sampleRow,
+      id: '00000000-0000-0000-0000-000000000101',
+      serialNumber: 1,
+      title: 'Two Sum',
+    };
+    const findFirst = jest.fn().mockResolvedValue(potdRow);
+    const findMany = jest.fn().mockResolvedValue([regularSolved]);
+    const prisma = {
+      questionBookmark: { findMany: jest.fn().mockResolvedValue([]) },
+      practiceAttempt: {
+        findMany: jest.fn().mockResolvedValue([
+          { questionId: regularSolved.id, isCorrect: true, status: 'SOLVED', createdAt: new Date(), graded: true },
+        ]),
+      },
+      question: {
+        count: jest.fn().mockResolvedValue(2),
+        findFirst,
+        findMany,
+      },
+    } as unknown as PrismaService;
+
+    const dailyChallengeService = {
+      getOrAssignDailyChallenge: jest.fn().mockResolvedValue({
+        id: 'dc-1',
+        dateKey: '2026-12-18',
+        questionId: potdRow.id,
+        cycle: 1,
+      }),
+      getCompletionState: jest.fn().mockResolvedValue({
+        solvedToday: false,
+        potdSolvedDays: [],
+        currentStreak: 0,
+      }),
+    } as unknown as DailyChallengeService;
+
+    const service = new PracticeService(prisma, undefined, dailyChallengeService);
+    const res = await service.listQuestions('account:u-1', { page: 1, limit: 20 });
+
+    expect(res.data).toHaveLength(2);
+    expect(res.data[0]?.id).toBe(potdRow.id);
+    expect(res.data[0]?.isDailyChallenge).toBe(true);
+    expect(res.data[0]?.dailyChallengeCompleted).toBe(false);
+    // Solved question remains in list with SOLVED status (not pushed to end)
+    expect(res.data[1]?.id).toBe(regularSolved.id);
+    expect(res.data[1]?.userStatus).toBe('SOLVED');
+    expect(findMany.mock.calls[0][0]).toMatchObject({
+      where: { AND: [expect.any(Object), { id: { not: potdRow.id } }] },
+      skip: 0,
+      take: 19,
+    });
   });
 });

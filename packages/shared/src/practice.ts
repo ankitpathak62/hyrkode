@@ -50,6 +50,7 @@ export interface PracticeQuestionItem {
   solveCount: number;
   averageSolveSec: number | null;
   isDailyChallenge: boolean;
+  dailyChallengeCompleted?: boolean;
   userStatus: PracticeStatus;
   isBookmarked: boolean;
 }
@@ -90,6 +91,8 @@ export interface PracticeProgressSummary {
   weeklySolvedCount: number;
   overallAccuracy: number | null;
   solvedDays: string[];
+  potdSolvedDays?: string[];
+  dailyChallengeCompletedToday?: boolean;
   byDifficulty: {
     beginner: { solved: number; total: number };
     intermediate: { solved: number; total: number };
@@ -109,10 +112,18 @@ export const SubmitPracticeAttemptSchema = z.object({
 
 export type SubmitPracticeAttemptInput = z.infer<typeof SubmitPracticeAttemptSchema>;
 
+export interface DailyChallengeCompletionPayload {
+  dateKey: string;
+  streakCount: number;
+  coinsAwarded: number;
+  questionTitle?: string;
+}
+
 export interface SubmitPracticeAttemptResult {
   isCorrect: boolean;
   status: PracticeStatus;
   explanation: string | null;
   correctAnswer: string | null;
   feedback: string;
+  dailyChallengeCompleted?: DailyChallengeCompletionPayload;
 }

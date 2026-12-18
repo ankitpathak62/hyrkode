@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DailyChallengeCompletionPayload } from './practice';
 
 export const SUPPORTED_CODE_LANGUAGE_ORDER = [
   'c',
@@ -115,6 +116,7 @@ export interface CodeSubmissionDto {
   explanation?: string | null;
   xpAwarded?: number;
   walletPointsAwarded?: number;
+  dailyChallengeCompleted?: DailyChallengeCompletionPayload;
 }
 
 export interface CodeSubmissionHistoryItem {

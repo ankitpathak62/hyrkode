@@ -231,4 +231,51 @@ describe('WalletService (Permanent Reward Points Ledger)', () => {
     );
     expect(mockTx.adminAuditLog.create).toHaveBeenCalled();
   });
+
+  it('awards idempotent daily challenge bonus coins once per UTC date', async () => {
+    const createTx = jest.fn().mockResolvedValue({ id: 'tx-dc-1' });
+    const mockTx = {
+      walletTransaction: {
+        findUnique: jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'tx-dc-1' }),
+        create: createTx,
+      },
+      systemSetting: {
+        findUnique: jest.fn().mockResolvedValue({ value: { dailyChallenge: 10 } }),
+      },
+      userWallet: {
+        upsert: jest.fn().mockResolvedValue({ userId: 'u-1' }),
+        update: jest.fn().mockResolvedValue({ availableBalance: 30 }),
+      },
+    };
+    const prisma = {
+      $transaction: jest.fn(async (cb: (tx: typeof mockTx) => Promise<unknown>) => cb(mockTx)),
+    } as unknown as PrismaService;
+
+    const service = new WalletService(prisma);
+
+    const first = await service.awardDailyChallengeBonus({
+      userId: 'u-1',
+      questionId: 'q-potd',
+      questionTitle: 'Coin Change',
+      dateKey: '2026-12-18',
+    });
+    expect(first).toEqual({ coinsAwarded: 10, alreadyAwarded: false });
+    expect(createTx).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          type: 'CODING_REWARD',
+          points: 10,
+          idempotencyKey: 'daily-challenge:u-1:2026-12-18',
+        }),
+      }),
+    );
+
+    const second = await service.awardDailyChallengeBonus({
+      userId: 'u-1',
+      questionId: 'q-potd',
+      questionTitle: 'Coin Change',
+      dateKey: '2026-12-18',
+    });
+    expect(second).toEqual({ coinsAwarded: 0, alreadyAwarded: true });
+  });
 });

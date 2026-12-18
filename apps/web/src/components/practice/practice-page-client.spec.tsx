@@ -186,4 +186,63 @@ describe('PracticePageClient', () => {
       );
     });
   });
+
+  it('shows calendar tick only when POTD is solved and green check on solved POTD and regular rows', async () => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    apiFetchMock.mockImplementation((path: string) => {
+      if (path === '/auth/me') return Promise.resolve({ data: null });
+      if (path === '/practice/filters') return Promise.resolve({ data: { topics: [], companies: [] } });
+      if (path === '/practice/categories') {
+        return Promise.resolve({
+          data: [{ slug: 'all', label: 'All Questions', count: 2 }],
+        });
+      }
+      if (path === '/practice/progress') {
+        return Promise.resolve({
+          data: {
+            dailyStreak: 1,
+            solvedCount: 2,
+            attemptedCount: 0,
+            totalQuestions: 2,
+            weeklyGoalTarget: 10,
+            weeklySolvedCount: 2,
+            overallAccuracy: 100,
+            solvedDays: [todayKey],
+            potdSolvedDays: [todayKey],
+            dailyChallengeCompletedToday: true,
+            byDifficulty: {
+              beginner: { solved: 1, total: 1 },
+              intermediate: { solved: 1, total: 1 },
+              advanced: { solved: 0, total: 0 },
+            },
+            dailyChallenge: {
+              ...mockQuestions[0],
+              userStatus: 'SOLVED',
+              dailyChallengeCompleted: true,
+            },
+            recommended: [],
+          },
+        });
+      }
+      return Promise.resolve({
+        data: [
+          { ...mockQuestions[0], userStatus: 'SOLVED', dailyChallengeCompleted: true },
+          mockQuestions[1],
+        ],
+        meta: { page: 1, limit: 20, total: 2, totalPages: 1 },
+      });
+    });
+
+    const { container } = render(
+      <Providers>
+        <PracticePageClient />
+      </Providers>,
+    );
+
+    await screen.findByText('1. Two Sum');
+    expect(screen.getAllByLabelText('Solved')).toHaveLength(2);
+    expect(screen.getByText('Problem of the Day solved')).toBeInTheDocument();
+    const solvedCalendarCell = container.querySelector(`time[dateTime="${todayKey}"]`);
+    expect(solvedCalendarCell).toHaveAttribute('data-potd-solved', 'true');
+  });
 });

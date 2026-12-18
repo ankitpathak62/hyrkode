@@ -1,7 +1,7 @@
 'use client';
 
 import type { PracticeQuestionDetail } from '@hyrkode/shared';
-import { Building2, ChevronDown, CircleCheck, Tags } from 'lucide-react';
+import { Building2, CalendarDays, ChevronDown, CircleCheck, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { CompanyBadge } from '@/components/companies/company-badge';
@@ -36,6 +36,12 @@ export function CodingProblem({ question: q }: { question: PracticeQuestionDetai
       <Badge variant={level}>{DIFFICULTY_LABELS[q.difficulty]}</Badge>
       <button onClick={() => show(topics.current)}><Tags />Topics</button>
       {!!companyTags.length && <button onClick={() => show(companies.current)}><Building2 />Companies</button>}
+      {q.isDailyChallenge && (
+        <Badge variant="default">
+          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+          Problem of the Day
+        </Badge>
+      )}
       {q.userStatus === 'SOLVED' && <Badge variant="success"><CircleCheck />Solved</Badge>}
       {q.sourceName && <span className="problem-source">{q.sourceName}</span>}
     </div>

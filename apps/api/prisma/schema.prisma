@@ -374,10 +374,12 @@ model Question {
   topics             QuestionTopic[]
   bookmarks          QuestionBookmark[]
   attempts           PracticeAttempt[]
-  codeTestCases      CodeTestCase[]
-  codeSubmissions    CodeSubmission[]
-  walletTransactions WalletTransaction[]
-  questionRewards    UserQuestionReward[]
+  codeTestCases             CodeTestCase[]
+  codeSubmissions           CodeSubmission[]
+  walletTransactions        WalletTransaction[]
+  questionRewards           UserQuestionReward[]
+  dailyChallenges           DailyChallenge[]
+  dailyChallengeCompletions DailyChallengeCompletion[]
 
   @@index([topicId, difficulty, verificationStatus])
   @@index([categorySlug, verificationStatus])
@@ -792,4 +794,36 @@ model RedemptionRequest {
   @@index([userId, requestedAt])
   @@index([status, requestedAt])
   @@map("redemption_requests")
+}
+
+model DailyChallenge {
+  id         String   @id @default(uuid()) @db.Uuid
+  dateKey    String   @unique @map("date_key") @db.VarChar(16)
+  questionId String   @map("question_id") @db.Uuid
+  cycle      Int      @default(1)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([cycle, questionId])
+  @@index([questionId])
+  @@map("daily_challenges")
+}
+
+model DailyChallengeCompletion {
+  id           String   @id @default(uuid()) @db.Uuid
+  learnerKey   String   @map("learner_key") @db.VarChar(120)
+  dateKey      String   @map("date_key") @db.VarChar(16)
+  questionId   String   @map("question_id") @db.Uuid
+  submissionId String?  @unique @map("submission_id") @db.Uuid
+  streakCount  Int      @default(1) @map("streak_count")
+  coinsAwarded Int      @default(0) @map("coins_awarded")
+  completedAt  DateTime @default(now()) @map("completed_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerKey, dateKey])
+  @@index([learnerKey, completedAt])
+  @@index([questionId])
+  @@map("daily_challenge_completions")
 }

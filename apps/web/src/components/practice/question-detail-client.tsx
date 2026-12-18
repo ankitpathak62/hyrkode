@@ -2,6 +2,7 @@
 
 import {
   QuestionFormat,
+  type DailyChallengeCompletionPayload,
   type PracticeQuestionDetail,
   type SubmitPracticeAttemptResult,
 } from '@hyrkode/shared';
@@ -21,6 +22,7 @@ import { LoginRequiredModal } from '@/components/auth/login-required-modal';
 import { QuestionMetrics } from './question-metrics';
 import { useSolveTime } from './use-solve-time';
 import { CodingProblem } from './coding-problem';
+import { DailyChallengeModal } from './daily-challenge-modal';
 import { QuestionWorkspace } from './question-workspace';
 import { CompanyBadge } from '@/components/companies/company-badge';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +46,8 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
   const [codeValue, setCodeValue] = useState<string>('');
   const [submissionResult, setSubmissionResult] =
     useState<SubmitPracticeAttemptResult | null>(null);
+  const [potdCompletion, setPotdCompletion] =
+    useState<DailyChallengeCompletionPayload | null>(null);
 
   const detailQuery = useQuery({
     queryKey: ['practice-question', slug, user?.id],
@@ -117,10 +121,15 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
       ),
     onSuccess: (res) => {
       setSubmissionResult(res.data);
+      if (res.data.dailyChallengeCompleted) {
+        setPotdCompletion(res.data.dailyChallengeCompleted);
+      }
       void queryClient.invalidateQueries({ queryKey: ['practice-question', slug] });
       void queryClient.invalidateQueries({ queryKey: ['practice-questions'] });
       void queryClient.invalidateQueries({ queryKey: ['coding-arena-questions'] });
       void queryClient.invalidateQueries({ queryKey: ['practice-progress'] });
+      void queryClient.invalidateQueries({ queryKey: ['wallet-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
     },
   });
 
@@ -605,6 +614,10 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
         open={loginModalOpen}
         onClose={() => setLoginModalOpen(false)}
         returnTo={pathname}
+      />
+      <DailyChallengeModal
+        completion={potdCompletion}
+        onClose={() => setPotdCompletion(null)}
       />
     </QuestionWorkspace>
   );

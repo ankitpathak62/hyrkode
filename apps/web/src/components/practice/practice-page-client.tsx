@@ -49,11 +49,20 @@ function ranked(values?: PracticeFacet[]) {
 function ProblemRow({ question: q, pending, bookmark }: {
   question: PracticeQuestionItem; pending: boolean; bookmark: () => void;
 }) {
-  return <div className="pr-row" data-slug={q.slug}>
-    <Link prefetch={false} className="pr-problem" href={'/practice/' + q.slug} title={(q.serialNumber != null ? `${q.serialNumber}. ` : '') + q.title}>
-      {q.userStatus === 'SOLVED' ? <Check aria-label="Solved" className="pr-success" />
+  const potdDone = q.isDailyChallenge && (q.dailyChallengeCompleted ?? q.userStatus === 'SOLVED');
+  return <div className="pr-row" data-slug={q.slug} data-daily={q.isDailyChallenge ? 'true' : undefined}>
+    <Link
+      prefetch={false}
+      className="pr-problem"
+      href={'/practice/' + q.slug}
+      title={(q.isDailyChallenge ? 'Problem of the Day · ' : '') + (q.serialNumber != null ? `${q.serialNumber}. ` : '') + q.title}
+    >
+      {q.isDailyChallenge ? (
+        potdDone
+          ? <Check aria-label="Solved" className="pr-success" />
+          : <CalendarDays className="pr-daily" aria-label="Daily challenge" />
+      ) : q.userStatus === 'SOLVED' ? <Check aria-label="Solved" className="pr-success" />
         : q.userStatus === 'ATTEMPTED' ? <CircleDot aria-label="Attempted" className="pr-attempt" />
-        : q.isDailyChallenge ? <CalendarDays className="pr-daily" aria-label="Daily challenge" />
         : <Circle aria-label="Unsolved" className="pr-open" />}
       <strong>{q.serialNumber != null ? `${q.serialNumber}. ` : ''}{q.title}</strong>
       <span className="pr-topic-name">{q.topicName}</span>
@@ -256,11 +265,15 @@ export function PracticePageClient() {
 
   return <div className="pr-layout">
     <div className="pr-main">
-      <PracticeHighlights daily={progress.isError ? null : summary?.dailyChallenge} saved={saved}
+      <PracticeHighlights
+        daily={progress.isError ? null : summary?.dailyChallenge}
+        completedToday={summary?.dailyChallengeCompletedToday}
+        saved={saved}
         onSaved={() => {
           clear();
           if (!saved) setApplied({ ...EMPTY_FILTERS, status: ['BOOKMARKED'] });
-        }} />
+        }}
+      />
       {!!topics.length && <section className="pr-topics" aria-label="Topics">
         <div id="pr-topics" data-expanded={expanded}>
           {topics.map(t => <button key={t.slug} aria-pressed={applied.topics.includes(t.slug)}

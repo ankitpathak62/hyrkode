@@ -1,44 +1,114 @@
 'use client';
 
 import type { PracticeProgressSummary } from '@hyrkode/shared';
-import { Check, ChevronLeft, ChevronRight, Flame, Search, Target } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Flame, Search, Target } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CompanyBadge } from '@/components/companies/company-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PracticeFacet } from './practice-filters';
 
+function formatUtcCountdown(now: Date): string {
+  const endOfDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const totalSec = Math.max(0, Math.floor((endOfDay - now.getTime()) / 1000));
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s} left`;
+}
+
 function Calendar({ progress }: { progress: PracticeProgressSummary }) {
   const [offset, setOffset] = useState(0);
+  const [countdown, setCountdown] = useState('');
+
+  useEffect(() => {
+    const update = () => setCountdown(formatUtcCountdown(new Date()));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const now = new Date();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1));
   const year = start.getUTCFullYear();
   const month = start.getUTCMonth();
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const solved = new Set(progress.solvedDays);
+  const potdSolved = new Set(progress.potdSolvedDays ?? []);
   const today = now.toISOString().slice(0, 10);
+  const monthPrefix = start.toISOString().slice(0, 7);
   const label = start.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+  const solvedToday = progress.dailyChallengeCompletedToday ?? potdSolved.has(today);
+  const potdMonthCount = [...potdSolved].filter((key) => key.startsWith(monthPrefix)).length;
+
   return <section className="pr-panel">
     <div className="pr-heading">
-      <h2 aria-live="polite">{label}</h2>
+      <div>
+        <h2 aria-live="polite">{label}</h2>
+      </div>
       <div>
         <button aria-label="Previous month" onClick={() => setOffset(offset - 1)}><ChevronLeft /></button>
         <button aria-label="Next month" disabled={!offset} onClick={() => setOffset(offset + 1)}><ChevronRight /></button>
       </div>
     </div>
-    <div className="pr-calendar" aria-label="Solved days in UTC">
+    {offset === 0 && (
+      <div className="pr-cal-meta">
+        <span>Day {now.getUTCDate()}</span>
+        {countdown && <span>{countdown}</span>}
+        <b>UTC</b>
+      </div>
+    )}
+    <div className="pr-calendar" aria-label="Problem of the Day completion calendar in UTC">
       {['S','M','T','W','T','F','S'].map((day,i) => <b key={i}>{day}</b>)}
       {Array.from({ length: days }, (_, i) => {
         const key = new Date(Date.UTC(year, month, i + 1)).toISOString().slice(0,10);
+        const isPotdDone = potdSolved.has(key);
+        const isToday = today === key;
+        const isPast = key < today;
+        const isFuture = key > today;
         return <time key={key} dateTime={key} style={!i ? { gridColumnStart: start.getUTCDay()+1 } : undefined}
-          title={key + (solved.has(key) ? ' · Solved' : '')} data-solved={solved.has(key)}
-          aria-current={today === key ? 'date' : undefined} data-future={key > today}>{i+1}</time>;
+          title={key + (isPotdDone ? ' · Problem of the Day solved' : isPast ? ' · Problem of the Day missed' : '')}
+          data-potd-solved={isPotdDone} data-solved={isPotdDone}
+          aria-current={isToday ? 'date' : undefined} data-future={isFuture}>
+          {isPotdDone ? (
+            <>
+              <span className="pr-cal-tick" aria-hidden="true">
+                <Check size={13} strokeWidth={3} />
+              </span>
+              <span className="sr-only">{i + 1} Problem of the Day solved</span>
+            </>
+          ) : (
+            <>
+              <span>{i + 1}</span>
+              {isPast && <i className="pr-cal-miss" aria-hidden="true" />}
+            </>
+          )}
+        </time>;
       })}
+    </div>
+    <div className="pr-potd-status" data-solved={solvedToday}>
+      {solvedToday ? (
+        <>
+          <span className="pr-cal-tick pr-cal-tick-sm" aria-hidden="true">
+            <Check size={11} strokeWidth={3} />
+          </span>
+          <span>Problem of the Day solved</span>
+        </>
+      ) : progress.dailyChallenge ? (
+        <Link href={'/practice/' + progress.dailyChallenge.slug} className="pr-potd-pending">
+          <CalendarDays size={14} aria-hidden="true" />
+          <span>Solve today&apos;s POTD</span>
+        </Link>
+      ) : (
+        <span className="pr-potd-pending">
+          <CalendarDays size={14} aria-hidden="true" />
+          <span>Today&apos;s POTD pending</span>
+        </span>
+      )}
     </div>
     <div className="pr-streak">
       <Flame size={17} fill="currentColor"/><b>{progress.dailyStreak} day streak</b>
-      <span title="Days with a correct answer this month (UTC)">
-        {[...solved].filter(key => key.startsWith(start.toISOString().slice(0,7))).length} active days
+      <span title="Days with a Problem of the Day solved this month (UTC)">
+        {potdMonthCount} POTD solved
       </span>
     </div>
   </section>;
