@@ -240,6 +240,9 @@ describe('PracticePageClient', () => {
     );
 
     await screen.findByText('1. Two Sum');
+    expect(screen.getByText('Topic')).toBeInTheDocument();
+    expect(screen.getByText('Arrays')).toBeInTheDocument();
+    expect(screen.getByText('Quantitative Ability')).toBeInTheDocument();
     expect(screen.getAllByLabelText('Solved')).toHaveLength(2);
     expect(screen.getByText('Problem of the Day solved')).toBeInTheDocument();
     const solvedCalendarCell = container.querySelector(`time[dateTime="${todayKey}"]`);

@@ -65,7 +65,7 @@ function ProblemRow({ question: q, pending, bookmark }: {
         : q.userStatus === 'ATTEMPTED' ? <CircleDot aria-label="Attempted" className="pr-attempt" />
         : <Circle aria-label="Unsolved" className="pr-open" />}
       <strong>{q.serialNumber != null ? `${q.serialNumber}. ` : ''}{q.title}</strong>
-      <span className="pr-topic-name">{q.topicName}</span>
+      <span className="pr-topic-name" title={q.topicName}>{q.topicName}</span>
       <span className="pr-rate" title={q.acceptanceRate == null ? 'No graded submissions yet' : 'Accepted submissions / graded submissions'}>
         <span className="sr-only">Acceptance </span>{acceptanceLabel(q.acceptanceRate)}
       </span>

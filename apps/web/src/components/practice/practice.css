@@ -147,7 +147,7 @@
 .pr-column-head .pr-problem { margin-right: 35px; min-height: 35px; }
 .pr-problem {
   flex: 1; min-width: 0; display: grid; align-items: center; min-height: 47px; gap: 9px;
-  grid-template-columns: 20px minmax(0,1fr) 13% 10% 7% 10% 9%;
+  grid-template-columns: 20px minmax(0,1fr) minmax(105px,15%) 10% 7% 10% 9%;
 }
 .pr-problem > *:nth-child(n+4) { text-align: center; }
 .pr-problem > svg { width: 16px; height: 16px; }
@@ -258,8 +258,7 @@
 @container (max-width: 965px) {
   .pr-feature :is(span,small) { font-size: 11px; }
   .pr-highlights { gap: 10px; }
-  .pr-problem { grid-template-columns: 18px minmax(0,1fr) 93px 61px 78px 67px; gap: 5px; }
-  .pr-problem .pr-topic-name { display: none; }
+  .pr-problem { grid-template-columns: 18px minmax(0,1fr) minmax(92px,130px) 78px 54px 68px 64px; gap: 6px; }
 }
 @container (min-width: 630px) and (max-width: 765px) {
   .pr-highlights { gap: 8px; height: 115px; }
@@ -274,7 +273,7 @@
   .pr-topics { margin: 14px 0 12px; }
   .pr-control span { display: none; }
   .pr-control { padding: 0 10px; }
-  .pr-problem { grid-template-columns: 17px minmax(0,1fr) 84px 62px; }
+  .pr-problem { grid-template-columns: 17px minmax(0,1fr) minmax(80px,112px) 72px 58px; }
   .pr-problem :is(.pr-solves,.pr-time) { display: none; }
   .pr-rows .pr-problem strong { white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
   .pr-row { padding: 0 3px 0 9px; }
@@ -287,16 +286,16 @@
   .pr-completion { margin-left: 0; margin-right: auto; font-size: 12px; }
   .pr-toolbar::before { content: ""; width: 100%; order: 1; }
   .pr-completion, .pr-shuffle { order: 2; min-height: 26px; }
-  .pr-problem { grid-template-columns: 15px minmax(0,1fr) 55px; column-gap: 5px; row-gap: 0; }
+  .pr-problem { grid-template-columns: 15px minmax(0,1fr) minmax(66px,94px) 52px; column-gap: 5px; row-gap: 0; }
   .pr-problem .pr-rate { display: none; }
   .pr-problem [data-difficulty], .pr-column-head { font-size: 11px; }
   .pr-column-head .pr-problem { margin-right: 30px; }
   .pr-mark { width: 30px; }
   .pr-rows .pr-problem { padding: 8px 0; }
   .pr-rows .pr-problem strong { padding: 2px 0; }
-  .pr-mobile-stats { display: block; grid-area: 2/2/3/4; font-size: 11px; }
+  .pr-mobile-stats { display: block; grid-area: 2/2/3/5; font-size: 11px; }
   .pr-rows .pr-problem .pr-mobile-stats { text-align: left; }
-  .pr-rows [data-difficulty] { grid-area: 1/3/2/4; }
+  .pr-rows [data-difficulty] { grid-area: 1/4/2/5; }
 
 }
 @media(max-width:767px) { .pr-up { bottom: 86px; } }
