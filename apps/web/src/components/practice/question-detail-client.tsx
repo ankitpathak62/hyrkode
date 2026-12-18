@@ -224,7 +224,6 @@ export function QuestionDetailClient({ slug }: { slug: string }) {
           <QuestionMetrics question={question} />
         </div>
         <CardTitle className="mt-2 text-xl">{question.serialNumber != null ? `${question.serialNumber}. ` : ''}{question.title}</CardTitle>
-        <p className="text-xs text-[var(--muted-foreground)]">{[...new Set([question.sourceName, question.attributionText])].filter(Boolean).join(' · ')}</p>
       </CardHeader>
 
       <CardContent className="space-y-4">

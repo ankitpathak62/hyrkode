@@ -50,6 +50,8 @@ describe('PracticeService', () => {
 
     const detail = await service.getQuestionDetail('guest-1', 'time-and-work-efficiency');
     expect(detail.explanation).toBeNull();
+    expect(detail.sourceName).toBeNull();
+    expect(detail.attributionText).toBeNull();
     expect((detail as unknown as Record<string, unknown>).correctAnswer).toBeUndefined();
 
     const result = await service.submitAttempt('guest-1', 'time-and-work-efficiency', {

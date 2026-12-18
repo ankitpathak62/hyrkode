@@ -1126,7 +1126,7 @@ export function QuestionEditor({
                     className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs"
                   >
                     <option value="STDIN_STDOUT">Standard I/O (STDIN / STDOUT)</option>
-                    <option value="FUNCTION_HARNESS">LeetCode-Style Function Harness</option>
+                    <option value="FUNCTION_HARNESS">Function Signature Harness</option>
                   </select>
                 </div>
               </div>

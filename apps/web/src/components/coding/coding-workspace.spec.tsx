@@ -8,6 +8,7 @@ import {
   type PracticeQuestionDetail,
 } from '@hyrkode/shared';
 import { QuestionWorkspace } from '@/components/practice/question-workspace';
+import { CodingProblem } from '@/components/practice/coding-problem';
 import { Providers } from '@/components/providers';
 import { CodingWorkspace } from './coding-workspace';
 
@@ -447,5 +448,42 @@ describe('CodingWorkspace (10 Languages + Guest Execution Gate)', () => {
     expect(screen.getByText(/1 Day/)).toBeInTheDocument();
     expect(screen.getByTestId('potd-spinning-coin')).toBeInTheDocument();
     expect(screen.getByText(/\+10 POTD Bonus Coins/)).toBeInTheDocument();
+  });
+
+  it('does not render external source or attribution labels in CodingProblem', () => {
+    const question: PracticeQuestionDetail = {
+      id: 'q-src',
+      slug: 'sample-coding',
+      format: QuestionFormat.CODING,
+      title: 'Sample Coding',
+      categorySlug: 'dsa',
+      topicSlug: 'arrays',
+      topicName: 'Arrays',
+      difficulty: DifficultyLevel.BEGINNER,
+      tags: [],
+      companySlugs: [],
+      statement: 'Solve it.',
+      options: null,
+      shortPreview: null,
+      explanation: null,
+      userStatus: 'UNSOLVED',
+      isBookmarked: false,
+      isDailyChallenge: false,
+      averageSolveSec: null,
+      lastAttempt: null,
+      starterCode: { python: '# starter' },
+      acceptanceRate: null,
+      solveCount: 0,
+      sampleCases: null,
+      sourceName: 'LeetCode',
+      attributionText: 'GFG',
+    };
+    render(
+      <Providers>
+        <CodingProblem question={question} />
+      </Providers>,
+    );
+    expect(screen.queryByText('LeetCode')).not.toBeInTheDocument();
+    expect(screen.queryByText('GFG')).not.toBeInTheDocument();
   });
 });

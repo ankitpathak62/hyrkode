@@ -43,9 +43,7 @@ export function CodingProblem({ question: q }: { question: PracticeQuestionDetai
         </Badge>
       )}
       {q.userStatus === 'SOLVED' && <Badge variant="success"><CircleCheck />Solved</Badge>}
-      {q.sourceName && <span className="problem-source">{q.sourceName}</span>}
     </div>
-    {q.attributionText && q.attributionText !== q.sourceName && <p className="text-xs text-[var(--muted-foreground)]">{q.attributionText}</p>}
     <div className="problem-text">
       {problem?.split('\n').filter(Boolean).map((line, i) =>
         <p key={i}>{line.split('`').map((part, k) => k % 2 ? <code key={k}>{part}</code> : part)}</p>)}

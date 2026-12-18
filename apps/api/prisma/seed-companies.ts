@@ -364,7 +364,7 @@ export async function seedCompanyPreparation(prisma: PrismaClient) {
       difficulty: DifficultyLevel.INTERMEDIATE,
       popularityScore: 87,
       displayOrder: 14,
-      overview: 'IBM hiring features coding assessments on HackerRank, cognitive games, English communication, and technical + HR rounds.',
+      overview: 'IBM hiring features online coding assessments, cognitive games, English communication, and technical + HR rounds.',
       sourceUrl: 'https://www.ibm.com/careers',
       contentType: ContentType.OFFICIAL,
       verificationStatus: VerificationStatus.VERIFIED,
